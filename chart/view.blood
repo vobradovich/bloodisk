@@ -1,0 +1,51 @@
+/// What both charts share: the folder in view, item keys and sizes.
+namespace bloodisk.chart
+
+/// What the chart shows: a folder, or the tail of one ("smaller items").
+@derive(Copy, Eq, Show)
+pub struct View {
+    pub node: u32
+    /// When not 0, only the children from this place on, by size.
+    pub skip: u64 = 0
+}
+
+@derive(Copy, Eq, Show)
+pub enum Item {
+    Node { kind: bloodisk.tree.Kind }
+    /// The children of `parent` from `skip` on.
+    Group { parent: u32, skip: u64, count: u64 }
+    /// Unused space on the volume, at the root of a disk scan.
+    Free
+}
+
+/// The items of a view, largest first, and their total size.
+pub struct Contents { pub ids: Vec<u32>, pub total: u64 }
+
+pub const FREE_KEY: u64 = 0xFFFF_FFFF_FFFF_FFFE
+
+/// The same item keeps its key across layouts, so it can glide from one to the next.
+pub fn group_key(parent: u32, skip: u64) -> u64 { (1u64 << 40) | (skip << 42) | parent.to_u64() }
+
+pub fn View.key(v: View) -> u64 { if v.skip > 0 { group_key(v.node, v.skip) } else { v.node.to_u64() } }
+
+pub fn View.item(v: View, t: bloodisk.tree.Tree, count: u64) -> Item {
+    if v.skip > 0 { .Group { parent: v.node, skip: v.skip, count } } else { .Node { kind: t.nodes[v.node].kind } }
+}
+
+pub fn sum(t: bloodisk.tree.Tree, ids: [u32]) -> u64 {
+    let total: u64 = 0
+    for id in ids { total += t.nodes[id].size }
+    total
+}
+
+pub fn contents(t: bloodisk.tree.Tree, v: View) -> Contents {
+    let ids = t.sorted_children(v.node)
+    if v.skip > 0 { ids = ids.slice(std.num.min(v.skip, ids.len()), ids.len()) }
+    let total = sum(t, ids)
+    Contents { total: if v.skip > 0 { total } else { std.num.max(total, t.nodes[v.node].size) }, ids }
+}
+
+/// Animation step that covers the same distance per second at any frame rate.
+pub fn approach(rate: f32, dt: f32) -> f32 { 1.0 - (-dt * rate).exp() }
+
+pub fn ratio(part: u64, whole: u64) -> f32 { (part.to_f64() / whole.to_f64()).to_f32() }

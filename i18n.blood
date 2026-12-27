@@ -1,0 +1,51 @@
+/// Translations. English source strings are the keys; a missing entry falls back to English.
+/// The tables in `i18n_data.blood` are picked from `assets/i18n` by `tools/gen_i18n.py`.
+namespace bloodisk.i18n
+
+pub struct Lang {
+    pub code: str
+    words: Map<str, str>
+}
+
+pub struct Choice { pub code: str, pub native: str }
+
+/// Resolves "auto" or a code to a language that exists.
+pub fn load(setting: str) -> Lang needs { std.sys.Env, std.sys.Process } {
+    let code = if setting == "auto" { system_code() } else { setting.clone() }
+    let words: Map<str, str> = Map.new()
+    for line in table(code).split("\n") {
+        let pair = line.split("\t")
+        if pair.len() == 2 { words.insert(pair[0].clone(), pair[1].clone()) }
+    }
+    Lang { code: if words.is_empty() { "en" } else { code }, words }
+}
+
+/// Apps opened from the Finder have no LANG: macOS is asked for its preferred languages.
+fn system_code() -> str needs { std.sys.Env, std.sys.Process } {
+    for name in ["LC_ALL", "LC_MESSAGES", "LANG"] {
+        if std.sys.Env.var(name) is .Some(v) {
+            if v.len() >= 2 && !v.starts_with("C") && v != "POSIX" { return v[..2].clone() }
+        }
+    }
+    let cmd = std.sys.Command { args: ["read", "-g", "AppleLanguages"], ..std.sys.command("/usr/bin/defaults") }
+    let out = std.sys.Process.run(cmd) catch { std.sys.IoError { .. } | std.sys.Nonzero { .. } => return "en" }
+    let parts = out.stdout.split("\"")
+    if parts.len() > 1 && parts[1].len() >= 2 && parts[1].is_char_boundary(2) { parts[1][..2].clone() } else { "en" }
+}
+
+pub fn Lang.tr(l: Lang, key: str) -> str {
+    if l.words.get_view(key) is .Some(v) { v.to_owned() } else { key.clone() }
+}
+
+/// Translates and fills the `{name}` placeholders.
+pub fn Lang.fill(l: Lang, key: str, args: [(str, str)]) -> str {
+    let out = l.tr(key)
+    for a in args { out = out.replace("{${a.0}}", a.1) }
+    out
+}
+
+/// What a language calls itself.
+pub fn native_name(code: str) -> str {
+    for l in LANGUAGES { if l.code == code { return l.native.clone() } }
+    "English"
+}

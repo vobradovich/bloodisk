@@ -1,0 +1,21 @@
+namespace bloodisk.hub
+
+test "a scan cancelled before it starts doesn't run" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let tree = Mutex.new(bloodisk.tree.Tree.new("/", ""))
+        let link = Link.new()
+        let commands = std.sync.Channel.new<Command>(0)
+        let id = link.next_id()
+        let _ = commands.try_send(.Scan { id, path: "/usr/bin", title: "bin" })
+        link.cancel()
+        std.sync.Channel.close(commands)
+        serve(tree, link, commands)
+        std.sync.Channel.release(move commands)
+        let t = Mutex.into_inner(move tree)
+        assert link.has_finished(id)
+        assert t.root_path == "/usr/bin" && t.nodes.len() == 1
+        // the next one does
+        let next = link.next_id()
+        assert link.stopped.load(.SeqCst) < next
+    }
+}

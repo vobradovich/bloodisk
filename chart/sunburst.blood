@@ -1,0 +1,238 @@
+/// Sunburst: layout, animation, hit testing and triangles.
+///
+/// Every segment has a stable key, so when the view changes each one glides from its old angles
+/// and ring to the new ones: zooming in expands the clicked slice into the centre.
+namespace bloodisk.sunburst
+
+const TAU: f32 = 6.2831855
+/// Shortest arc drawn, in points at mid-ring; shorter ones fold into "smaller items".
+const MIN_PX: f32 = 4.0
+const MAX_SEGMENTS: u64 = 14_000
+
+@derive(Copy)
+pub struct Seg {
+    pub key: u64
+    pub node: u32
+    pub item: bloodisk.chart.Item
+    pub a0: f32
+    pub a1: f32
+    pub depth: u64
+    pub color: bloodisk.theme.Rgb
+    pub size: u64
+}
+
+/// A segment on its way to its place.
+@derive(Copy)
+pub struct Anim {
+    pub seg: Seg
+    pub a0: f32
+    pub a1: f32
+    pub d: f32
+    pub color: bloodisk.theme.Rgb
+    pub alpha: f32 = 0.0
+    pub grow: f32 = 0.0
+    pub hover: f32 = 0.0
+    pub alive: bool = true
+}
+
+@derive(Copy)
+pub struct Geometry {
+    pub cx: f32
+    pub cy: f32
+    /// Radius of the central disc.
+    pub r0: f32
+    /// Width of a ring.
+    pub ring: f32
+}
+
+@derive(Copy)
+struct Radii { inner: f32, outer: f32 }
+
+struct Pending { ids: Vec<u32>, whole: u64, a0: f32, span: f32, depth: u64 }
+
+pub fn Geometry.new(w: f32, h: f32, rings: u64) -> Geometry {
+    let radius = (w.min(h) / 2.0 - 18.0).max(60.0)
+    let r0 = radius * 0.2
+    Geometry { cx: w / 2.0, cy: h / 2.0, r0, ring: (radius - r0) / rings.to_f32() }
+}
+
+/// Radii at a depth, which is fractional while a segment moves between rings.
+fn Geometry.radii(g: Geometry, depth: f32) -> Radii {
+    let d = depth.max(0.0)
+    let inner = g.r0 * d.min(1.0) + (d - 1.0).max(0.0) * g.ring
+    Radii { inner, outer: inner + g.r0 + (g.ring - g.r0) * d.min(1.0) }
+}
+
+/// Segments of a view. A `free` size adds the free space at the end of the first ring.
+pub fn layout(t: bloodisk.tree.Tree, v: bloodisk.chart.View, g: Geometry, rings: u64, th: bloodisk.theme.Theme, free: u64) -> Vec<Seg> {
+    let out: Vec<Seg> = []
+    if !t.is_alive(v.node) { return out }
+    let c = bloodisk.chart.contents(t, v)
+    out.push(Seg { key: v.key(), node: v.node, item: v.item(t, c.ids.len()), a0: 0.0, a1: TAU, depth: 0, color: th.surface, size: c.total })
+    if c.total == 0 { return out }
+    let whole = c.total + free
+    if free > 0 {
+        out.push(Seg { key: bloodisk.chart.FREE_KEY, node: v.node, item: .Free, a0: TAU * bloodisk.chart.ratio(c.total, whole), a1: TAU, depth: 1, color: th.free_space(), size: free })
+    }
+    let stack: Vec<Pending> = [Pending { ids: std.mem.take(mut c.ids), whole, a0: 0.0, span: TAU, depth: 1 }]
+    let skip = v.skip
+    while (try stack.pop()).ok() is .Some(p) {
+        if out.len() > MAX_SEGMENTS { break }
+        let r = g.radii(p.depth.to_f32())
+        let min_angle = MIN_PX / ((r.inner + r.outer) * 0.5).max(1.0)
+        let a = p.a0
+        for i in 0..p.ids.len() {
+            let id = p.ids[i]
+            let size = t.nodes[id].size
+            let ang = p.span * bloodisk.chart.ratio(size, p.whole)
+            if ang < min_angle && i + 1 < p.ids.len() {
+                let rest = bloodisk.chart.sum(t, p.ids.view_of()[i..])
+                let rest_ang = p.span * bloodisk.chart.ratio(rest, p.whole)
+                if rest_ang >= min_angle * 0.6 {
+                    let parent = t.nodes[id].parent
+                    let from = if p.depth == 1 { skip + i } else { i }
+                    out.push(Seg {
+                        key: bloodisk.chart.group_key(parent, from)
+                        node: parent
+                        item: .Group { parent, skip: from, count: p.ids.len() - i }
+                        a0: a
+                        a1: a + rest_ang
+                        depth: p.depth
+                        color: th.aggregate()
+                        size: rest
+                    })
+                }
+                break
+            }
+            if ang < min_angle * 0.25 { break }
+            let kind = t.nodes[id].kind
+            out.push(Seg {
+                key: id.to_u64()
+                node: id
+                item: .Node { kind }
+                a0: a
+                a1: a + ang
+                depth: p.depth
+                color: th.item(kind, (a + ang * 0.5) / TAU, p.depth)
+                size
+            })
+            if p.depth < rings && ang > min_angle * 1.5 && size > 0 && t.can_enter(id) {
+                stack.push(Pending { ids: t.sorted_children(id), whole: size, a0: a, span: ang, depth: p.depth + 1 })
+            }
+            a += ang
+        }
+    }
+    out
+}
+
+/// Points the animation at a new layout: known segments move, new ones grow, the others fade.
+pub fn retarget(mut anims: Vec<Anim>, segs: [Seg], intro: bool) {
+    let at: Map<u64, u64> = Map.new()
+    for i in 0..anims.len() { at.insert(anims[i].seg.key, i) }
+    let next = Vec.with_capacity<Anim>(segs.len() + anims.len())
+    let kept: Set<u64> = Set.new()
+    for s in segs { let _ = kept.insert(s.key) }
+    // fading ones first, so they stay underneath
+    for a in anims {
+        if !kept.contains(a.seg.key) { next.push(Anim { alive: false, ..a }) }
+    }
+    for s in segs {
+        match at.lookup(s.key) {
+            .Some(i) => next.push(Anim { seg: s, alive: true, ..anims[i] })
+            .None => {
+                // the first chart opens ring by ring, clockwise
+                let grow: f32 = if intro { -0.12 * s.depth.to_f32() - 0.25 * (s.a0 / TAU) } else { 0.0 }
+                next.push(Anim { seg: s, a0: s.a0, a1: s.a1, d: s.depth.to_f32(), color: s.color, grow })
+            }
+        }
+    }
+    anims = move next
+}
+
+/// Advances the animation; true while something still moves.
+pub fn step(mut anims: Vec<Anim>, dt: f32, hovered: Option<u64>) -> bool {
+    let k = bloodisk.chart.approach(11.0, dt)
+    let kh = bloodisk.chart.approach(18.0, dt)
+    let moving = false
+    anims.retain { a => a.alive || a.alpha > 0.01 }
+    for a in mut anims {
+        let hover: f32 = if hovered == .Some(a.seg.key) { 1.0 } else { 0.0 }
+        a.hover += (hover - a.hover) * kh
+        if (a.hover - hover).abs() > 0.01 { moving = true } else { a.hover = hover }
+        if !a.alive {
+            a.alpha = (a.alpha - a.alpha * k * 1.4 - dt * 0.5).max(0.0)
+            moving = true
+            continue
+        }
+        a.a0 += (a.seg.a0 - a.a0) * k
+        a.a1 += (a.seg.a1 - a.a1) * k
+        a.d += (a.seg.depth.to_f32() - a.d) * k
+        a.color = a.color.mix(a.seg.color, k * 1.2)
+        a.alpha += (1.0 - a.alpha) * k
+        a.grow = (a.grow + dt * 2.6).min(1.0)
+        let far = (a.seg.a0 - a.a0).abs().max((a.seg.a1 - a.a1).abs()) > 0.0001 || (a.seg.depth.to_f32() - a.d).abs() > 0.001
+        if far || a.alpha < 0.995 || a.grow < 1.0 { moving = true }
+    }
+    moving
+}
+
+fn ease(t: f32) -> f32 {
+    let left = 1.0 - std.num.clamp(t, 0.0, 1.0)
+    1.0 - left * left * left
+}
+
+/// The segment under a point.
+pub fn hit(anims: [Anim], g: Geometry, x: f32, y: f32) -> Option<Anim> {
+    let dx = x - g.cx
+    let dy = y - g.cy
+    let r = (dx * dx + dy * dy).sqrt()
+    let turn = std.f32.atan2(dx, -dy)
+    let ang = if turn < 0.0 { turn + TAU } else { turn }
+    for i in 0..anims.len() {
+        let a = anims[anims.len() - 1 - i]
+        if !a.alive || a.alpha < 0.3 { continue }
+        let rr = g.radii(a.d)
+        if r < rr.inner || r > rr.inner + (rr.outer - rr.inner) * ease(a.grow) { continue }
+        if a.d < 0.5 || (ang >= a.a0 && ang < a.a1) { return .Some(a) }
+    }
+    .None
+}
+
+/// Triangles of every segment, a hairline apart. Only the outline is smoothed: the edges inside
+/// a segment are marked sharp so no seams show.
+pub fn triangles(anims: [Anim], g: Geometry, mut out: Vec<ui.engine.TriInst>) {
+    out.clear()
+    for a in anims {
+        let rr = g.radii(a.d)
+        let grow = ease(a.grow)
+        let centre = a.d < 0.02
+        let gap: f32 = if centre { 0.0 } else { 0.5 }
+        let r1 = rr.inner + (rr.outer - rr.inner) * grow - gap
+        let r0 = rr.inner + gap
+        if grow <= 0.0 || r1 <= r0 || a.a1 <= a.a0 { continue }
+        let ink = a.color.mix(bloodisk.theme.Rgb { r: 255.0, g: 255.0, b: 255.0 }, a.hover * 0.22).ink(a.alpha)
+        // the same gap on both rims: a wider angle near the centre
+        let trim_in = (gap / r0.max(1.0)).min((a.a1 - a.a0) * 0.3)
+        let trim_out = (gap / r1.max(1.0)).min((a.a1 - a.a0) * 0.3)
+        let steps = std.num.clamp(((a.a1 - a.a0) * r1 / 5.0).ceil().to_u64(), 1, 220)
+        let (px0, py0, px1, py1) = (0.0f32, 0.0f32, 0.0f32, 0.0f32)
+        for i in 0..=steps {
+            let f = i.to_f32() / steps.to_f32()
+            let (si, ci) = std.f32.sin_cos(a.a0 + trim_in + (a.a1 - a.a0 - 2.0 * trim_in) * f)
+            let (so, co) = std.f32.sin_cos(a.a0 + trim_out + (a.a1 - a.a0 - 2.0 * trim_out) * f)
+            let (x0, y0) = (g.cx + si * r0, g.cy - ci * r0)
+            let (x1, y1) = (g.cx + so * r1, g.cy - co * r1)
+            if i > 0 {
+                let first = if i == 1 && !centre { 0u32 } else { ui.engine.TRI_SHARP_AB }
+                let last = if i == steps && !centre { 0u32 } else { ui.engine.TRI_SHARP_BC }
+                let hub = if centre { ui.engine.TRI_SHARP_CA } else { 0u32 }
+                out.push(ui.engine.tri_solid(px0, py0, px1, py1, x0, y0, ink, 1.0, ui.engine.NO_CLIP, first | ui.engine.TRI_SHARP_BC | hub))
+                out.push(ui.engine.tri_solid(px1, py1, x1, y1, x0, y0, ink, 1.0, ui.engine.NO_CLIP, last | ui.engine.TRI_SHARP_CA))
+            }
+            px0 = x0
+            py0 = y0
+            px1 = x1
+            py1 = y1
+        }
+    }
+}

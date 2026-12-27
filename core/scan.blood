@@ -1,0 +1,289 @@
+/// Parallel scanner of local folders.
+///
+/// Workers take folders from a shared queue, list each one with a few system calls, and add the
+/// result to the shared tree under a short lock. The queue is first in, first out, so the chart
+/// grows from the centre while the scan runs.
+namespace bloodisk.scan
+
+/// Live progress, shared by the workers and whoever is watching.
+pub struct Progress {
+    pub files: Atomic<u64>
+    pub dirs: Atomic<u64>
+    pub bytes: Atomic<u64>
+    pub errors: Atomic<u64>
+    /// Bytes the volume reports as used, 0 when unknown.
+    pub expected: Atomic<u64>
+    pub cancel: Atomic<bool>
+}
+
+/// Tunables that keep memory bounded.
+@derive(Copy)
+pub struct Limits {
+    /// Files smaller than this share the folder's "small files" node.
+    pub keep_min: u64 = 32_768
+    /// Most files with a node of their own, per folder.
+    pub max_files: u64 = 48
+}
+
+struct Job { node: u32, path: str }
+
+pub struct Item { pub name: str, pub size: u64 }
+
+pub struct Listing {
+    pub dirs: Vec<str> = []
+    pub mounts: Vec<str> = []
+    pub files: Vec<Item> = []
+    pub small_size: u64 = 0
+    pub small_count: u64 = 0
+    /// The folder, or part of it, could not be listed.
+    pub denied: bool = false
+    /// Entries that could not be read.
+    pub unread: u64 = 0
+}
+
+/// What the workers of one scan share.
+linear struct Ctx {
+    root: str
+    devs: Vec<u32>
+    limits: Limits
+    /// See `Tree.owners`.
+    owners: Mutex<Map<bloodisk.tree.SharedId, u32>>
+}
+
+pub fn Progress.new() -> Progress {
+    Progress { files: Atomic.new(0), dirs: Atomic.new(0), bytes: Atomic.new(0), errors: Atomic.new(0), expected: Atomic.new(0), cancel: Atomic.new(false) }
+}
+
+pub fn Progress.reset(p: Progress) {
+    p.files.store(0, .Relaxed)
+    p.dirs.store(0, .Relaxed)
+    p.bytes.store(0, .Relaxed)
+    p.errors.store(0, .Relaxed)
+    p.expected.store(0, .Relaxed)
+    p.cancel.store(false, .SeqCst)
+}
+
+pub fn Progress.cancelled(p: Progress) -> bool { p.cancel.load(.Relaxed) }
+
+/// Limits that suit the amount of data expected.
+pub fn Limits.for_expected(bytes: u64) -> Limits {
+    Limits { keep_min: std.num.clamp(bytes / 4_000_000, 16_384, 1_048_576) }
+}
+
+fn Ctx.new(root: str, limits: Limits, move owners: Map<bloodisk.tree.SharedId, u32>) -> Ctx needs { std.sys.Fs } {
+    Ctx { root: root.clone(), devs: bloodisk.platform.allowed_devices(root), limits, owners: Mutex.new(move owners) }
+}
+
+fn Ctx.into_owners(move c: Ctx) -> Map<bloodisk.tree.SharedId, u32> {
+    let Ctx { root: _, devs: _, limits: _, owners } = move c
+    Mutex.into_inner(move owners)
+}
+
+pub fn join(dir: str, name: str) -> str {
+    if dir.ends_with("/") { "$dir$name" } else { "$dir/$name" }
+}
+
+/// Counts shared blocks for `folder`, unless they already are somewhere.
+fn claim(c: Ctx, folder: u32, id: bloodisk.tree.SharedId) -> bool {
+    c.owners.with { mut owners =>
+        if owners.contains(id) {
+            false
+        } else {
+            owners.insert(id, folder)
+            true
+        }
+    }
+}
+
+/// Bytes to count for a file: shared blocks count once, in the first folder met.
+fn counted_size(c: Ctx, folder: u32, e: bloodisk.platform.Entry) -> u64 {
+    if e.nlink > 1 && !claim(c, folder, bloodisk.tree.SharedId { dev: e.dev, id: e.ino, clone: false }) { return 0 }
+    if e.clone_id != 0 && !claim(c, folder, bloodisk.tree.SharedId { dev: e.dev, id: e.clone_id, clone: true }) { return 0 }
+    e.alloc
+}
+
+/// Leaves the `max` largest files with an entry of their own and folds the rest.
+fn fold(mut l: Listing, max: u64) {
+    if l.files.len() <= max { return }
+    l.files.sort_by { a, b => b.size.cmp(a.size) }
+    for i in max..l.files.len() { l.small_size += l.files[i].size }
+    l.small_count += l.files.len() - max
+    l.files.truncate(max)
+}
+
+/// Lists one folder, whose node is `folder`. With `all`, nearly every file keeps its own entry.
+fn list_dir(c: Ctx, folder: u32, path: str, all: bool, mut scratch: Vec<u8>) -> Listing needs { bloodisk.platform.DiskSys } {
+    let out = Listing {}
+    let max: u64 = if all { 5000 } else { c.limits.max_files }
+    let keep_min: u64 = if all { 1 } else { c.limits.keep_min }
+    let listed = try bloodisk.platform.list_bulk(path, mut scratch) { move e =>
+        match e.kind {
+            .Link | .Other => {}
+            .MountPoint => out.mounts.push(e.name.clone())
+            .Dir => {
+                if !bloodisk.platform.is_skipped(c.root, join(path, e.name)) {
+                    if c.devs.is_empty() || c.devs.contains(e.dev) { out.dirs.push(e.name.clone()) } else { out.mounts.push(e.name.clone()) }
+                }
+            }
+            .File => {
+                let size = counted_size(c, folder, e)
+                if size >= keep_min {
+                    out.files.push(Item { name: e.name.clone(), size })
+                    // now and then, so that neither memory nor sorting grows with the folder
+                    if out.files.len() >= max * 4 { fold(mut out, max) }
+                } else {
+                    out.small_size += size
+                    out.small_count += 1
+                }
+            }
+        }
+    }
+    match listed {
+        .Ok(unread) => out.unread = unread
+        .Err(_) => out.denied = true
+    }
+    fold(mut out, max)
+    out
+}
+
+/// Adds a listing under `node` and returns the folders still to scan.
+fn insert_listing(mut t: bloodisk.tree.Tree, node: u32, path: str, l: Listing) -> Vec<Job> {
+    let jobs = Vec.with_capacity<Job>(l.dirs.len())
+    let size = l.small_size
+    for name in l.dirs {
+        let id = t.add_child(node, name, .Dir, 0, 0)
+        jobs.push(Job { node: id, path: join(path, name) })
+    }
+    for name in l.mounts { let _ = t.add_child(node, name, .Mount, 0, 0) }
+    for f in l.files {
+        let _ = t.add_child(node, f.name, .File, f.size, 1)
+        size += f.size
+    }
+    if l.small_count > 0 {
+        let id = t.add_child(node, bloodisk.tree.SMALL_FILES_NAME, .SmallFiles, l.small_size, l.small_count)
+        t.nodes[id].expandable = true
+    }
+    t.add_size(node, size, l.files.len() + l.small_count)
+    t.nodes[node].denied = l.denied
+    jobs
+}
+
+fn worker(tree: Mutex<bloodisk.tree.Tree>, jobs: std.sync.Channel<Job>, pending: Atomic<u64>, c: Ctx, p: Progress) needs { bloodisk.platform.DiskSys } {
+    let scratch: Vec<u8> = []
+    loop {
+        let job = jobs.recv() catch { std.sync.ChannelClosed { .. } => return }
+        if !p.cancelled() {
+            let l = list_dir(c, job.node, job.path, false, mut scratch)
+            let bytes = l.small_size
+            for f in l.files { bytes += f.size }
+            p.dirs.fetch_add(1, .Relaxed)
+            p.files.fetch_add(l.files.len() + l.small_count, .Relaxed)
+            p.bytes.fetch_add(bytes, .Relaxed)
+            p.errors.fetch_add(l.unread + if l.denied { 1u64 } else { 0u64 }, .Relaxed)
+            let more = tree.with { mut t => insert_listing(mut t, job.node, job.path, l) }
+            pending.fetch_add(more.len(), .AcqRel)
+            for j in move more { let _ = jobs.try_send(move j) }
+        }
+        // the last folder done with nothing left behind it ends the scan
+        if pending.fetch_sub(1, .AcqRel) == 1 { std.sync.Channel.close(jobs) }
+    }
+}
+
+/// Scans `root` into `tree`, whose root node stands for `root`. Returns when done or cancelled.
+/// The tree's `owners` say which shared blocks are counted elsewhere already.
+pub fn run(tree: Mutex<bloodisk.tree.Tree>, root: str, p: Progress, limits: Limits, threads: u64)
+    needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
+    let owners = tree.with { mut t => std.mem.replace(mut t.owners, Map.new()) }
+    let c = Ctx.new(root, limits, move owners)
+    let jobs = std.sync.Channel.new<Job>(0)
+    let pending = Atomic.new<u64>(1)
+    let _ = jobs.try_send(Job { node: 0, path: root.clone() })
+    let _ = std.tasks.for_n_bounded(threads, threads) { _ => { worker(tree, jobs, pending, c, p); true } }
+    std.sync.Channel.release(move jobs)
+    let after = Ctx.into_owners(move c)
+    tree.with { mut t => t.owners = std.mem.take(mut after) }
+}
+
+pub fn thread_count() -> u64 needs { std.tasks.Tasks } { std.num.clamp(std.tasks.Tasks.width(), 4, 8) }
+
+/// Scans a folder or a whole volume, where the used space no file accounts for is added as
+/// "Hidden space".
+pub fn scan(tree: Mutex<bloodisk.tree.Tree>, root: str, p: Progress)
+    needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
+    let used: u64 = 0
+    if bloodisk.platform.is_volume_root(root) && bloodisk.platform.volume_space(root) is .Some(s) {
+        used = s.total.saturating_sub(s.available)
+    }
+    p.expected.store(used, .Relaxed)
+    run(tree, root, p, if used > 0 { Limits.for_expected(used) } else { Limits {} }, thread_count())
+    if p.cancelled() || used == 0 { return }
+    let parts = bloodisk.platform.hidden_parts(root)
+    tree.with { mut t =>
+        let seen = t.nodes[0].size
+        if used > seen { let _ = t.add_hidden(used - seen, parts.clone()) }
+    }
+}
+
+/// Replaces a "small files" node with the actual files of its folder. The folder is listed without
+/// holding the tree; one that can't be listed whole any more stays as it was.
+pub fn expand_small(tree: Mutex<bloodisk.tree.Tree>, small: u32, p: Progress) needs { bloodisk.platform.DiskSys, std.sys.Fs } {
+    let found = tree.with { mut t =>
+        if t.is_alive(small) && t.nodes[small].expandable {
+            let dir = t.nodes[small].parent
+            Option<(u32, str, Map<bloodisk.tree.SharedId, u32>)>.Some((dir, t.path(dir), owners_outside(t, dir, false)))
+        } else {
+            Option<(u32, str, Map<bloodisk.tree.SharedId, u32>)>.None
+        }
+    }
+    let .Some((dir, path, owners)) = move found else { return }
+    let c = Ctx.new(path, Limits {}, move owners)
+    let scratch: Vec<u8> = []
+    let l = list_dir(c, dir, path, true, mut scratch)
+    let after = Ctx.into_owners(move c)
+    p.errors.store(l.unread + if l.denied { 1u64 } else { 0u64 }, .Relaxed)
+    if l.denied || l.unread > 0 || p.cancelled() { return }
+    tree.with { mut t =>
+        // all of them: some may have been renamed or have gone since the scan
+        for id in t.children(dir) { if t.nodes[id].kind == .File || t.nodes[id].kind == .SmallFiles { t.remove(id) } }
+        for f in l.files { let _ = t.add_child_sized(dir, f.name, .File, f.size, 1) }
+        if l.small_count > 0 { let _ = t.add_child_sized(dir, bloodisk.tree.SMALL_FILES_NAME, .SmallFiles, l.small_size, l.small_count) }
+        t.owners = std.mem.take(mut after)
+    }
+}
+
+/// The shared blocks counted in other folders than `dir`, or, with `deep`, than those below it.
+fn owners_outside(t: bloodisk.tree.Tree, dir: u32, deep: bool) -> Map<bloodisk.tree.SharedId, u32> {
+    let out: Map<bloodisk.tree.SharedId, u32> = Map.new()
+    t.owners.for_each { k, folder =>
+        let inside = if deep { t.is_within(folder, dir) } else { folder == dir }
+        if !inside { out.insert(k, folder) }
+    }
+    out
+}
+
+/// Scans a folder of the tree again and swaps its content; the node keeps its id. A cancelled
+/// scan leaves the tree as it was.
+pub fn rescan(tree: Mutex<bloodisk.tree.Tree>, node: u32, p: Progress)
+    needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
+    let path = tree.with { mut t => if t.is_alive(node) && t.nodes[node].kind == .Dir { t.path(node) } else { "" } }
+    if path.is_empty() { return }
+    if !(std.sys.Fs.exists(path) ?? true) {
+        tree.with { mut t =>
+            t.owners = owners_outside(t, node, true)
+            t.remove(node)
+        }
+        return
+    }
+    // blocks counted outside stay there: NONE marks them, as the new tree has other ids
+    let start = bloodisk.tree.Tree.new(path, path)
+    tree.with { mut t => owners_outside(t, node, true).for_each { k, _ => start.owners.insert(k, bloodisk.tree.NONE) } }
+    let fresh = Mutex.new(move start)
+    run(fresh, path, p, Limits {}, thread_count())
+    let other = Mutex.into_inner(move fresh)
+    if p.cancelled() { return }
+    tree.with { mut t =>
+        t.owners = owners_outside(t, node, true)
+        for id in t.children(node) { if t.nodes[id].kind != .Hidden { t.remove(id) } }
+        t.graft(node, other)
+    }
+}

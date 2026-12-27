@@ -1,0 +1,769 @@
+/// Draws the duplicate finder: the places compared, the groups found and the selected file.
+namespace bloodisk.app
+
+/// Edges of the page in the window.
+const PAGE_X: f32 = 16.0
+const PAGE_Y: f32 = TOP + 2.0
+
+fn dupes_page(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
+    // in one container triangles cover boxes and text, so gradients lie on containers below
+    v.stack("dupes-back", ui.Box { h: .Fill }) { mut v => dupes_background(s, th, mut v) }
+    v.stack("dupes", ui.Box { h: .Fill }) { mut v =>
+        let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+        let panel = side_panel(s)
+        let w = panel.x - 16.0 - PAGE_X
+        let bottom = s.h - 16.0
+        dupes_top(s, th, mut hots, mut v)
+        places(s, th, w, mut hots, mut v)
+        let tools_y = PAGE_Y + 108.0 + 14.0
+        let search_w = toolbar(s, th, tools_y, w, mut hots, mut v)
+        let rules_y = tools_y + 44.0
+        let (rules_h, field) = rules(s, th, rules_y, w, mut hots, mut v)
+        actions(s, th, bottom - 58.0, w, mut hots, mut v)
+        let picture = file_panel(s, th, panel, mut hots, mut v)
+        let list = bloodisk.pen.at(PAGE_X, rules_y + rules_h + 10.0, w, bottom - 68.0 - rules_y - rules_h - 10.0)
+        bloodisk.pen.buttons(mut v, move hots)
+
+        let clear = v.style(ui.Style { bg: .Some(ui.Color.clear()), color: .Some(th.text.ink(1.0)), caret_ink: .Some(th.accent.ink(1.0)), font: bloodisk.pen.regular(13.0).font(), pad: ui.Insets.xy(0.0, 0.0) })
+        v.stack("search-place", bloodisk.pen.placed(bloodisk.pen.at(PAGE_X + 32.0, tools_y, search_w - 62.0, 34.0))) { mut v =>
+            v.field("search", s.lang.tr("Search names and folders"), s.dupes.search, ui.FieldSpec { h: fixed(34.0), style: clear, font: .Some(bloodisk.pen.regular(13.0).font()) }) { move t => .Dupe { msg: .Search { text: t } } }
+        }
+        if s.dupes.draft is .Some(draft) {
+            v.stack("rule-place", bloodisk.pen.placed(bloodisk.pen.at(field.x + 12.0, field.y, field.w - 24.0, field.h))) { mut v =>
+                v.field("rule", s.lang.tr("**/Archive/**  or  ~/Pictures"), draft, ui.FieldSpec { h: fixed(field.h), style: clear, font: .Some(bloodisk.pen.regular(13.0).font()) }) { move t => .Dupe { msg: .Draft { text: t } } }
+                v.on_key(.Enter, ui.Mods {}, .Dupe { msg: .AddRule })
+            }
+        }
+        if list.h > 20.0 { group_list(s, th, list, mut v) }
+        if picture.w > 0.0 {
+            let round = v.style(ui.Style { radius: 10.0 })
+            v.stack("picture-place", bloodisk.pen.placed(picture)) { mut v => v.image_styled("picture", ui.Size { w: picture.w, h: picture.h }, s.dupes.large, round) }
+        }
+        picture_buttons(s, th, panel, mut v)
+        if s.dupes.menu { add_menu(s, th, mut v) }
+    }
+    let plain = ui.Mods {}
+    if s.dupes.draft.is_none() {
+        v.key(.Up, plain, .Dupe { msg: .Step { down: false } })
+        v.key(.Down, plain, .Dupe { msg: .Step { down: true } })
+        v.key(.Left, plain, .Dupe { msg: .Unfold { open: false } })
+        v.key(.Right, plain, .Dupe { msg: .Unfold { open: true } })
+        v.key(.Space, plain, .Dupe { msg: .CheckSelected })
+    }
+}
+
+/// The place of the panel about the selected file.
+fn side_panel(s: App) -> ui.Rect {
+    let w = std.num.clamp((s.w - 2.0 * PAGE_X) * 0.34, 300.0f32, 420.0f32)
+    bloodisk.pen.at(s.w - PAGE_X - w, PAGE_Y, w, s.h - 16.0 - PAGE_Y)
+}
+
+fn picture_frame(panel: ui.Rect) -> ui.Rect { bloodisk.pen.at(panel.x + 18.0, panel.y + 18.0, panel.w - 36.0, ((panel.w - 36.0) * 0.68).min((panel.h - 36.0) * 0.42)) }
+
+/// The window's gradient, and what glows on the side panel.
+fn dupes_background(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
+    bloodisk.pen.gradient(mut v, bloodisk.pen.at(0.0, 0.0, s.w, s.h), th.bg_top.ink(1.0), th.bg_bottom.ink(1.0))
+    let panel = side_panel(s)
+    v.stack("panel-back", ui.Box { h: .Fill }) { mut v =>
+        card(mut v, th, panel)
+        let found: Option<u64> = if s.dupes.selected is .Some(q) { s.dupes.index_of(q.id) } else { .None }
+        if found is .Some(i) {
+            let r = picture_frame(panel)
+            bloodisk.pen.fill(mut v, r, 10.0, th.bg_bottom.ink(0.8))
+            let c = media_color(s.dupes.groups[i].media, s.dupes.groups[i].id, th)
+            if s.dupes.large_for != s.dupes.groups[i].id { bloodisk.pen.glow(mut v, r.x + r.w / 2.0, r.y + r.h / 2.0, r.h * 0.5, c, 0.06) }
+        } else {
+            bloodisk.pen.glow(mut v, panel.x + panel.w / 2.0, panel.y + panel.h / 2.0 - 30.0, 70.0, th.accent, 0.06)
+        }
+    }
+}
+
+/// A tint as the original shows it, mixed by hand: blending makes light tints too strong.
+fn tint(th: bloodisk.theme.Theme, c: bloodisk.theme.Rgb, a: f32) -> ui.Color {
+    th.bg_top.mix(th.bg_bottom, 0.5).mix(th.surface, 0.5).mix(c, a).ink(1.0)
+}
+
+fn dupe(mut hots: Vec<bloodisk.pen.Hot<Msg>>, name: str, ix: u64, rect: ui.Rect, label: str, move msg: DupesMsg) {
+    hot(mut hots, name, ix, rect, label, .Dupe { msg })
+}
+
+fn dupes_top(s: App, th: bloodisk.theme.Theme, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) {
+    let y = TOP / 2.0
+    icon_button(mut v, th, mut hots, "dupes-back", .Back, 100.0, y, 24.0, s.lang.tr("Back"), .GoHome)
+    let home = s.lang.tr("Home")
+    let w = bloodisk.pen.width(mut v, home, bloodisk.pen.regular(13.0))
+    let r = bloodisk.pen.at(124.0, y - 11.0, w + 12.0, 22.0)
+    let over = bloodisk.pen.hovering(mut v, "dupes-home", 0)
+    if over { bloodisk.pen.fill(mut v, r, 5.0, th.surface_hi.ink(0.7)) }
+    bloodisk.pen.line(mut v, r.x + 6.0, y, .Left, home, bloodisk.pen.regular(13.0), if over { th.text.ink(1.0) } else { th.text_dim.ink(1.0) })
+    bloodisk.pen.line(mut v, r.x + r.w + 4.0, y, .Center, "/", bloodisk.pen.regular(13.0), th.text_faint.ink(1.0))
+    bloodisk.pen.line(mut v, r.x + r.w + 14.0, y, .Left, s.lang.tr("Duplicates"), bloodisk.pen.bold(13.0), th.text.ink(1.0))
+    hot(mut hots, "dupes-home", 0, r, home, .GoHome)
+    icon_button(mut v, th, mut hots, "dupes-settings", .Gear, s.w - 24.0, y, 24.0, s.lang.tr("Settings"), .ToggleSettings)
+}
+
+fn card(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, r: ui.Rect) {
+    bloodisk.pen.framed(mut v, r, 12.0, th.surface.ink(if th.dark { 0.72 } else { 0.9 }), 1.0, th.stroke.ink(0.6))
+}
+
+/// Each place has its own colour, so copies are easy to tell apart.
+fn place_color(k: u64, th: bloodisk.theme.Theme) -> bloodisk.theme.Rgb { th.wheel_at(0.08 + k.to_f32() * 0.29) }
+
+fn place_icon(s: App, k: u64) -> bloodisk.pen.Icon {
+    if k < s.dupes.places.len() && s.dupes.places[k].is_disk { .External } else { .Folder }
+}
+
+/// The places compared, how far it is and the space to win back.
+fn places(s: App, th: bloodisk.theme.Theme, w: f32, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) {
+    card(mut v, th, bloodisk.pen.at(PAGE_X, PAGE_Y, w, 108.0))
+    let (x, y) = (PAGE_X + 18.0, PAGE_Y + 14.0)
+    let right = PAGE_X + w - 18.0
+    let end = right - 214.0
+    let bold = bloodisk.pen.bold(12.5)
+    bloodisk.pen.line(mut v, right, y + 9.0, .Right, s.lang.tr("CAN BE FREED"), bloodisk.pen.bold(11.0), th.text_faint.ink(1.0))
+    bloodisk.pen.line(mut v, right, y + 36.0, .Right, bloodisk.tree.fmt_size(s.dupes.freed), bloodisk.pen.bold(30.0), th.text.ink(1.0))
+    bloodisk.pen.line(mut v, right, y + 65.0, .Right, s.lang.fill("of {size} in extra copies", [("size", bloodisk.tree.fmt_size(s.dupes.extra))]), bloodisk.pen.regular(12.0), th.text_dim.ink(1.0))
+    bloodisk.pen.fill(mut v, bloodisk.pen.at(end + 11.5, y + 2.0, 1.0, 76.0), 0.0, th.stroke.ink(0.6))
+    bloodisk.pen.line(mut v, x, y + 6.7, .Left, s.lang.tr("COMPARING"), bloodisk.pen.bold(11.0), th.text_faint.ink(1.0))
+
+    // samples (fast), or every byte
+    let label = s.lang.tr("Exact comparison")
+    let label_w = bloodisk.pen.width(mut v, label, bloodisk.pen.regular(11.5))
+    let track = bloodisk.pen.at(end - 26.0, y - 1.0, 26.0, 15.0)
+    let t = v.spring("exact", if s.dupes.exact { 1.0 } else { 0.0 }, motion.LEAD)
+    let lit = if bloodisk.pen.hovering(mut v, "exact", 0) { t.max(0.6) } else { t }
+    bloodisk.pen.line(mut v, track.x - 7.0, y + 6.5, .Right, label, bloodisk.pen.regular(11.5), th.text_faint.mix(th.text, lit).ink(1.0))
+    bloodisk.pen.fill(mut v, track, 7.5, th.surface_hi.mix(th.accent, t).ink(1.0))
+    bloodisk.pen.disc(mut v, track.x + 7.5 + t * 11.0, y + 6.5, 5.5, WHITE.ink(1.0))
+    dupe(mut hots, "exact", 0, bloodisk.pen.at(track.x - label_w - 8.0, y - 4.0, label_w + 34.0, 21.0), label, .Exact)
+
+    // the places, as far as they fit
+    let cx = x
+    let cy = y + 20.0
+    let n = s.dupes.places.len()
+    let all_w: f32 = 0.0
+    let labels: Vec<str> = []
+    let widths: Vec<f32> = []
+    for p in s.dupes.places {
+        let shown = bloodisk.pen.fit(mut v, p.label, bold, 140.0, false)
+        let width = bloodisk.pen.width(mut v, shown, bold)
+        widths.push(width)
+        all_w += width + 60.0
+        labels.push(shown)
+    }
+    let wide = all_w + 108.0 <= end - x - 30.0
+    let add_w: f32 = if wide { 34.0 + bloodisk.pen.width(mut v, s.lang.tr("Add place"), bold) + 6.0 } else { 28.0 }
+    for k in 0..n {
+        let chip = bloodisk.pen.at(cx, cy, widths[k] + 52.0, 28.0)
+        let rest: f32 = if k + 1 == n { 0.0 } else { 70.0 }
+        if k > 0 && chip.x + chip.w + rest > end - add_w - 38.0 {
+            bloodisk.pen.line(mut v, cx + 4.0, cy + 14.0, .Left, s.lang.fill("+{n} more", [("n", "${n - k}")]), bloodisk.pen.regular(12.0), th.text_dim.ink(1.0))
+            cx += 64.0
+            break
+        }
+        bloodisk.pen.framed(mut v, chip, 14.0, th.bg_bottom.ink(0.5), 1.0, th.stroke.ink(0.7))
+        bloodisk.pen.icon(mut v, place_icon(s, k), cx + 16.0, cy + 14.0, 14.0, place_color(k, th).ink(1.0))
+        bloodisk.pen.line(mut v, cx + 30.0, cy + 14.0, .Left, labels[k], bold, th.text.ink(1.0))
+        let close = bloodisk.pen.at(chip.x + chip.w - 22.0, cy + 5.0, 18.0, 18.0)
+        let over = bloodisk.pen.hovering(mut v, "place-remove", k)
+        if over { bloodisk.pen.fill(mut v, close, 9.0, th.surface_hi.ink(1.0)) }
+        bloodisk.pen.icon(mut v, .Close, close.x + 9.0, cy + 14.0, 7.0, if over { th.text.ink(1.0) } else { th.text_faint.ink(1.0) })
+        dupe(mut hots, "place-remove", k, close, "${s.lang.tr("Remove")} ${labels[k]}", .RemovePlace { ix: k })
+        cx += chip.w + 8.0
+    }
+    let add = bloodisk.pen.at(cx, cy, add_w, 28.0)
+    let over = bloodisk.pen.hovering(mut v, "place-add", 0) || s.dupes.menu
+    bloodisk.pen.framed(mut v, add, 14.0, if over { th.accent.ink(0.12) } else { ui.Color.clear() }, 1.0, if over { th.accent.ink(1.0) } else { th.stroke.ink(0.9) })
+    bloodisk.pen.icon(mut v, .Plus, if wide { cx + 16.0 } else { cx + 14.0 }, cy + 14.0, 11.0, if over { th.accent.ink(1.0) } else { th.text_dim.ink(1.0) })
+    if wide { bloodisk.pen.line(mut v, cx + 28.0, cy + 14.0, .Left, s.lang.tr("Add place"), bold, if over { th.text.ink(1.0) } else { th.text_dim.ink(1.0) }) }
+    dupe(mut hots, "place-add", 0, add, s.lang.tr("Add place"), .AddMenu)
+
+    progress(s, th, x, y + 63.0, end, mut hots, mut v)
+}
+
+fn seconds(n: u64) -> str {
+    let (h, m, sec) = (n / 3600, n / 60 % 60, n % 60)
+    let two = { "${if sec < 10 { "0" } else { "" }}$sec" }
+    if h > 0 { "$h:${if m < 10 { "0" } else { "" }}$m:$two" } else { "$m:$two" }
+}
+
+/// How far the comparison is, or the button that starts it.
+fn progress(s: App, th: bloodisk.theme.Theme, x: f32, y: f32, end: f32, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) {
+    let small = bloodisk.pen.regular(12.0)
+    if !s.dupes.ran || s.dupes.stale {
+        let hint = if s.dupes.places.is_empty() { s.lang.tr("Add the places to compare.") } else if s.dupes.stale { s.lang.tr("The places changed: compare again to update the results.") } else { s.lang.tr("Ready when you are.") }
+        let b = bloodisk.pen.at(end - 168.0, y - 10.0, 168.0, 32.0)
+        let shown = bloodisk.pen.fit(mut v, hint, small, b.x - x - 12.0, false)
+        bloodisk.pen.line(mut v, x, y + 6.0, .Left, shown, small, th.text_dim.ink(1.0))
+        let label = if s.dupes.stale { s.lang.tr("Compare again") } else { s.lang.tr("Find duplicates") }
+        if s.dupes.places.is_empty() {
+            off_button(mut v, th, b, label, .Search)
+        } else {
+            action_button(mut v, th, b, label, .Some(.Search), bloodisk.pen.hovering(mut v, "compare", 0), true)
+            dupe(mut hots, "compare", 0, b, label, .Start)
+        }
+        return
+    }
+    let count = bloodisk.tree.fmt_count(s.dupes.groups.len())
+    let bar = bloodisk.pen.at(x, y + 13.0, end - x - 34.0, 5.0)
+    bloodisk.pen.fill(mut v, bar, 2.5, th.bg_bottom.ink(0.7))
+    let words = ""
+    if !s.dupes.running {
+        let tenths = s.dupes.elapsed_ns / 100_000_000
+        let time = if tenths < 600 { "${tenths / 10}.${tenths % 10} s" } else { seconds(tenths / 10) }
+        words = s.lang.fill("Done in {time} · {files} files, {groups} sets of duplicates", [("time", time), ("files", bloodisk.tree.fmt_count(s.dupes.files)), ("groups", count)])
+        if s.dupes.errors > 0 { words.push(s.lang.fill(" · {n} could not be read", [("n", bloodisk.tree.fmt_count(s.dupes.errors))])) }
+        bloodisk.pen.icon(mut v, .Check, x + 5.0, y, 11.0, th.ok.ink(1.0))
+        bloodisk.pen.fill(mut v, bar, 2.5, th.ok.ink(1.0))
+        icon_button_dupe(mut v, th, mut hots, "again", .Refresh, end - 12.0, y + 6.0, s.lang.tr("Compare again"), .Start)
+    } else {
+        bloodisk.pen.disc(mut v, x + 4.0, y, 3.5, th.accent2.ink(1.0))
+        if s.dupes.walking {
+            words = s.lang.fill("Listing files · {files} files · {size}", [("files", bloodisk.tree.fmt_count(s.dupes.files)), ("size", bloodisk.tree.fmt_size(s.dupes.bytes))])
+            // no total known: a short piece sweeping across
+            let t = (s.dupes.now_ns / 1_000_000 % 1100).to_f32() / 1100.0
+            let piece = bar.w * 0.3
+            let from = (bar.x - piece + t * (bar.w + piece)).max(bar.x)
+            let to = (bar.x + t * (bar.w + piece)).min(bar.x + bar.w)
+            bloodisk.pen.fill(mut v, bloodisk.pen.at(from, bar.y, (to - from).max(0.0), 5.0), 2.5, th.accent.ink(1.0))
+        } else {
+            words = s.lang.fill("Comparing {n} files of the same size · {read} of {total}", [("n", bloodisk.tree.fmt_count(s.dupes.candidates)), ("read", bloodisk.tree.fmt_size(s.dupes.read)), ("total", bloodisk.tree.fmt_size(s.dupes.to_read))])
+            let part = if s.dupes.to_read == 0 { 0.0 } else { bloodisk.chart.ratio(s.dupes.read, s.dupes.to_read).min(0.99) }
+            bloodisk.pen.fill(mut v, bloodisk.pen.at(bar.x, bar.y, (bar.w * part).max(5.0), 5.0), 2.5, th.accent.ink(1.0))
+            bloodisk.pen.line(mut v, bar.x + bar.w, y, .Right, "${(part * 100.0 + 0.5).to_u64()}%", bloodisk.pen.bold(12.0), th.text.ink(1.0))
+        }
+        icon_button_dupe(mut v, th, mut hots, "stop", .Close, end - 12.0, y + 6.0, s.lang.tr("Stop"), .Stop)
+    }
+    let shown = bloodisk.pen.fit(mut v, words, small, bar.w - 50.0, false)
+    bloodisk.pen.line(mut v, x + 16.0, y, .Left, shown, small, th.text_dim.ink(1.0))
+}
+
+fn icon_button_dupe(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, mut hots: Vec<bloodisk.pen.Hot<Msg>>, name: str, which: bloodisk.pen.Icon, x: f32, y: f32, label: str, move msg: DupesMsg) {
+    icon_button(mut v, th, mut hots, name, which, x, y, 24.0, label, .Dupe { msg })
+}
+
+/// A button with an icon before its label; filled when `strong`.
+fn action_button(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, r: ui.Rect, label: str, which: Option<bloodisk.pen.Icon>, over: bool, strong: bool) {
+    if strong {
+        bloodisk.pen.fill(mut v, r, 7.0, if over { th.accent.lighten(0.08).ink(1.0) } else { th.accent.ink(1.0) })
+    } else {
+        bloodisk.pen.framed(mut v, r, 7.0, if over { th.surface_hi.ink(1.0) } else { ui.Color.clear() }, 1.0, th.stroke.ink(if over { 1.0 } else { 0.6 }))
+    }
+    button_words(mut v, r, label, which, if strong { WHITE.ink(1.0) } else { th.text.ink(1.0) })
+}
+
+/// A button that can't be used now.
+fn off_button(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, r: ui.Rect, label: str, which: bloodisk.pen.Icon) {
+    bloodisk.pen.fill(mut v, r, 7.0, th.surface_hi.ink(0.5))
+    button_words(mut v, r, label, .Some(which), th.text_faint.ink(1.0))
+}
+
+fn button_words(mut v: ui.View<Msg>, r: ui.Rect, label: str, which: Option<bloodisk.pen.Icon>, ink: ui.Color) {
+    let icon_w: f32 = if which.is_none() { 0.0 } else if label.is_empty() { 16.0 } else { 22.0 }
+    let size: f32 = 13.0
+    while size > 10.5 && bloodisk.pen.width(mut v, label, bloodisk.pen.bold(size)) > r.w - 24.0 - icon_w { size -= 0.5 }
+    let shown = if label.is_empty() { "" } else { bloodisk.pen.fit(mut v, label, bloodisk.pen.bold(size), r.w - 24.0 - icon_w, false) }
+    let text_w = if shown.is_empty() { 0.0 } else { bloodisk.pen.width(mut v, shown, bloodisk.pen.bold(size)) }
+    let x = r.x + r.w / 2.0 - (text_w + icon_w) / 2.0
+    if which is .Some(i) { bloodisk.pen.icon(mut v, i, x + 8.0, r.y + r.h / 2.0, 16.0, ink) }
+    if !shown.is_empty() { bloodisk.pen.line(mut v, x + icon_w, r.y + r.h / 2.0, .Left, shown, bloodisk.pen.bold(size), ink) }
+}
+
+/// Search, kinds and order. Returns the width of the search field.
+fn toolbar(s: App, th: bloodisk.theme.Theme, y: f32, w: f32, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) -> f32 {
+    let bold = bloodisk.pen.bold(12.5)
+    let small = bloodisk.pen.regular(11.5)
+    let sw = std.num.clamp(w * 0.36, 180.0f32, 300.0f32)
+    let mid = y + 17.0
+    bloodisk.pen.framed(mut v, bloodisk.pen.at(PAGE_X, y, sw, 34.0), 8.0, th.bg_bottom.ink(0.55), 1.0, th.stroke.ink(0.9))
+    bloodisk.pen.icon(mut v, .Search, PAGE_X + 17.0, mid, 14.0, th.text_faint.ink(1.0))
+    if !s.dupes.search.is_empty() { icon_button(mut v, th, mut hots, "search-clear", .Close, PAGE_X + sw - 16.0, mid, 20.0, s.lang.tr("Clear"), .Dupe { msg: .Search { text: "" } }) }
+
+    let names: [str; 4] = [s.lang.tr("All"), s.lang.tr("Photos"), s.lang.tr("Videos"), s.lang.tr("Other")]
+    let widths: Vec<f32> = []
+    let total: f32 = 6.0
+    for i in 0..4u64 {
+        let one = bloodisk.pen.width(mut v, names[i], bold) + bloodisk.pen.width(mut v, "${s.dupes.counts[i]}", small) + 30.0
+        widths.push(one)
+        total += one
+    }
+    let x = PAGE_X + sw + 12.0
+    let seg_end = x + total
+    bloodisk.pen.framed(mut v, bloodisk.pen.at(x, y, total, 34.0), 8.0, th.bg_bottom.ink(0.55), 1.0, th.stroke.ink(0.9))
+    x += 3.0
+    for i in 0..4u64 {
+        let r = bloodisk.pen.at(x, y + 3.0, widths[i], 28.0)
+        let on = s.dupes.filter == i
+        let over = bloodisk.pen.hovering(mut v, "filter", i)
+        if on || over { bloodisk.pen.fill(mut v, r, 6.0, th.surface_hi.ink(if on { 1.0 } else { 0.6 })) }
+        bloodisk.pen.line(mut v, x + 10.0, mid, .Left, names[i], bold, if on || over { th.text.ink(1.0) } else { th.text_dim.ink(1.0) })
+        bloodisk.pen.line(mut v, x + 16.0 + bloodisk.pen.width(mut v, names[i], bold), mid, .Left, "${s.dupes.counts[i]}", small, if on { th.accent.ink(1.0) } else { th.text_faint.ink(1.0) })
+        dupe(mut hots, "filter", i, r, names[i], .Filter { ix: i })
+        x += widths[i]
+    }
+
+    let order = match s.dupes.sort { .Size => s.lang.tr("Biggest first"), .Copies => s.lang.tr("Most copies first"), .Name => s.lang.tr("By name") }
+    let ow = bloodisk.pen.width(mut v, order, bold) + 40.0
+    let r = bloodisk.pen.at(PAGE_X + w - ow, y, ow, 34.0)
+    if r.x > seg_end + 8.0 {
+        let over = bloodisk.pen.hovering(mut v, "sort", 0)
+        if over { bloodisk.pen.fill(mut v, r, 8.0, th.surface_hi.ink(0.8)) }
+        bloodisk.pen.line(mut v, r.x + 12.0, mid, .Left, order, bold, if over { th.text.ink(1.0) } else { th.text_dim.ink(1.0) })
+        bloodisk.pen.icon(mut v, .Expand, r.x + r.w - 16.0, mid, 10.0, th.text_faint.ink(1.0))
+        dupe(mut hots, "sort", 0, r, order, .Sort)
+    }
+    sw
+}
+
+/// The "always keep" rules, as chips that wrap. Returns the height used and the place of the
+/// field for a new one.
+fn rules(s: App, th: bloodisk.theme.Theme, y: f32, w: f32, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) -> (f32, ui.Rect) {
+    let bold = bloodisk.pen.bold(12.5)
+    let small = bloodisk.pen.regular(12.0)
+    let mid = y + 14.0
+    let title = s.lang.tr("Always keep")
+    bloodisk.pen.icon(mut v, .Shield, PAGE_X + 8.0, mid, 14.0, th.ok.ink(1.0))
+    bloodisk.pen.line(mut v, PAGE_X + 22.0, mid, .Left, title, bold, th.text_dim.ink(1.0))
+
+    let prefer = match s.dupes.prefer { .Oldest => s.lang.tr("the oldest copy"), .Newest => s.lang.tr("the newest copy"), .ShortestPath => s.lang.tr("the shortest path") }
+    let otherwise = s.lang.tr("Otherwise keep")
+    let pw = bloodisk.pen.width(mut v, prefer, bold) + 34.0
+    let p = bloodisk.pen.at(PAGE_X + w - pw, y, pw, 28.0)
+    let over = bloodisk.pen.hovering(mut v, "prefer", 0)
+    bloodisk.pen.line(mut v, p.x - 8.0, mid, .Right, otherwise, small, th.text_faint.ink(1.0))
+    bloodisk.pen.framed(mut v, p, 8.0, if over { th.surface_hi.ink(1.0) } else { th.bg_bottom.ink(0.5) }, 1.0, th.stroke.ink(0.9))
+    bloodisk.pen.line(mut v, p.x + 12.0, mid, .Left, prefer, bold, th.text.ink(1.0))
+    bloodisk.pen.icon(mut v, .Expand, p.x + pw - 14.0, mid, 9.0, th.text_faint.ink(1.0))
+    dupe(mut hots, "prefer", 0, p, "$otherwise $prefer", .Prefer)
+
+    let start = PAGE_X + 34.0 + bloodisk.pen.width(mut v, title, bold)
+    let first_end = p.x - bloodisk.pen.width(mut v, otherwise, small) - 20.0
+    let (cx, cy) = (start, y)
+    let n = s.dupes.rules.len()
+    let field = ui.Rect.zero()
+    // the rules, then the button or field for a new one
+    for k in 0..=n {
+        let face = bloodisk.pen.regular(12.5)
+        let label = if k < n { bloodisk.pen.fit(mut v, s.dupes.rules[k].pattern, face, 240.0, false) } else { s.lang.tr("Add rule") }
+        let cw = if k < n { bloodisk.pen.width(mut v, label, face) + 56.0 } else if s.dupes.draft.is_some() { 300.0 } else { bloodisk.pen.width(mut v, label, bold) + 40.0 }
+        let limit = if cy == y { first_end } else { PAGE_X + w }
+        if cx + cw > limit && cx > start {
+            cx = start
+            cy += 34.0
+        }
+        let r = bloodisk.pen.at(cx, cy, cw, 28.0)
+        cx += cw + 8.0
+        if k < n {
+            let on = s.dupes.rules[k].on
+            let lit = bloodisk.pen.hovering(mut v, "rule-toggle", k)
+            bloodisk.pen.framed(mut v, r, 14.0, if on { tint(th, th.ok, if lit { 0.24 } else { 0.16 }) } else { th.bg_bottom.ink(0.5) }, 1.0, if on { tint(th, th.ok, 0.6) } else { th.stroke.ink(0.9) })
+            let _ = v.paint_rect(ui.PaintRect { at: bloodisk.pen.at(r.x + 10.0, r.y + 9.0, 10.0, 10.0), fill: ui.Color.clear(), radius: 5.0, border_w: 1.5, border_color: if on { th.ok.ink(1.0) } else { th.text_faint.ink(1.0) } })
+            if on { bloodisk.pen.disc(mut v, r.x + 15.0, r.y + 14.0, 3.0, th.ok.ink(1.0)) }
+            bloodisk.pen.line(mut v, r.x + 28.0, r.y + 14.0, .Left, label, face, if on { th.text.ink(1.0) } else { th.text_faint.ink(1.0) })
+            bloodisk.pen.icon(mut v, .Close, r.x + cw - 14.0, r.y + 14.0, 7.0, if bloodisk.pen.hovering(mut v, "rule-remove", k) { th.text.ink(1.0) } else { th.text_faint.ink(1.0) })
+            dupe(mut hots, "rule-toggle", k, r, label, .ToggleRule { ix: k })
+            dupe(mut hots, "rule-remove", k, bloodisk.pen.at(r.x + cw - 23.0, r.y + 5.0, 18.0, 18.0), "${s.lang.tr("Remove")} $label", .RemoveRule { ix: k })
+        } else if s.dupes.draft.is_some() {
+            bloodisk.pen.framed(mut v, r, 6.0, th.bg_bottom.ink(0.9), 1.0, th.accent.ink(1.0))
+            field = r
+        } else {
+            let lit = bloodisk.pen.hovering(mut v, "rule-add", 0)
+            bloodisk.pen.framed(mut v, r, 14.0, ui.Color.clear(), 1.0, if lit { th.accent.ink(1.0) } else { th.stroke.ink(0.9) })
+            bloodisk.pen.icon(mut v, .Plus, r.x + 16.0, r.y + 14.0, 10.0, if lit { th.accent.ink(1.0) } else { th.text_dim.ink(1.0) })
+            bloodisk.pen.line(mut v, r.x + 28.0, r.y + 14.0, .Left, label, bold, if lit { th.text.ink(1.0) } else { th.text_dim.ink(1.0) })
+            dupe(mut hots, "rule-add", 0, r, label, .NewRule)
+        }
+    }
+    (cy + 28.0 - y, field)
+}
+
+/// What is selected. Removing copies isn't part of this version: the button stays off.
+fn actions(s: App, th: bloodisk.theme.Theme, y: f32, w: f32, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) {
+    card(mut v, th, bloodisk.pen.at(PAGE_X, y, w, 58.0))
+    let mid = y + 29.0
+    let x = PAGE_X + 20.0
+    if s.dupes.marked == 0 {
+        bloodisk.pen.line(mut v, x, mid, .Left, s.lang.tr("Check the copies you want to remove"), bloodisk.pen.regular(13.0), th.text_dim.ink(1.0))
+    } else {
+        bloodisk.pen.line(mut v, x, mid - 9.0, .Left, s.lang.fill("{n} copies selected", [("n", bloodisk.tree.fmt_count(s.dupes.marked))]), bloodisk.pen.bold(13.5), th.text.ink(1.0))
+        if s.dupes.at_risk > 0 {
+            bloodisk.pen.line(mut v, x, mid + 10.0, .Left, s.lang.fill("{n} files would lose every copy", [("n", "${s.dupes.at_risk}")]), bloodisk.pen.regular(12.0), th.danger.ink(1.0))
+        } else {
+            bloodisk.pen.line(mut v, x, mid + 10.0, .Left, s.lang.fill("{size} will be freed", [("size", bloodisk.tree.fmt_size(s.dupes.freed))]), bloodisk.pen.regular(12.0), th.text_dim.ink(1.0))
+        }
+    }
+    let trash = bloodisk.pen.at(PAGE_X + w - 220.0, mid - 17.0, 206.0, 34.0)
+    let clear = bloodisk.pen.at(trash.x - 94.0, trash.y, 84.0, 34.0)
+    let auto = bloodisk.pen.at(clear.x - 144.0, trash.y, 136.0, 34.0)
+    if w > 620.0 {
+        action_button(mut v, th, auto, s.lang.tr("Auto-select"), .Some(.Bolt), bloodisk.pen.hovering(mut v, "auto", 0), false)
+        dupe(mut hots, "auto", 0, auto, s.lang.tr("Auto-select"), .Auto)
+        action_button(mut v, th, clear, s.lang.tr("Clear"), .None, bloodisk.pen.hovering(mut v, "clear", 0), false)
+        dupe(mut hots, "clear", 0, clear, s.lang.tr("Clear"), .Clear)
+    }
+    off_button(mut v, th, trash, s.lang.tr("Move to Trash"), .Trash)
+}
+
+/// 0 empty, 1 some, 2 checked.
+fn checkbox(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, x: f32, y: f32, size: f32, state: u64, over: bool) {
+    let r = bloodisk.pen.at(x - size / 2.0, y - size / 2.0, size, size)
+    if state == 0 {
+        bloodisk.pen.framed(mut v, r, 5.0, if over { th.surface_hi.ink(1.0) } else { th.bg_bottom.ink(0.6) }, 1.2, if over { th.accent.ink(1.0) } else { th.text_faint.ink(1.0) })
+        return
+    }
+    bloodisk.pen.fill(mut v, r, 5.0, if over { th.accent.lighten(0.06).ink(1.0) } else { th.accent.ink(1.0) })
+    if state == 1 { bloodisk.pen.segment(mut v, x - size * 0.25, y, x + size * 0.25, y, 2.0, WHITE.ink(1.0)) } else { bloodisk.pen.icon(mut v, .Check, x, y, size * 0.6, WHITE.ink(1.0)) }
+}
+
+fn media_color(m: bloodisk.dupes.Media, id: u64, th: bloodisk.theme.Theme) -> bloodisk.theme.Rgb {
+    if m == .Audio { th.accent2 } else { th.wheel_at((id % 997).to_f32() / 997.0) }
+}
+
+/// A made-up waveform, the same every time for one file.
+fn wave(mut v: ui.View<Msg>, r: ui.Rect, id: u64, c: ui.Color, bars: u64) {
+    let seed = (id % 6283).to_f32() / 1000.0
+    let bw = r.w / bars.to_f32()
+    for i in 0..bars {
+        let t = i.to_f32() / bars.to_f32()
+        let a = (std.f32.sin(t * 9.0 + seed) * 0.5 + 0.5) * 0.6 + (std.f32.sin(t * 31.0 + seed * 3.0) * 0.5 + 0.5) * 0.4
+        let h = (r.h * (0.15 + 0.85 * a)).max(2.0)
+        let w = (bw * 0.6).max(1.5)
+        bloodisk.pen.fill(mut v, bloodisk.pen.at(r.x + bw * (i.to_f32() + 0.5) - w / 2.0, r.y + (r.h - h) / 2.0, w, h), bw * 0.3, c)
+    }
+}
+
+/// A file type in the room there is: in a smaller type first, then cut.
+fn type_label(mut v: ui.View<Msg>, x: f32, y: f32, ext: str, room: f32, size: f32, least: f32, c: ui.Color) {
+    let s = size
+    while s > least && bloodisk.pen.width(mut v, ext, bloodisk.pen.bold(s)) > room { s -= 0.5 }
+    let shown = bloodisk.pen.fit(mut v, ext, bloodisk.pen.bold(s), room, false)
+    bloodisk.pen.line(mut v, x, y, .Center, shown, bloodisk.pen.bold(s), c)
+}
+
+/// The groups found, and the copies of the open ones. Only the lines in view are drawn.
+fn group_list(s: App, th: bloodisk.theme.Theme, r: ui.Rect, mut v: ui.View<Msg>) {
+    let most = (s.dupes.content_h - r.h).max(0.0)
+    let scroll = std.num.clamp(s.dupes.scroll, 0.0f32, most)
+    let clipped = v.style(ui.Style { clip_children: true })
+    v.stack("list-place", bloodisk.pen.placed(r)) { mut v =>
+        v.stack("list", ui.Box { w: fixed(r.w), h: fixed(r.h), style: clipped }) { mut v =>
+            v.stack("lines", ui.Box { w: fixed(r.w), h: fixed(r.h) }) { mut v =>
+                let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+                let pictures: Vec<(ui.Rect, ui.ImageId, bool)> = []
+                if s.dupes.lines.is_empty() {
+                    let words = if !s.dupes.groups.is_empty() {
+                        s.lang.tr("Nothing matches the search")
+                    } else if s.dupes.running {
+                        s.lang.tr("Looking for files with the same content…")
+                    } else if !s.dupes.ran || s.dupes.stale {
+                        s.lang.tr("Duplicates will show up here as they are found.")
+                    } else {
+                        s.lang.tr("No duplicates found")
+                    }
+                    bloodisk.pen.line(mut v, r.w / 2.0, r.h / 2.0 - 20.0, .Center, words, bloodisk.pen.regular(13.5), th.text_dim.ink(1.0))
+                }
+                let start = std.slice.partition_point(s.dupes.lines) { l => l.y - scroll + l.h < 0.0 }
+                let first = if start < s.dupes.lines.len() && s.dupes.lines[start].copy is .Some(k) { start - k - 1 } else { start }
+                for l in s.dupes.lines.view_of()[first..] {
+                    let y = l.y - scroll
+                    let open_h = if l.copy.is_none() && s.dupes.expanded.contains(s.dupes.groups[l.group].id) { s.dupes.groups[l.group].copies.len().to_f32() * COPY_H + 4.0 } else { 0.0 }
+                    if y + l.h + open_h < 0.0 { continue }
+                    if y > r.h { break }
+                    match l.copy {
+                        .None => group_line(s, th, l, y, r.w - 10.0, open_h, mut hots, mut pictures, mut v)
+                        .Some(c) => copy_line(s, th, l, c, y, r.w - 60.0, mut hots, mut v)
+                    }
+                }
+                let seen = bloodisk.pen.at(0.0, 0.0, r.w, r.h)
+                for h in mut hots { h.rect = bloodisk.pen.clip(h.rect, seen) }
+                let round = v.style(ui.Style { radius: 7.0 })
+                for i in 0..pictures.len() {
+                    let at = pictures[i].0
+                    // a picture above the edge can't be placed with padding: its line is nearly gone
+                    if at.y < 0.0 { continue }
+                    v.stack_at("thumb", i, bloodisk.pen.placed(at)) { mut v => v.image_styled("p", ui.Size { w: at.w, h: at.h }, pictures[i].1, round) }
+                }
+                bloodisk.pen.buttons(mut v, move hots)
+            }
+        }
+        v.on_input { move e =>
+            match e.kind {
+                .Wheel { dy, .. } => .Send(.Dupe { msg: .Scroll { to: std.num.clamp(scroll + dy, 0.0f32, most) } })
+                _ => .Pass
+            }
+        }
+    }
+    if most <= 0.0 { return }
+    v.stack("list-bar-place", bloodisk.pen.placed(bloodisk.pen.at(r.x + r.w - 9.0, r.y, 13.0, r.h))) { mut v =>
+        v.stack("list-bar", ui.Box { w: fixed(13.0), h: fixed(r.h) }) { mut v =>
+            let h = (r.h * r.h / s.dupes.content_h).max(28.0)
+            bloodisk.pen.fill(mut v, bloodisk.pen.at(4.0, (r.h - h) * scroll / most, 5.0, h), 2.5, th.text_faint.ink(0.6))
+        }
+        v.on_drag { e => .Some(.Dupe { msg: .Scroll { to: std.num.clamp(ui.DragEvent.ratio_y(e), 0.0f32, 1.0f32) * most } }) }
+    }
+}
+
+fn group_line(s: App, th: bloodisk.theme.Theme, l: Line, y: f32, w: f32, open_h: f32, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut pictures: Vec<(ui.Rect, ui.ImageId, bool)>, mut v: ui.View<Msg>) {
+    let i = l.group
+    let id = s.dupes.groups[i].id
+    let n = s.dupes.groups[i].copies.len()
+    let marked = s.dupes.groups[i].marked()
+    let media = s.dupes.groups[i].media
+    let r = bloodisk.pen.at(0.0, y, w, GROUP_H)
+    let mid = y + GROUP_H / 2.0
+    if open_h > 0.0 { bloodisk.pen.framed(mut v, bloodisk.pen.at(0.0, y, w, GROUP_H + open_h), 10.0, th.surface.ink(if th.dark { 0.55 } else { 0.8 }), 1.0, th.stroke.ink(0.5)) }
+    let selected = s.dupes.is_selected(l)
+    if selected {
+        bloodisk.pen.fill(mut v, r, 10.0, th.surface_hi.mix(th.accent, 0.18).ink(1.0))
+    } else if bloodisk.pen.hovering(mut v, "group", id) {
+        bloodisk.pen.fill(mut v, r, 10.0, th.surface_hi.ink(if open_h > 0.0 { 0.6 } else { 1.0 }))
+    }
+    checkbox(mut v, th, 20.0, mid, 18.0, if marked == 0 { 0 } else if marked + 1 >= n { 2 } else { 1 }, bloodisk.pen.hovering(mut v, "group-check", id))
+    bloodisk.pen.icon(mut v, if open_h > 0.0 { .Expand } else { .Forward }, 44.0, mid, 11.0, th.text_faint.ink(1.0))
+
+    let thumb = bloodisk.pen.at(58.0, mid - 18.0, 36.0, 36.0)
+    let picture = s.dupes.thumbs.lookup(id) ?? ui.ImageId.none()
+    if picture.is_none() {
+        let ink = media_color(media, id, th)
+        bloodisk.pen.fill(mut v, thumb, 7.0, tint(th, ink, 0.22))
+        if media == .Audio { wave(mut v, bloodisk.pen.at(65.0, mid - 8.0, 22.0, 16.0), id, ink.ink(1.0), 7) } else { type_label(mut v, 76.0, mid, s.dupes.groups[i].ext, 30.0, 9.5, 6.5, ink.lighten(0.15).ink(1.0)) }
+    } else {
+        pictures.push((thumb, picture, media == .Video))
+    }
+
+    let bold = bloodisk.pen.bold(13.0)
+    let small = bloodisk.pen.regular(11.5)
+    let freed = s.dupes.groups[i].freed()
+    let size = if freed > 0 { bloodisk.tree.fmt_size(freed) } else { "—" }
+    let size_w = bloodisk.pen.width(mut v, size, bold).max(64.0)
+    let lost = s.dupes.groups[i].none_kept()
+    let room = w - 48.0 - size_w - 106.0 - if lost { 120.0f32 } else { 0.0f32 }
+    let name = bloodisk.pen.fit(mut v, s.dupes.groups[i].name, bloodisk.pen.bold(13.5), room, false)
+    bloodisk.pen.line(mut v, 106.0, mid - 9.0, .Left, name, bloodisk.pen.bold(13.5), th.text.ink(1.0))
+    let sub = s.lang.fill("{n} copies", [("n", "$n")])
+    if !s.dupes.groups[i].ext.is_empty() { sub.push(" · ${s.dupes.groups[i].ext}") }
+    bloodisk.pen.line(mut v, 106.0, mid + 10.0, .Left, sub, small, th.text_faint.ink(1.0))
+    bloodisk.pen.line(mut v, w - 16.0, mid - 9.0, .Right, size, bold, if freed > 0 { th.text.ink(1.0) } else { th.text_faint.ink(1.0) })
+    bloodisk.pen.line(mut v, w - 16.0, mid + 10.0, .Right, s.lang.fill("{size} each", [("size", bloodisk.tree.fmt_size(s.dupes.groups[i].size))]), small, th.text_faint.ink(1.0))
+    if lost { bloodisk.pen.line(mut v, w - 32.0 - size_w, mid, .Right, s.lang.tr("no copy kept"), bloodisk.pen.bold(11.5), th.danger.ink(1.0)) }
+    dupe(mut hots, "group", id, r, "$name, $sub", .Row { group: id, copy: .None })
+    dupe(mut hots, "group-check", id, bloodisk.pen.at(7.0, mid - 13.0, 26.0, 26.0), name, .Check { group: id, copy: .None })
+}
+
+/// Small rounded word; returns its width.
+fn tag(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, x: f32, y: f32, word: str, c: bloodisk.theme.Rgb) -> f32 {
+    let w = bloodisk.pen.width(mut v, word, bloodisk.pen.bold(10.0)) + 14.0
+    bloodisk.pen.fill(mut v, bloodisk.pen.at(x, y - 9.0, w, 18.0), 9.0, tint(th, c, 0.16))
+    bloodisk.pen.line(mut v, x + 7.0, y, .Left, word, bloodisk.pen.bold(10.0), c.ink(1.0))
+    w
+}
+
+fn day(mtime: i64) -> str {
+    if mtime <= 0 { return "" }
+    let days = mtime / 86_400
+    let date = std.time.civil_from_days(days % 146_097)
+    let year = date.year.to_i64() + 400 * (days / 146_097)
+    "$year${std.time.format_date(date)[4..]}"
+}
+
+fn copy_line(s: App, th: bloodisk.theme.Theme, l: Line, c: u64, y: f32, w: f32, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) {
+    let i = l.group
+    let id = s.dupes.groups[i].id
+    let key = id.wrapping_mul(31).wrapping_add(c)
+    let x: f32 = 44.0
+    let r = bloodisk.pen.at(x, y, w, COPY_H - 2.0)
+    let mid = y + r.h / 2.0
+    if s.dupes.is_selected(l) {
+        bloodisk.pen.fill(mut v, r, 8.0, th.surface_hi.mix(th.accent, 0.22).ink(1.0))
+    } else if bloodisk.pen.hovering(mut v, "copy", key) {
+        bloodisk.pen.fill(mut v, r, 8.0, th.surface_hi.ink(1.0))
+    }
+    let last = c + 1 == s.dupes.groups[i].copies.len()
+    bloodisk.pen.fill(mut v, bloodisk.pen.at(x - 1.0, y - 2.0, 1.0, if last { COPY_H / 2.0 + 2.0 } else { COPY_H + 2.0 }), 0.0, th.stroke.ink(0.8))
+    bloodisk.pen.fill(mut v, bloodisk.pen.at(x - 0.5, mid - 0.5, 8.0, 1.0), 0.0, th.stroke.ink(0.8))
+    let marked = s.dupes.groups[i].copies[c].marked
+    let locked = s.dupes.groups[i].copies[c].locked
+    let place = s.dupes.groups[i].copies[c].place
+    let path = s.dupes.groups[i].copies[c].path.clone()
+    if locked { bloodisk.pen.icon(mut v, .Shield, x + 22.0, mid, 16.0, th.text_faint.ink(1.0)) } else { checkbox(mut v, th, x + 22.0, mid, 16.0, if marked { 2 } else { 0 }, bloodisk.pen.hovering(mut v, "copy-check", key)) }
+    let tx = x + 40.0
+    if !marked { tx += tag(mut v, th, tx, mid, s.lang.tr("KEEP"), th.ok) + 8.0 }
+    if s.dupes.groups[i].copies[c].protected {
+        bloodisk.pen.icon(mut v, .Shield, tx + 6.0, mid, 12.0, th.ok.ink(1.0))
+        tx += 20.0
+    }
+    if marked && s.dupes.groups[i].copies[c].shares { tx += tag(mut v, th, tx, mid, s.lang.tr("CLONE"), th.text_dim) + 8.0 }
+    bloodisk.pen.icon(mut v, place_icon(s, place), tx + 7.0, mid, 13.0, place_color(place, th).ink(1.0))
+    tx += 22.0
+    let small = bloodisk.pen.regular(11.5)
+    let date = day(s.dupes.groups[i].copies[c].mtime)
+    let face = bloodisk.pen.regular(12.5)
+    // the folder is enough when the name is the group's
+    let what = if bloodisk.dupes.file_name(path) == s.dupes.groups[i].name { std.path.parent(path) ?? path.clone() } else { path.clone() }
+    let shown = bloodisk.pen.fit(mut v, what, face, x + w - 36.0 - bloodisk.pen.width(mut v, date, small) - tx, true)
+    bloodisk.pen.line(mut v, tx, mid, .Left, shown, face, if marked { th.text_dim.ink(1.0) } else { th.text.ink(1.0) })
+    bloodisk.pen.line(mut v, x + w - 14.0, mid, .Right, date, small, th.text_faint.ink(1.0))
+    dupe(mut hots, "copy", key, r, path, .Row { group: id, copy: .Some(c) })
+    if !locked { dupe(mut hots, "copy-check", key, bloodisk.pen.at(x + 10.0, mid - 12.0, 24.0, 24.0), path, .Check { group: id, copy: .Some(c) }) }
+}
+
+/// The selected file: a picture, what it is, and where its copies are. Returns the place of the
+/// picture, empty when there is none.
+fn file_panel(s: App, th: bloodisk.theme.Theme, panel: ui.Rect, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) -> ui.Rect {
+    let (x, w) = (panel.x + 18.0, panel.w - 36.0)
+    let right = x + w
+    let small = bloodisk.pen.regular(12.0)
+    let found: Option<u64> = if s.dupes.selected is .Some(q) { s.dupes.index_of(q.id) } else { .None }
+    let .Some(i) = found else {
+        let (cx, cy) = (panel.x + panel.w / 2.0, panel.y + panel.h / 2.0 - 30.0)
+        bloodisk.pen.icon(mut v, .Copies, cx, cy, 44.0, th.accent.ink(0.8))
+        bloodisk.pen.line(mut v, cx, cy + 52.0, .Center, s.lang.tr("Pick a file to see it here"), bloodisk.pen.bold(14.0), th.text.ink(1.0))
+        let y = cy + 73.0
+        for l in bloodisk.pen.wrap(mut v, s.lang.tr("Photos, RAW files and videos show a preview. Every copy is listed with where it lives."), small, w - 40.0) {
+            bloodisk.pen.line(mut v, cx, y, .Center, l.trim(), small, th.text_dim.ink(1.0))
+            y += 15.0
+        }
+        return ui.Rect.zero()
+    }
+    let chosen = (s.dupes.selected ?? Selected { id: 0, copy: 0 }).copy
+    let .Some(g) = s.dupes.groups.get_view(i) else { return ui.Rect.zero() }
+    let frame = picture_frame(panel)
+    let picture = ui.Rect.zero()
+    if s.dupes.large_for == g.id {
+        let a = std.num.clamp(s.dupes.large_aspect, 0.3f32, 4.0f32)
+        let (pw, ph) = if frame.w / frame.h > a { (frame.h * a, frame.h) } else { (frame.w, frame.w / a) }
+        picture = bloodisk.pen.at(frame.x + (frame.w - pw) / 2.0, frame.y + (frame.h - ph) / 2.0, pw, ph)
+    } else {
+        file_art(mut v, th, frame, g)
+    }
+
+    let y = frame.y + frame.h + 27.0
+    let size = bloodisk.tree.fmt_size(g.size)
+    let big = bloodisk.pen.bold(18.0)
+    let name = bloodisk.pen.fit(mut v, g.name, big, w - bloodisk.pen.width(mut v, size, big) - 14.0, false)
+    bloodisk.pen.line(mut v, x, y, .Left, name, big, th.text.ink(1.0))
+    bloodisk.pen.line(mut v, right, y, .Right, size, big, th.text.ink(1.0))
+    let kind = match g.media { .Photo => s.lang.tr("Photo"), .Raw => s.lang.tr("RAW photo"), .Video => s.lang.tr("Video"), .Audio => s.lang.tr("Audio"), .Other => s.lang.tr("File") }
+    y = frame.y + frame.h + 51.0
+    bloodisk.pen.line(mut v, x, y, .Left, s.lang.fill("{kind} · {n} identical copies", [("kind", kind), ("n", "${g.copies.len()}")]), small, th.text_faint.ink(1.0))
+    y += 26.0
+
+    let facts: Vec<(str, str)> = []
+    if s.dupes.large_id == g.id {
+        if s.dupes.facts.dims is .Some(d) { facts.push((s.lang.tr("Dimensions"), "${d.w} × ${d.h}")) }
+        if s.dupes.facts.seconds is .Some(n) { facts.push((s.lang.tr("Duration"), seconds(n))) }
+        if !s.dupes.facts.taken.is_empty() { facts.push((if g.media.is_visual() { s.lang.tr("Taken") } else { s.lang.tr("Created") }, s.dupes.facts.taken.clone())) }
+        if !s.dupes.facts.device.is_empty() { facts.push((s.lang.tr("Device"), s.dupes.facts.device.clone())) }
+    }
+    if g.digest.len() > 16 { facts.push((s.lang.tr("Fingerprint"), "${g.digest[..8]} … ${g.digest[g.digest.len() - 8..]}")) }
+    let label_w: f32 = 82.0
+    for f in facts { label_w = label_w.max(bloodisk.pen.width(mut v, f.0, small)) }
+    label_w = (label_w + 14.0).min(w * 0.45)
+    for f in facts {
+        bloodisk.pen.line(mut v, x, y, .Left, f.0, small, th.text_faint.ink(1.0))
+        let value = bloodisk.pen.fit(mut v, f.1, bloodisk.pen.regular(12.5), w - label_w, false)
+        bloodisk.pen.line(mut v, x + label_w, y, .Left, value, bloodisk.pen.regular(12.5), th.text.ink(1.0))
+        y += 21.0
+    }
+    y += 3.0
+    bloodisk.pen.fill(mut v, bloodisk.pen.at(x, y - 0.5, w, 1.0), 0.0, th.stroke.ink(0.6))
+    y += 20.7
+    bloodisk.pen.line(mut v, x, y, .Left, s.lang.tr("COPIES"), bloodisk.pen.bold(11.0), th.text_faint.ink(1.0))
+    y += 15.3
+
+    let path_face = bloodisk.pen.regular(11.5)
+    for k in 0..g.copies.len() {
+        let .Some(c) = g.copies.get_view(k) else { continue }
+        let label = if c.locked { s.lang.tr("Library") } else if c.marked { s.lang.tr("Remove") } else { s.lang.tr("Keep") }
+        let ink = if c.locked { th.text_dim } else if c.marked { th.danger } else { th.ok }
+        let pill_w = bloodisk.pen.width(mut v, label, bloodisk.pen.bold(11.5)) + 22.0
+        let room = right + 8.0 - 20.0 - pill_w - (x + 38.0)
+        let lines = bloodisk.pen.wrap(mut v, c.path, path_face, room)
+        if lines.len() > 3 { lines = bloodisk.pen.wrap(mut v, bloodisk.pen.fit(mut v, c.path, path_face, room * 2.7, true), path_face, room) }
+        let row_h = 40.0 + lines.len().to_f32() * 14.0
+        if y + row_h - 4.0 > panel.y + panel.h - 18.0 {
+            bloodisk.pen.line(mut v, x, y + 15.0, .Left, s.lang.fill("+{n} more", [("n", "${g.copies.len() - k}")]), small, th.text_dim.ink(1.0))
+            break
+        }
+        let r = bloodisk.pen.at(x - 8.0, y, w + 16.0, row_h - 4.0)
+        if k == chosen { bloodisk.pen.fill(mut v, r, 8.0, th.surface_hi.mix(th.accent, 0.2).ink(1.0)) } else if bloodisk.pen.hovering(mut v, "file-copy", k) { bloodisk.pen.fill(mut v, r, 8.0, th.surface_hi.ink(1.0)) }
+        bloodisk.pen.fill(mut v, bloodisk.pen.at(x, y + 8.0, 28.0, 28.0), 7.0, tint(th, place_color(c.place, th), 0.18))
+        bloodisk.pen.icon(mut v, place_icon(s, c.place), x + 14.0, y + 22.0, 14.0, place_color(c.place, th).ink(1.0))
+        let pill = bloodisk.pen.at(right - 2.0 - pill_w, y + 11.0, pill_w, 22.0)
+        let over = !c.locked && bloodisk.pen.hovering(mut v, "file-pill", k)
+        bloodisk.pen.framed(mut v, pill, 11.0, tint(th, ink, if over { 0.3 } else { 0.16 }), 1.0, tint(th, ink, if over { 0.9 } else { 0.5 }))
+        bloodisk.pen.line(mut v, pill.x + pill_w / 2.0, pill.y + 11.0, .Center, label, bloodisk.pen.bold(11.5), ink.ink(1.0))
+        let where = if c.place < s.dupes.places.len() { s.dupes.places[c.place].label.clone() } else { "" }
+        let note = if c.protected { s.lang.tr("protected by a rule") } else if c.shares && c.marked { s.lang.tr("clone: frees no space") } else { day(c.mtime) }
+        let head = bloodisk.pen.fit(mut v, "$where  ·  $note", bloodisk.pen.bold(12.0), room, false)
+        bloodisk.pen.line(mut v, x + 38.0, y + 14.0, .Left, head, bloodisk.pen.bold(12.0), th.text.ink(1.0))
+        for n in 0..lines.len() { bloodisk.pen.line(mut v, x + 38.0, y + 33.0 + n.to_f32() * 14.0, .Left, lines[n], path_face, th.text_dim.ink(1.0)) }
+        dupe(mut hots, "file-copy", k, r, c.path, .Row { group: g.id, copy: .Some(k) })
+        if !c.locked { dupe(mut hots, "file-pill", k, pill, "$label ${c.path}", .Check { group: g.id, copy: .Some(k) }) }
+        y += row_h
+    }
+    picture
+}
+
+/// Stands in for a picture: a waveform, or the type of the file.
+fn file_art(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, r: ui.Rect, g: bloodisk.dupes.Group) {
+    let c = media_color(g.media, g.id, th)
+    let (cx, cy) = (r.x + r.w / 2.0, r.y + r.h / 2.0)
+    if g.media == .Audio {
+        wave(mut v, bloodisk.pen.at(r.x + 28.0, r.y + r.h * 0.28, r.w - 56.0, r.h * 0.44), g.id, c.ink(1.0), 48)
+        return
+    }
+    let (w, h) = (r.h * 0.42, r.h * 0.54)
+    bloodisk.pen.framed(mut v, bloodisk.pen.at(cx - w / 2.0, cy - h / 2.0, w, h), 10.0, tint(th, c, 0.25), 1.5, tint(th, c, 0.7))
+    type_label(mut v, cx, cy, g.ext, w - 14.0, 20.0, 11.0, c.lighten(0.18).ink(1.0))
+}
+
+/// Over the picture: open the file, or show it in the Finder.
+fn picture_buttons(s: App, th: bloodisk.theme.Theme, panel: ui.Rect, mut v: ui.View<Msg>) {
+    if s.dupes.selected.is_none() { return }
+    let w: f32 = 66.0
+    v.stack("open-place", bloodisk.pen.placed(bloodisk.pen.at(panel.x + panel.w - 18.0 - 37.0 - 36.0, panel.y + 25.0, w, 30.0))) { mut v =>
+        v.stack("open", ui.Box { w: fixed(w), h: fixed(30.0) }) { mut v =>
+            let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+            for i in 0..2u64 {
+                let x = 15.0 + i.to_f32() * 36.0
+                bloodisk.pen.disc(mut v, x, 15.0, 15.0, bloodisk.theme.BLACK.ink(if bloodisk.pen.hovering(mut v, "open", i) { 0.65 } else { 0.4 }))
+                bloodisk.pen.icon(mut v, if i == 0 { .Folder } else { .LinkOut }, x, 15.0, 13.0, WHITE.ink(1.0))
+                if i == 0 { dupe(mut hots, "open", 0, bloodisk.pen.at(0.0, 0.0, 30.0, 30.0), s.lang.tr("Reveal in Finder"), .Reveal) } else { dupe(mut hots, "open", 1, bloodisk.pen.at(36.0, 0.0, 30.0, 30.0), s.lang.tr("Open"), .Open) }
+            }
+            bloodisk.pen.buttons(mut v, move hots)
+        }
+    }
+}
+
+/// Where a place can come from: folders, or a whole disk.
+fn add_menu(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
+    let n = s.volumes.len() + 1
+    let (w, h) = (280.0f32, n.to_f32() * 46.0 + 12.0)
+    let away: Vec<bloodisk.pen.Hot<Msg>> = []
+    dupe(mut away, "menu-away", 0, bloodisk.pen.at(0.0, 0.0, s.w, s.h), s.lang.tr("Close"), .AddMenu)
+    bloodisk.pen.buttons(mut v, move away)
+    // under the button, which follows the chips
+    let x = PAGE_X + 18.0
+    for p in s.dupes.places { x += bloodisk.pen.width(mut v, bloodisk.pen.fit(mut v, p.label, bloodisk.pen.bold(12.5), 140.0, false), bloodisk.pen.bold(12.5)) + 60.0 }
+    v.stack("menu-place", bloodisk.pen.placed(bloodisk.pen.at(x.min(s.w * 0.5), PAGE_Y + 68.0, w, h))) { mut v =>
+        let face = v.style(ui.Style { bg: .Some(th.surface_hi.ink(1.0)), radius: 12.0, border: .Some(th.stroke.ink(1.0)), border_w: 1.0, shadow_blur: 16.0, shadow_dy: 4.0, shadow_alpha: if th.dark { 0.32 } else { 0.1 } })
+        v.stack("add-menu", ui.Box { w: fixed(w), h: fixed(h), style: face }) { mut v =>
+            let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+            for i in 0..n {
+                let r = bloodisk.pen.at(6.0, 6.0 + i.to_f32() * 46.0, w - 12.0, 44.0)
+                let over = bloodisk.pen.hovering(mut v, "add", i)
+                if over { bloodisk.pen.fill(mut v, r, 8.0, th.accent.ink(0.85)) }
+                let title = if i == 0 { s.lang.tr("Folders…") } else { s.volume_name(s.volumes[i - 1]) }
+                let sub = if i == 0 { s.lang.tr("Pick one or more") } else { "${bloodisk.tree.fmt_size(s.volumes[i - 1].space.total)} · ${s.volumes[i - 1].path}" }
+                bloodisk.pen.icon(mut v, if i == 0 { .Folder } else { .Disk }, r.x + 20.0, r.y + 22.0, 16.0, if over { WHITE.ink(1.0) } else { th.accent.ink(1.0) })
+                let one = bloodisk.pen.fit(mut v, title, bloodisk.pen.bold(13.0), r.w - 52.0, false)
+                let two = bloodisk.pen.fit(mut v, sub, bloodisk.pen.regular(11.5), r.w - 52.0, false)
+                bloodisk.pen.line(mut v, r.x + 42.0, r.y + 14.0, .Left, one, bloodisk.pen.bold(13.0), if over { WHITE.ink(1.0) } else { th.text.ink(1.0) })
+                bloodisk.pen.line(mut v, r.x + 42.0, r.y + 31.0, .Left, two, bloodisk.pen.regular(11.5), if over { WHITE.ink(1.0) } else { th.text_dim.ink(1.0) })
+                if i == 0 { dupe(mut hots, "add", 0, r, title, .AddFolder) } else { dupe(mut hots, "add", i, r, title, .AddVolume { ix: i - 1 }) }
+            }
+            bloodisk.pen.buttons(mut v, move hots)
+        }
+    }
+}

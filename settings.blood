@@ -1,0 +1,31 @@
+/// Preferences, in a folder of their own, apart from the original SquirrelDisk's.
+namespace bloodisk.settings
+
+@derive(std.Json)
+pub struct Settings {
+    pub theme: str = "Hazelnut"
+    /// A language code, or "auto" for the system's.
+    pub language: str = "auto"
+    /// Levels shown by the charts.
+    pub rings: u64 = 6
+    pub treemap: bool = false
+}
+
+fn dir() -> str needs { std.sys.Env } {
+    if std.sys.Env.var("BLOODISK_CONFIG_DIR") is .Some(d) { if !d.is_empty() { return d } }
+    std.path.join(std.sys.Env.var("HOME") ?? "/", "Library/Application Support/Bloodisk")
+}
+
+pub fn load() -> Settings needs { std.sys.Env, std.sys.Fs } {
+    let text = std.sys.Fs.read_text(std.path.join(dir(), "settings.json")) catch { std.sys.IoError { .. } | std.Malformed { .. } => return Settings {} }
+    let s = std.json.decode<Settings>(text) catch { std.json.Bad { .. } => return Settings {} }
+    s.rings = std.num.clamp(s.rings, 3, 9)
+    s
+}
+
+/// Losing a preference is not worth interrupting anyone for.
+pub fn save(s: Settings) needs { std.sys.Env, std.sys.Fs } {
+    let at = dir()
+    std.sys.Fs.make_dir_all(at) ?? ()
+    std.sys.write_text(std.path.join(at, "settings.json"), std.json.encode(s)) ?? ()
+}

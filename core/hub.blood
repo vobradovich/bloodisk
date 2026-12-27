@@ -1,0 +1,70 @@
+/// Between the window and the scans that run beside it. Both sides share the tree under a lock
+/// and this `Link`; the window sends a `Command` for each scan it wants.
+namespace bloodisk.hub
+
+pub enum Command {
+    Scan { id: u64, path: str, title: str }
+    /// Scans one folder of the tree again.
+    Rescan { id: u64, node: u32 }
+    /// Turns a "small files" node into its files.
+    Expand { id: u64, node: u32 }
+}
+
+pub struct Link {
+    pub progress: bloodisk.scan.Progress
+    /// Latest command made, the latest one cancelled, the one the tree belongs to, and the last
+    /// one finished.
+    wanted: Atomic<u64>
+    stopped: Atomic<u64>
+    current: Atomic<u64>
+    finished: Atomic<u64>
+}
+
+pub fn Link.new() -> Link {
+    Link { progress: bloodisk.scan.Progress.new(), wanted: Atomic.new(0), stopped: Atomic.new(0), current: Atomic.new(0), finished: Atomic.new(0) }
+}
+
+/// The id for a new command, which every command before it gives way to.
+pub fn Link.next_id(l: Link) -> u64 {
+    l.cancel()
+    l.wanted.fetch_add(1, .AcqRel) + 1
+}
+
+/// Stops every command made so far, those still waiting included. The flag stops a running scan;
+/// the id is what a command checks before it starts, as starting clears the flag.
+pub fn Link.cancel(l: Link) {
+    l.stopped.store(l.wanted.load(.SeqCst), .SeqCst)
+    l.progress.cancel.store(true, .SeqCst)
+}
+
+/// Is the tree the one of command `id` yet?
+pub fn Link.has_started(l: Link, id: u64) -> bool { l.current.load(.Acquire) >= id }
+
+pub fn Link.has_finished(l: Link, id: u64) -> bool { l.finished.load(.Acquire) >= id }
+
+/// Runs the commands until the channel closes.
+pub fn serve(tree: Mutex<bloodisk.tree.Tree>, link: Link, commands: std.sync.Channel<Command>)
+    needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
+    loop {
+        let command = commands.recv() catch { std.sync.ChannelClosed { .. } => return }
+        let id = match command { .Scan { id, .. } => id, .Rescan { id, .. } => id, .Expand { id, .. } => id }
+        link.progress.reset()
+        let go = link.stopped.load(.SeqCst) < id
+        match command {
+            .Scan { path, title, .. } => {
+                // also when cancelled: the window must not go on showing the scan before
+                tree.with { mut t =>
+                    let version = t.version
+                    t = bloodisk.tree.Tree.new(path, title)
+                    t.version = version + 1
+                }
+                link.current.store(id, .Release)
+                if go { bloodisk.scan.scan(tree, path, link.progress) }
+            }
+            .Rescan { node, .. } => { if go { bloodisk.scan.rescan(tree, node, link.progress) } }
+            .Expand { node, .. } => { if go { bloodisk.scan.expand_small(tree, node, link.progress) } }
+        }
+        link.current.store(id, .Release)
+        link.finished.store(id, .Release)
+    }
+}

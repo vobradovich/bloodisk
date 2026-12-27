@@ -1,0 +1,89 @@
+/// Dialogs over the window, and the guide to Full Disk Access.
+namespace bloodisk.app
+
+/// Dims the window and puts a card in its middle. A click beside the card sends `close`; `paint`
+/// fills the card and gets its colour.
+@inline
+fn dialog(s: App, th: bloodisk.theme.Theme, name: str, size: ui.Size, move close: Msg, mut v: ui.View<Msg>, paint: (bloodisk.theme.Rgb, mut ui.View<Msg>) -> ()) {
+    let layer = v.style(ui.Style { overlay: true, bg: .Some(bloodisk.theme.rgb(0x08050e).ink(0.55)) })
+    v.stack(name, ui.Box { h: .Fill, style: layer }) { mut v =>
+        let behind: Vec<bloodisk.pen.Hot<Msg>> = []
+        hot(mut behind, "behind", 0, bloodisk.pen.at(0.0, 0.0, s.w, s.h), s.lang.tr("Close"), move close)
+        bloodisk.pen.buttons(mut v, move behind)
+        v.stack("place", bloodisk.pen.placed(bloodisk.pen.at((s.w - size.w) / 2.0, (s.h - size.h) / 2.0, size.w, size.h))) { mut v =>
+            let bg = th.surface.mix(th.bg_top, 0.3)
+            let card = v.style(ui.Style {
+                bg: .Some(bg.ink(1.0))
+                radius: 14.0
+                border: .Some(th.stroke.ink(1.0))
+                border_w: 1.0
+                shadow_blur: 16.0
+                shadow_dy: 4.0
+                shadow_alpha: if th.dark { 0.42 } else { 0.13 }
+                fade_enter: true
+                enter_dy: 8.0
+            })
+            v.stack("card", ui.Box { w: fixed(size.w), h: fixed(size.h), style: card }) { mut v => paint(bg, mut v) }
+        }
+    }
+}
+
+/// What every card has: a title, a button that closes it, and a face that keeps clicks from
+/// reaching what is behind.
+fn dialog_head(s: App, th: bloodisk.theme.Theme, size: ui.Size, title: str, move close: Msg, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) {
+    bloodisk.pen.line(mut v, EDGE, 26.0 + 11.5, .Left, title, bloodisk.pen.bold(19.0), th.text.ink(1.0))
+    hot(mut hots, "card-face", 0, bloodisk.pen.at(0.0, 0.0, size.w, size.h), "", .Nothing)
+    icon_button(mut v, th, mut hots, "close", .Close, size.w - 30.0, 32.0, 30.0, s.lang.tr("Close"), move close)
+}
+
+const ACCESS_CARD: ui.Size = ui.Size { w: 580.0, h: 430.0 }
+/// From one line of 13 point text to the next.
+const ACCESS_LINE: f32 = 15.5
+
+/// How to give Full Disk Access, so that a scan doesn't stop at a question for every protected
+/// folder. "Scan without it" goes on all the same, questions included.
+fn access_guide(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
+    dialog(s, th, "access", ACCESS_CARD, .AccessClose, mut v) { _bg, mut v =>
+        let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+        dialog_head(s, th, ACCESS_CARD, s.lang.tr("Give Bloodisk Full Disk Access"), .AccessClose, mut hots, mut v)
+        let body = bloodisk.pen.regular(13.0)
+        let w = ACCESS_CARD.w - 2.0 * EDGE
+        let y: f32 = 70.0
+        let intro = bloodisk.pen.wrap(mut v, s.lang.tr("Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go."), body, w)
+        for l in intro {
+            bloodisk.pen.line(mut v, EDGE, y + ACCESS_LINE / 2.0, .Left, l, body, th.text_dim.ink(1.0))
+            y += ACCESS_LINE
+        }
+        y += 20.0
+        let steps: [str; 3] = [
+            s.lang.tr("Click Open System Settings below."),
+            s.lang.tr("In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and choose it from Applications."),
+            s.lang.tr("If macOS asks, choose Quit & Reopen, then start the scan again."),
+        ]
+        for i in 0..3u64 {
+            bloodisk.pen.disc(mut v, EDGE + 11.0, y + 10.0, 11.0, th.accent.ink(1.0))
+            bloodisk.pen.line(mut v, EDGE + 11.0, y + 10.0, .Center, "${i + 1}", bloodisk.pen.bold(12.0), WHITE.ink(1.0))
+            let lines = bloodisk.pen.wrap(mut v, steps[i], body, w - 34.0)
+            for n in 0..lines.len() { bloodisk.pen.line(mut v, EDGE + 34.0, y + 1.0 + ACCESS_LINE * (n.to_f32() + 0.5), .Left, lines[n], body, th.text.ink(1.0)) }
+            y += (lines.len().to_f32() * ACCESS_LINE).max(22.0) + 14.0
+        }
+        y += 4.0
+        for l in bloodisk.pen.wrap(mut v, s.lang.tr("This reminder shows before every scan until Full Disk Access is on."), bloodisk.pen.regular(12.0), w) {
+            bloodisk.pen.line(mut v, EDGE, y + 7.25, .Left, l, bloodisk.pen.regular(12.0), th.text_faint.ink(1.0))
+            y += 14.5
+        }
+        let bold = bloodisk.pen.bold(13.0)
+        let open = s.lang.tr("Open System Settings")
+        let skip = s.lang.tr("Scan without it")
+        let open_w = std.num.clamp(bloodisk.pen.width(mut v, open, bold) + 52.0, 170.0f32, w * 0.6)
+        let skip_w = std.num.clamp(bloodisk.pen.width(mut v, skip, bold) + 52.0, 130.0f32, w - open_w - 12.0)
+        let top = ACCESS_CARD.h - 60.0
+        let a = bloodisk.pen.at(ACCESS_CARD.w - EDGE - open_w, top, open_w, 36.0)
+        let b = bloodisk.pen.at(a.x - 12.0 - skip_w, top, skip_w, 36.0)
+        action_button(mut v, th, a, open, .Some(.Gear), bloodisk.pen.hovering(mut v, "access-open", 0), true)
+        action_button(mut v, th, b, skip, .None, bloodisk.pen.hovering(mut v, "access-skip", 0), false)
+        hot(mut hots, "access-open", 0, a, open, .AccessSettings)
+        hot(mut hots, "access-skip", 0, b, skip, .AccessSkip)
+        bloodisk.pen.buttons(mut v, move hots)
+    }
+}

@@ -1,0 +1,35 @@
+namespace bloodisk.cli
+
+fn refused(args: [str]) -> bool { (try parse(args)).is_err() }
+
+test "parses scan options" {
+    let o = parse(["some/dir", "-d", "3", "--top", "5", "--json"])?
+    assert o.path == "some/dir" && o.depth == 3 && o.top == 5 && o.json
+    assert refused(["-d", "x"])
+    assert refused(["-d"])
+    assert refused(["a", "b"])
+    assert refused(["--nope", "a"])
+    assert refused([])
+}
+
+fn sample() -> bloodisk.tree.Tree {
+    let t = bloodisk.tree.Tree.new("/x", "x")
+    let big = t.add_child(0, "big", .Dir, 0, 0)
+    let _ = t.add_child_sized(big, "a \"1\".bin", .File, 400_000, 1)
+    let _ = t.add_child_sized(big, "b.bin", .File, 100_000, 1)
+    let _ = t.add_child_sized(0, bloodisk.tree.SMALL_FILES_NAME, .SmallFiles, 500, 1200)
+    t
+}
+
+test "prints the largest items" {
+    let text = render(sample(), Options { path: "/x", depth: 2 }, "0.1s")
+    assert text == "/x  501 KB · 1,202 files · 0.1s\n\n   500 KB  100%  big/\n   400 KB   80%  ├─ a \"1\".bin\n   100 KB   20%  └─ b.bin\n    500 B    0%  (1,200 smaller files)\n"
+}
+
+test "prints valid json with the items left out" {
+    let text = render(sample(), Options { path: "/x", depth: 2, top: 1, json: true }, "")
+    let c = std.json.Cursor.new(text)
+    assert c.field("size")?.as_u64()? == 500_500
+    assert c.field("more")?.field("count")?.as_u64()? == 1
+    assert text.contains("\"a \\\"1\\\".bin\"")
+}

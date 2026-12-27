@@ -1,0 +1,169 @@
+namespace bloodisk.dupes
+
+fn copy(path: str, day: i64) -> Copied { Copied { path: path.clone(), place: 0, mtime: day * 86_400, locked: in_library(path) } }
+
+fn set_of(move copies: Vec<Copied>) -> Group {
+    Group { id: 1, name: "a.jpg", ext: "JPG", media: .Photo, size: 100, copies, digest: "" }
+}
+
+test "patterns match as in the original" {
+    assert glob_match("**/Archive/**", "/Volumes/T7/Archive/2024/a.jpg")
+    assert !glob_match("**/Archive/**", "/Volumes/T7/Archived/a.jpg")
+    assert glob_match("/Users/me/Pictures", "/Users/me/pictures/x/a.jpg")
+    assert !glob_match("/Users/me/Pictures", "/Users/me/Pictures2/a.jpg")
+    assert glob_match("/a/*.jpg", "/a/b.JPG") && !glob_match("/a/*.jpg", "/a/c/b.jpg")
+    assert glob_match("/a/?.jpg", "/a/b.jpg") && !glob_match("/a/?.jpg", "/a/bc.jpg")
+    assert !glob_match("  ", "/a")
+}
+
+test "kinds of files and libraries" {
+    assert Media.of("IMG_1.HEIC") == .Photo && Media.of("x.cr3") == .Raw && Media.of("v.MOV") == .Video
+    assert Media.of("s.wav") == .Audio && Media.of("noext") == .Other && Media.of("a.tar.gz") == .Other
+    assert in_library("/Users/me/Photos Library.photoslibrary/originals/A.heic") && !in_library("/Users/me/photoslibrary/A.heic")
+}
+
+test "one copy is always elected, and rules and libraries protect" {
+    let g = set_of([copy("/b/long/a.jpg", 5), copy("/a.jpg", 9), copy("/c/a.jpg", 2)])
+    apply_rules(mut g, [], .Oldest)
+    assert g.keeper == 2 && g.marked() == 2 && g.freed() == 200 && g.extra() == 200
+    apply_rules(mut g, [], .Newest)
+    assert g.keeper == 1
+    apply_rules(mut g, [], .ShortestPath)
+    assert g.keeper == 1
+    apply_rules(mut g, [Rule { pattern: "/b" }], .Oldest)
+    assert g.keeper == 0 && !g.copies[0].marked && g.copies[0].protected && g.marked() == 2
+    apply_rules(mut g, [Rule { pattern: "/b", on: false }], .Oldest)
+    assert g.keeper == 2
+
+    let l = set_of([copy("/x/P.photoslibrary/a.jpg", 9), copy("/a.jpg", 1)])
+    apply_rules(mut l, [], .Oldest)
+    assert l.keeper == 0 && !l.copies[0].marked && l.copies[1].marked
+    // a choice made by hand stays
+    l.manual = true
+    l.copies[1].marked = false
+    apply_rules(mut l, [], .Oldest)
+    assert l.marked() == 0
+}
+
+fn sh(script: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } {
+    let _ = std.sys.Process.run(std.sys.Command { args: ["-c", script.clone()], ..std.sys.command("/bin/sh") })?
+}
+
+fn compared(roots: [str], exact: bool) -> Vec<Group> needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
+    let found = Mutex.new(Vec.new<Group>())
+    let known = Mutex.new(Map.new<Known, str>())
+    let link = Link.new()
+    compare(roots, exact, found, known, link.counters)
+    let first = Mutex.into_inner(move found)
+    // comparing again answers from memory, with the same result
+    let again = Mutex.new(Vec.new<Group>())
+    let read = link.counters.read.load(.Relaxed)
+    compare(roots, exact, again, known, link.counters)
+    let second = Mutex.into_inner(move again)
+    let _ = Mutex.into_inner(move known)
+    assert first.len() == second.len() && link.counters.read.load(.Relaxed) >= read
+    let out = move first
+    out.sort_by { a, b => b.extra().cmp(a.extra()) }
+    out
+}
+
+test "finds copies whatever their name, and only those" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-dupes")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        // copies: big under two names, small three times (one a clone); not copies: same size but
+        // other content, a hard link, tiny files, what is in node_modules or an app
+        sh("cd '$root' && mkdir -p a b/node_modules b/X.app && dd if=/dev/urandom of=a/big bs=1000 count=900 2>/dev/null && cp a/big b/renamed && dd if=/dev/urandom of=b/other bs=1000 count=900 2>/dev/null && dd if=/dev/urandom of=a/small bs=1000 count=70 2>/dev/null && cat a/small > b/small && cp -c a/small a/clone && ln a/small b/hard && printf x > a/t && printf x > b/t && cp a/big b/node_modules/big && cp a/big b/X.app/big")?
+        for exact in [false, true] {
+            let g = compared(["$root/a", "$root/b"], exact)
+            assert g.len() == 2
+            assert g[0].size == 900_000 && g[0].copies.len() == 2 && g[0].copies[1].path == "$root/b/renamed" && g[0].copies[1].place == 1
+            assert g[1].size == 70_000 && g[1].copies.len() == 3
+            let shared: u64 = 0
+            for c in g[1].copies { if c.shares { shared += 1 } }
+            assert shared == 2
+            // overlapping places list nothing twice
+            assert compared([root.clone(), "$root/a"], exact).len() == 2
+        }
+    }
+}
+
+test "exact mode tells apart what samples can't" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-exact")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        let size: u64 = 6_291_456
+        let spot = (size - CHUNK) * 3 / (spots(size) + 1)
+        let base = Vec.filled<u8>(size, 7)
+        std.sys.Fs.write("$root/one", base) ?? ()
+        // changed inside a sampled spot: always seen
+        base[spot + 10] = 8
+        std.sys.Fs.write("$root/seen", base) ?? ()
+        // changed between two spots: only reading everything tells
+        base[spot + 10] = 7
+        base[spot + CHUNK + 1000] = 8
+        std.sys.Fs.write("$root/hidden", base) ?? ()
+        let quick = compared([root.clone()], false)
+        assert quick.len() == 1 && quick[0].copies.len() == 2
+        assert compared([root], true).is_empty()
+    }
+}
+
+test "patterns see characters, and odd ones take no longer than others" {
+    assert glob_match("/a/?.jpg", "/a/猫.jpg") && glob_match("/ä/*é*", "/Ä/caFÉ.txt")
+    assert glob_match("**", "/a/b") && glob_match("**/b", "/a/b") && glob_match("/a/**b", "/a/x/yb")
+    assert !glob_match("/a/*", "/a/b/c") && !glob_match("/a/?", "/a//")
+    let long = "/x/"
+    for _ in 0..200u64 { long.push("a") }
+    let start = std.perf.now_ns()
+    assert !glob_match("**/*a*a*a*a*a*a*a*a*a*a*a*a*b", long)
+    assert std.perf.now_ns() - start < 1_000_000_000
+}
+
+test "a changed file is read again even when its date says otherwise" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-again")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        sh("cd '$root' && dd if=/dev/zero of=a bs=65536 count=1 2>/dev/null && cat a > b && touch -t 202501010000.00 b")?
+        let found = Mutex.new(Vec.new<Group>())
+        let known = Mutex.new(Map.new<Known, str>())
+        let link = Link.new()
+        compare([root.clone()], true, found, known, link.counters)
+        let first = found.with { mut f => std.mem.take(mut f) }
+        let edited: Option<()> = try sh("cd '$root' && printf X | dd of=b conv=notrunc 2>/dev/null && touch -t 202501010000.00 b")
+        compare([root.clone()], true, found, known, link.counters)
+        let second = Mutex.into_inner(move found)
+        let _ = Mutex.into_inner(move known)
+        assert edited.is_some() && first.len() == 1 && second.is_empty()
+    }
+}
+
+test "a file replaced after it was listed isn't fingerprinted" {
+    provide { std.sys.Host } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-swap")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let path = "${dir.path()}/f"
+        sh("dd if=/dev/zero of='$path' bs=65536 count=1 2>/dev/null")?
+        let st = std.sys.Fs.lstat(path)?
+        let f = File { path: path.clone(), place: 0, size: st.len, mtime: 0, changed: st.changed.ns, dev: 0, ino: st.inode, clone_id: 0 }
+        let link = Link.new()
+        let now: Option<str> = try fingerprint(f, .Full, link.counters)
+        assert now.is_some()
+        sh("cp '$path' '$path.new' && mv '$path.new' '$path'")?
+        let after: Option<str> = try fingerprint(f, .Full, link.counters)
+        assert after.is_none()
+    }
+}
+
+test "the details of a photo are read in the order mdls gives them" {
+    let f = parse_facts("Camera X\x002025-06-14 18:30:00 +0000\x0012.6\x00600\x00900")
+    assert f.device == "Camera X" && f.taken == "2025-06-14"
+    assert f.seconds == .Some(13)
+    let .Some(d) = f.dims else { assert false; return }
+    assert d.w == 900 && d.h == 600
+    let none = parse_facts("(null)\x00(null)\x00(null)\x00(null)\x00(null)")
+    assert none.device.is_empty() && none.taken.is_empty() && none.dims.is_none() && none.seconds.is_none()
+}

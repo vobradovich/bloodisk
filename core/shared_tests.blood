@@ -1,0 +1,103 @@
+/// Disk usage must not change just because someone looks closer at an unchanged disk.
+namespace bloodisk.scan
+
+fn sizes(tree: Mutex<bloodisk.tree.Tree>) -> (u64, u64) {
+    tree.with { mut t => (t.nodes[0].size, t.nodes[0].files) }
+}
+
+fn child(tree: Mutex<bloodisk.tree.Tree>, of: u32, name: str) -> u32 {
+    tree.with { mut t => t.find_child(of, name) ?? bloodisk.tree.NONE }
+}
+
+test "rescanning folders that share a file keeps the total" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-share")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        sh("cd '$root' && mkdir a b && dd if=/dev/urandom of=a/f bs=1048576 count=1 2>/dev/null && ln a/f b/f && dd if=/dev/urandom of=a/g bs=1048576 count=1 2>/dev/null && cp -c a/g b/g")?
+        let tree = Mutex.new(scanned(root, Progress.new(), Limits {}))
+        let before = sizes(tree)
+        rescan(tree, child(tree, 0, "a"), Progress.new())
+        let after_a = sizes(tree)
+        rescan(tree, child(tree, 0, "b"), Progress.new())
+        let after_b = sizes(tree)
+        rescan(tree, child(tree, 0, "a"), Progress.new())
+        let again = sizes(tree)
+        let _ = Mutex.into_inner(move tree)
+        assert before.0 == 2 * 1_048_576 && before.1 == 4
+        assert after_a == before
+        assert after_b == before
+        assert again == before
+    }
+}
+
+test "opening small files keeps the total" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-open")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        // small enough to be folded, and shared between and within the folders
+        sh("cd '$root' && mkdir a b && for i in 1 2 3; do dd if=/dev/urandom of=a/f$$i bs=8192 count=1 2>/dev/null; ln a/f$$i b/f$$i; cp -c a/f$$i b/c$$i; done; ln a/f1 a/again")?
+        let tree = Mutex.new(scanned(root, Progress.new(), Limits {}))
+        let before = sizes(tree)
+        for name in ["a", "b"] {
+            expand_small(tree, child(tree, child(tree, 0, name), bloodisk.tree.SMALL_FILES_NAME), Progress.new())
+        }
+        let after = sizes(tree)
+        rescan(tree, child(tree, 0, "b"), Progress.new())
+        let again = sizes(tree)
+        let _ = Mutex.into_inner(move tree)
+        assert before.1 == 10
+        assert after == before
+        assert again == before
+    }
+}
+
+test "small files stay when their folder can't be listed any more" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-gone")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        sh("cd '$root' && mkdir a && printf x > a/x")?
+        let tree = Mutex.new(scanned(root, Progress.new(), Limits {}))
+        let before = sizes(tree)
+        sh("chmod 000 '$root/a'") ?? ()
+        let small = child(tree, child(tree, 0, "a"), bloodisk.tree.SMALL_FILES_NAME)
+        expand_small(tree, small, Progress.new())
+        sh("chmod 700 '$root/a'") ?? ()
+        let after = sizes(tree)
+        let kept = tree.with { mut t => t.is_alive(small) }
+        let _ = Mutex.into_inner(move tree)
+        assert after == before && kept
+    }
+}
+
+test "a big folder keeps its largest files and counts all of them" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-many")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        sh("cd '$root' && for i in $$(seq 1 300); do printf x > s$$i; done; for i in 1 2 3; do dd if=/dev/zero of=big$$i bs=4096 count=$$((i * 10)) 2>/dev/null; done")?
+        let t = scanned(root, Progress.new(), Limits { keep_min: 1, max_files: 3 })
+        assert t.nodes[0].files == 303
+        assert t.sorted_children(0).len() == 4
+        for name in ["big1", "big2", "big3"] { assert t.find_child(0, name) is .Some(_) }
+    }
+}
+
+test "a file renamed since the scan isn't counted twice when small files open" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-rename")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        sh("cd '$root' && mkdir sub && printf x > sub/x && dd if=/dev/urandom of=big bs=65536 count=1 2>/dev/null && printf hi > small")?
+        let tree = Mutex.new(scanned(root, Progress.new(), Limits {}))
+        let before = sizes(tree)
+        sh("cd '$root' && mv big other") ?? ()
+        expand_small(tree, child(tree, 0, bloodisk.tree.SMALL_FILES_NAME), Progress.new())
+        let after = sizes(tree)
+        let t = Mutex.into_inner(move tree)
+        assert after == before && before.1 == 3
+        assert t.find_child(0, "other").is_some() && t.find_child(0, "big").is_none() && t.find_child(0, "sub").is_some()
+    }
+}

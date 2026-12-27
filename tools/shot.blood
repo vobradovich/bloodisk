@@ -1,0 +1,108 @@
+/// Development tool: draws the app offscreen, plays a few steps and saves what it shows.
+///
+///     blood run bloodisk.shot.main FOLDER OUT.ppm [STEP...]
+///
+/// `-` for no folder, `guide` for the guide to Full Disk Access. Steps: `treemap`, `settings`, `menu`, `home`, `hover X Y`, `click X Y` (chart points),
+/// `dupes`, `place FOLDER`, `compare`, `exact`, `down`, `open`, `add`, `search TEXT`, `newrule`,
+/// `theme N`, `rings N`, `up`, `back`, `lang N`.
+namespace bloodisk.shot
+
+fn number(args: [str], i: u64) -> f32 {
+    if i < args.len() { (std.num.parse_f64(args[i]) ?? 0.0).to_f32() } else { 0.0 }
+}
+
+fn messages(steps: [str]) -> Vec<bloodisk.app.Msg> {
+    let out: Vec<bloodisk.app.Msg> = []
+    for i in 0..steps.len() {
+        let x = number(steps, i + 1)
+        let y = number(steps, i + 2)
+        match steps[i] {
+            "treemap" => out.push(.Treemap { on: true })
+            "sunburst" => out.push(.Treemap { on: false })
+            "scroll" => out.push(.SettingsScroll { to: x })
+            "languages" => out.push(.LanguagePicker)
+            "settings" => out.push(.ToggleSettings)
+            "dupes" => out.push(.OpenDupes)
+            "add" => out.push(.Dupe { msg: .AddMenu })
+            "place" => if i + 1 < steps.len() { out.push(.DupePlace { path: steps[i + 1].clone() }) }
+            "compare" => out.push(.Dupe { msg: .Start })
+            "exact" => out.push(.Dupe { msg: .Exact })
+            "search" => if i + 1 < steps.len() { out.push(.Dupe { msg: .Search { text: steps[i + 1].clone() } }) }
+            "newrule" => out.push(.Dupe { msg: .NewRule })
+            "down" => out.push(.Dupe { msg: .Step { down: true } })
+            "open" => out.push(.Dupe { msg: .Unfold { open: true } })
+            "home" => out.push(.GoHome)
+            "up" => out.push(.Up)
+            "back" => out.push(.Back)
+            "hover" => out.push(.ChartMove { x, y })
+            "click" => out.push(.ChartClick { x, y })
+            "menu" => out.push(.ChartMenu { x, y, at_x: x + 8.0, at_y: y + 48.0 })
+            "theme" => out.push(.Theme { ix: x.to_u64() })
+            "rings" => out.push(.Rings { n: x.to_u64() })
+            "lang" => out.push(.Language { ix: x.to_u64() })
+            _ => {}
+        }
+    }
+    out
+}
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.WindowHost, ui.desktop.DesktopSys, ui.desktop.Host.Live } {
+        let args = std.os.args()
+        if args.len() < 2 { return 2 }
+        let start = bloodisk.app.App.new()
+        // the guide as somebody without Full Disk Access sees it
+        if args[0] == "guide" { start.waiting = .Some(bloodisk.app.folder_goal("/")) }
+        let folder = if args[0] == "-" || args[0] == "guide" { "" } else { args[0].clone() }
+        bloodisk.app.beside(start, folder) { mut s, tree, link, commands, dupes, found, compare, previews, asks =>
+            shoot(mut s, args, tree, link, commands, dupes, found, compare, previews, asks)
+        }
+    }
+}
+
+fn shoot(mut s: bloodisk.app.App, args: [str], tree: Mutex<bloodisk.tree.Tree>, link: bloodisk.hub.Link, commands: std.sync.Channel<bloodisk.hub.Command>, dupes: bloodisk.dupes.Link, found: Mutex<Vec<bloodisk.dupes.Group>>, compare: std.sync.Channel<bloodisk.dupes.Command>, previews: Mutex<Vec<bloodisk.dupes.Preview>>, asks: std.sync.Channel<bloodisk.dupes.Ask>) -> u8 needs { bloodisk.app.Needs, std.sys.Stdio, ui.WindowHost } {
+    let r = ui.app.Runner.open_headless<ui.app.Main, bloodisk.app.Msg>(.Retina2x)
+    defer r.close()
+    bloodisk.pen.load_fonts(mut r, bloodisk.pen.font_dir())
+    let steps = messages(args[2..])
+    let next: u64 = 0
+    let quiet: u64 = 0
+    let deadline = std.perf.now_ns() + 60_000_000_000
+    while r.next(
+        mut s,
+        { _s, mut sh =>
+            sh.window(ui.app.MAIN, "Bloodisk", 1180.0, 760.0)
+            sh.every("frame", std.time.millis(16), .Frame)
+            sh.every("scan", std.time.millis(50), .Tick)
+        },
+        { _w, s, mut v => bloodisk.app.draw(s, mut v) },
+        { mut s, move msg, mut _cmds => bloodisk.app.turn(mut s, move msg, tree, link, commands, dupes, found, compare, asks) },
+    ) {
+        if !r.is_open(ui.app.MAIN) { return 2 }
+        if std.perf.now_ns() > deadline { return 3 }
+        bloodisk.app.take_previews(mut r, mut s, previews)
+        if s.scanning || s.moving || s.dupes.running || s.dupes.waiting > 0 { quiet = 0; continue }
+        quiet += 1
+        if quiet < 6 { continue }
+        if next < steps.len() {
+            let msg = steps[next].clone()
+            let _ = r.send(mut s, ui.app.MAIN, move msg, { mut s, move msg, mut _cmds => bloodisk.app.turn(mut s, move msg, tree, link, commands, dupes, found, compare, asks) })
+            next += 1
+            quiet = 0
+            continue
+        }
+        break
+    }
+    let host = r.window_handle(ui.app.MAIN)
+    let pixels = Vec.filled<u8>(2360 * 1520 * 4, 0)
+    let n = ui.WindowHost.read_pixels(host, mut pixels)
+    std.sys.Stdio.eprintln("read $n; ${s.triangles.len()} triangles, ${s.tiles.len()} tiles; ${s.dupes.groups.len()} sets, ${s.dupes.extra} extra bytes, ${s.dupes.files} files, ${s.dupes.errors} errors, ${s.dupes.elapsed_ns / 1_000_000} ms")
+    let out = std.bytes.of_str("P6\n2360 1520\n255\n")
+    for i in 0..pixels.len() / 4 {
+        out.push(pixels[i * 4 + 2])
+        out.push(pixels[i * 4 + 1])
+        out.push(pixels[i * 4])
+    }
+    std.sys.Fs.write(args[1], out) catch { std.sys.IoError { .. } => return 1 }
+    0
+}

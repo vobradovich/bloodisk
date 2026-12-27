@@ -1,0 +1,76 @@
+namespace bloodisk.scan
+
+fn sh(script: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } {
+    let _ = std.sys.Process.run(std.sys.Command { args: ["-c", script.clone()], ..std.sys.command("/bin/sh") })?
+}
+
+fn scanned(root: str, p: Progress, limits: Limits) -> bloodisk.tree.Tree needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
+    let tree = Mutex.new(bloodisk.tree.Tree.new(root, root))
+    run(tree, root, p, limits, 4)
+    Mutex.into_inner(move tree)
+}
+
+test "scans folders, folds small files and ignores links" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-scan")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        sh("cd '$root' && mkdir -p a/b && dd if=/dev/zero of=a/big.bin bs=1000 count=200 2>/dev/null && printf hello > a/b/small.txt && ln -s '$root' a/loop")?
+        let t = scanned(root, Progress.new(), Limits { keep_min: 100_000, max_files: 10 })
+        assert t.nodes[0].files == 2 && t.nodes[0].size >= 200_000
+        let .Some(a) = t.find_child(0, "a") else { fail std.NotFound {} }
+        assert t.find_child(a, "big.bin") is .Some(_)
+        assert t.find_child(a, "loop") is .None
+        let .Some(b) = t.find_child(a, "b") else { fail std.NotFound {} }
+        assert t.find_child(b, bloodisk.tree.SMALL_FILES_NAME) is .Some(_)
+    }
+}
+
+test "blocks shared by hard links and clones count once" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-shared")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        sh("cd '$root' && dd if=/dev/zero of=one bs=1048576 count=1 2>/dev/null && ln one two && dd if=/dev/urandom of=three bs=1048576 count=1 2>/dev/null && cp -c three four")?
+        let t = scanned(root, Progress.new(), Limits {})
+        assert t.nodes[0].files == 4
+        assert t.nodes[0].size == 2 * 1_048_576
+    }
+}
+
+test "a folder that can't be read is marked" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-denied")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        sh("cd '$root' && mkdir locked && chmod 000 locked")?
+        let p = Progress.new()
+        let t = scanned(root, p, Limits {})
+        sh("chmod 700 '$root/locked'")?
+        let .Some(locked) = t.find_child(0, "locked") else { fail std.NotFound {} }
+        assert t.nodes[locked].denied && p.errors.load(.Relaxed) == 1
+    }
+}
+
+test "small files expand, and one folder rescans in place" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-rescan")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        sh("cd '$root' && mkdir a && printf x > a/x && printf y > a/y && dd if=/dev/zero of=other bs=1000 count=200 2>/dev/null")?
+        let tree = Mutex.new(scanned(root, Progress.new(), Limits {}))
+        let before = tree.with { mut t => t.nodes[0].size }
+        let a = child(tree, 0, "a")
+        expand_small(tree, child(tree, a, bloodisk.tree.SMALL_FILES_NAME), Progress.new())
+        tree.with { mut t =>
+            assert t.find_child(a, "x") is .Some(_) && t.find_child(a, "y") is .Some(_)
+            assert t.nodes[0].size == before && t.nodes[0].files == 3
+        }
+        sh("cd '$root' && mkdir a/new && dd if=/dev/zero of=a/new/two bs=1000 count=300 2>/dev/null") ?? ()
+        rescan(tree, a, Progress.new())
+        let t = Mutex.into_inner(move tree)
+        assert t.is_alive(a) && t.nodes[a].files == 3 && t.nodes[0].files == 4
+        assert t.nodes[0].size >= before + 300_000
+        assert t.find_child(a, "new") is .Some(_)
+    }
+}

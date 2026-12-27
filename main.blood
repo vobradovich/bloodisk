@@ -1,0 +1,32 @@
+namespace bloodisk
+
+pub fn main() -> u8 {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.WindowHost, ui.desktop.DesktopSys, ui.desktop.Host.Live } {
+        let args = std.os.args()
+        let folder = ""
+        if args.len() > 0 {
+            match args[0] {
+                "scan" => return bloodisk.cli.scan(args.view_of()[1..])
+                "--version" | "-V" => {
+                    std.sys.Stdio.write_out("bloodisk ${bloodisk.cli.VERSION}\n") ?? ()
+                    return 0
+                }
+                "help" | "--help" | "-h" => {
+                    std.sys.Stdio.write_out(bloodisk.cli.USAGE) ?? ()
+                    return 0
+                }
+                _ => {}
+            }
+            // macOS may add a `-psn_…` argument of its own
+            for a in args { if !a.starts_with("-") && folder.is_empty() { folder = a.clone() } }
+        }
+        if !folder.is_empty() {
+            let .Some(full) = bloodisk.cli.folder(folder) else {
+                std.sys.Stdio.eprintln("bloodisk: $folder: not a folder\n\n${bloodisk.cli.USAGE}")
+                return 2
+            }
+            folder = full
+        }
+        bloodisk.app.run(folder)
+    }
+}

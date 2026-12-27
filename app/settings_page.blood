@@ -1,0 +1,276 @@
+/// The settings dialog, at the same places as in the original app.
+///
+/// What isn't ported yet (sounds, shaders, watching, stripes, the folder menu) keeps its line,
+/// dimmed and without effect, so that the page stays recognisable and promises nothing.
+namespace bloodisk.app
+
+const CARD_W: f32 = 620.0
+const CARD_H: f32 = 760.0
+const EDGE: f32 = 28.0
+/// Room for the content, from the left edge.
+const INNER: f32 = CARD_W - 2.0 * EDGE
+const BODY_TOP: f32 = 88.0
+const WHITE: bloodisk.theme.Rgb = bloodisk.theme.Rgb { r: 255.0, g: 255.0, b: 255.0 }
+
+fn hot(mut hots: Vec<bloodisk.pen.Hot<Msg>>, name: str, ix: u64, rect: ui.Rect, label: str, move msg: Msg) {
+    hots.push(bloodisk.pen.Hot { name: name.clone(), ix, rect, label: label.clone(), msg })
+}
+
+fn settings(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
+    let h = CARD_H.min(s.h - 32.0)
+    dialog(s, th, "settings", ui.Size { w: CARD_W, h }, .ToggleSettings, mut v) { bg, mut v => settings_card(s, th, bg, h, mut v) }
+}
+
+fn settings_card(s: App, th: bloodisk.theme.Theme, bg: bloodisk.theme.Rgb, h: f32, mut v: ui.View<Msg>) {
+    let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+    dialog_head(s, th, ui.Size { w: CARD_W, h }, s.lang.tr("Settings"), .ToggleSettings, mut hots, mut v)
+    bloodisk.pen.line(mut v, EDGE, 58.0 + 7.5, .Left, s.lang.tr("Appearance, sounds and behaviour."), bloodisk.pen.regular(12.5), th.text_dim.ink(1.0))
+    let foot = h - 62.0
+    bloodisk.pen.fill(mut v, bloodisk.pen.at(EDGE, foot - 0.5, INNER, 1.0), 0.0, th.stroke.ink(0.7))
+    bloodisk.pen.line(mut v, EDGE, foot + 26.0, .Left, "Bloodisk ${bloodisk.cli.VERSION}", bloodisk.pen.regular(12.0), th.text_dim.ink(1.0))
+    bloodisk.pen.buttons(mut v, move hots)
+
+    let view_h = h - BODY_TOP - 66.0
+    let notice = "Bloodisk, based on SquirrelDisk © 2023–${s.year} Adileo Barone. ${s.lang.tr("Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.")}"
+    let lines = bloodisk.pen.wrap(mut v, notice, bloodisk.pen.regular(11.5), INNER)
+    let content_h = NOTICE_Y + 14.0 + lines.len().to_f32() * NOTICE_LINE + 6.0 + 22.0 + 16.0
+    let most = (content_h - view_h).max(0.0)
+    let scroll = std.num.clamp(s.settings_scroll, 0.0f32, most)
+    let body = v.style(ui.Style { clip_children: true })
+    v.stack("body-place", bloodisk.pen.placed(bloodisk.pen.at(0.0, BODY_TOP, CARD_W, view_h))) { mut v =>
+        v.stack("body", ui.Box { w: fixed(CARD_W), h: fixed(view_h), style: body }) { mut v =>
+            v.stack("content", ui.Box { w: fixed(CARD_W), h: fixed(view_h) }) { mut v => settings_body(s, th, 8.0 - scroll, view_h, lines, mut v) }
+        }
+        v.on_input { move e =>
+            match e.kind {
+                .Wheel { dy, .. } => .Send(.SettingsScroll { to: std.num.clamp(scroll + dy, 0.0f32, most) })
+                _ => .Pass
+            }
+        }
+    }
+    if most > 0.0 { settings_scrollbar(th, bg, view_h, content_h, scroll, most, mut v) }
+    if s.language_picker { language_picker(s, th, h, mut v) }
+}
+
+/// Soft edges where there is more to see, and the bar.
+fn settings_scrollbar(th: bloodisk.theme.Theme, bg: bloodisk.theme.Rgb, view_h: f32, content_h: f32, scroll: f32, most: f32, mut v: ui.View<Msg>) {
+    v.stack("edges", ui.Box { w: fixed(CARD_W), h: fixed(BODY_TOP + view_h) }) { mut v =>
+        if scroll > 1.0 { bloodisk.pen.gradient(mut v, bloodisk.pen.at(1.0, BODY_TOP, CARD_W - 15.0, 18.0), bg.ink(1.0), bg.ink(0.0)) }
+        if scroll < most - 1.0 { bloodisk.pen.gradient(mut v, bloodisk.pen.at(1.0, BODY_TOP + view_h - 18.0, CARD_W - 15.0, 18.0), bg.ink(0.0), bg.ink(1.0)) }
+    }
+    let track_h = view_h - 8.0
+    v.stack("bar-place", bloodisk.pen.placed(bloodisk.pen.at(CARD_W - 15.0, BODY_TOP + 4.0, 13.0, track_h))) { mut v =>
+        v.stack("bar", ui.Box { w: fixed(13.0), h: fixed(track_h) }) { mut v =>
+            let thumb_h = (track_h * view_h / content_h).max(28.0)
+            bloodisk.pen.fill(mut v, bloodisk.pen.at(4.0, 0.0, 5.0, track_h), 2.5, th.stroke.ink(0.35))
+            bloodisk.pen.fill(mut v, bloodisk.pen.at(4.0, (track_h - thumb_h) * scroll / most, 5.0, thumb_h), 2.5, th.text_faint.ink(0.8))
+        }
+        v.on_drag { e => .Some(.SettingsScroll { to: std.num.clamp(ui.DragEvent.ratio_y(e), 0.0f32, 1.0f32) * most }) }
+    }
+}
+
+/// Where the lines of the page start, from the top of its content.
+const LANGUAGE_Y: f32 = 20.0 + 2.0 * 86.0 + 12.0
+const STYLE_Y: f32 = LANGUAGE_Y + 50.0
+const SWITCHES_Y: f32 = STYLE_Y + 50.0
+const DEPTH_Y: f32 = SWITCHES_Y + 4.0 * 46.0
+const MENU_Y: f32 = DEPTH_Y + 50.0
+const TOOL_Y: f32 = MENU_Y + 46.0
+const NOTICE_Y: f32 = TOOL_Y + 56.0
+const NOTICE_LINE: f32 = 14.0
+
+/// `y0` is where the content starts, above the top once scrolled.
+fn settings_body(s: App, th: bloodisk.theme.Theme, y0: f32, view_h: f32, notice: [str], mut v: ui.View<Msg>) {
+    let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+    let right = EDGE + INNER
+    bloodisk.pen.line(mut v, EDGE, y0 + 6.7, .Left, s.lang.tr("THEME"), bloodisk.pen.bold(11.0), th.text_faint.ink(1.0))
+    let tw = (INNER - 30.0) / 4.0
+    for i in 0..bloodisk.theme.NAMES.len() {
+        let r = bloodisk.pen.at(EDGE + (i % 4).to_f32() * (tw + 10.0), y0 + 20.0 + (i / 4).to_f32() * 86.0, tw, 76.0)
+        let name = bloodisk.theme.NAMES[i].clone()
+        swatch(mut v, bloodisk.theme.by_name(name), r, s.settings.theme == name, bloodisk.pen.hovering(mut v, "theme", i))
+        hot(mut hots, "theme", i, r, name, .Theme { ix: i })
+    }
+
+    let y = y0 + LANGUAGE_Y
+    setting(mut v, th, y, s.lang.tr("Language"), s.lang.tr("Automatic follows your system language"), true)
+    let native = bloodisk.i18n.native_name(s.lang.code)
+    let current = if s.settings.language == "auto" { s.lang.fill("Automatic ({language})", [("language", native)]) } else { native }
+    let field = bloodisk.pen.at(right - 220.0, y + 6.0, 220.0, 32.0)
+    button_face(mut v, th, field, "", bloodisk.pen.hovering(mut v, "language", 0), false)
+    let shown = bloodisk.pen.fit(mut v, current, bloodisk.pen.bold(13.0), 220.0 - 46.0, false)
+    bloodisk.pen.line(mut v, field.x + 12.0, y + 22.0, .Left, shown, bloodisk.pen.bold(13.0), th.text.ink(1.0))
+    let dy: f32 = if s.language_picker { -2.5 } else { 2.5 }
+    let cx = right - 17.0
+    bloodisk.pen.segment(mut v, cx - 4.5, y + 22.0 - dy, cx + 0.4, y + 22.0 + dy, 1.5, th.text_dim.ink(1.0))
+    bloodisk.pen.segment(mut v, cx - 0.4, y + 22.0 + dy, cx + 4.5, y + 22.0 - dy, 1.5, th.text_dim.ink(1.0))
+    hot(mut hots, "language", 0, field, s.lang.tr("Language"), .LanguagePicker)
+
+    y = y0 + STYLE_Y
+    setting(mut v, th, y, s.lang.tr("Chart style"), s.lang.tr("Rings (sunburst) or nested boxes (treemap)"), true)
+    for i in 0..2u64 {
+        let label = if i == 0 { s.lang.tr("Sunburst") } else { s.lang.tr("Treemap") }
+        let r = bloodisk.pen.at(right - 220.0 + i.to_f32() * 112.0, y + 6.0, 108.0, 32.0)
+        button_face(mut v, th, r, label, bloodisk.pen.hovering(mut v, "style", i), s.settings.treemap == (i == 1))
+        hot(mut hots, "style", i, r, label, .Treemap { on: i == 1 })
+    }
+
+    y = y0 + SWITCHES_Y
+    let missing: [(str, str); 4] = [
+        (s.lang.tr("Sound effects"), s.lang.tr("Plops, crunches and a little fanfare")),
+        (s.lang.tr("Shader effects"), s.lang.tr("GPU-rendered, anti-aliased segments (turn off on very old GPUs)")),
+        (s.lang.tr("Watch for changes"), s.lang.tr("Update the chart when files change on disk")),
+        (s.lang.tr("Stripe what can be cleaned"), s.lang.tr("Caches, logs and leftovers that apps make again")),
+    ]
+    for i in 0..4u64 {
+        setting(mut v, th, y + i.to_f32() * 46.0, missing[i].0, missing[i].1, false)
+        no_switch(mut v, th, right - 22.0, y + i.to_f32() * 46.0 + 22.0)
+    }
+
+    y = y0 + DEPTH_Y
+    setting(mut v, th, y, s.lang.tr("Chart depth"), s.lang.fill("{rings} rings — fewer is faster on old machines", [("rings", "${s.settings.rings}")]), true)
+    let (left, track_w, mid) = (right - 192.0, 184.0f32, y + 22.0)
+    bloodisk.pen.fill(mut v, bloodisk.pen.at(left, mid - 2.0, track_w, 4.0), 2.0, th.surface_hi.ink(1.0))
+    for i in 0..7u64 { bloodisk.pen.disc(mut v, left + track_w * i.to_f32() / 6.0, mid, 2.5, th.stroke.ink(1.0)) }
+    let knob = v.spring("rings", left + track_w * (s.settings.rings - 3).to_f32() / 6.0, motion.LEAD)
+    bloodisk.pen.fill(mut v, bloodisk.pen.at(left, mid - 2.0, (knob - left).max(0.0), 4.0), 2.0, th.accent.ink(1.0))
+    bloodisk.pen.disc(mut v, knob, mid, 9.0, WHITE.ink(1.0))
+    bloodisk.pen.disc(mut v, knob, mid, 4.0, th.accent.ink(1.0))
+
+    y = y0 + MENU_Y
+    setting(mut v, th, y, s.lang.tr("Folder menu"), s.lang.tr("Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder"), false)
+    no_switch(mut v, th, right - 22.0, y + 22.0)
+    y = y0 + TOOL_Y
+    setting(mut v, th, y, s.lang.tr("Command-line tool"), s.lang.tr("Not available in development builds"), true)
+
+    // the legal notice the AGPL asks every interactive interface to show
+    y = y0 + NOTICE_Y
+    bloodisk.pen.fill(mut v, bloodisk.pen.at(EDGE, y - 0.5, INNER, 1.0), 0.0, th.stroke.ink(0.5))
+    y += 14.0
+    for l in notice {
+        bloodisk.pen.line(mut v, EDGE, y + 7.0, .Left, l, bloodisk.pen.regular(11.5), th.text_faint.ink(1.0))
+        y += NOTICE_LINE
+    }
+    y += 6.0
+    let link = s.lang.tr("Read the license")
+    let ink = if bloodisk.pen.hovering(mut v, "license", 0) { th.text } else { th.text_dim }
+    let link_w = bloodisk.pen.width(mut v, link, bloodisk.pen.regular(11.5))
+    bloodisk.pen.line(mut v, EDGE, y + 7.0, .Left, link, bloodisk.pen.regular(11.5), ink.ink(1.0))
+    bloodisk.pen.fill(mut v, bloodisk.pen.at(EDGE, y + 15.5, link_w, 1.0), 0.0, ink.ink(0.6))
+    hot(mut hots, "license", 0, bloodisk.pen.at(EDGE, y, link_w, 16.0), link, .License)
+
+    let seen = bloodisk.pen.at(0.0, 0.0, CARD_W, view_h)
+    for h in mut hots { h.rect = bloodisk.pen.clip(h.rect, seen) }
+    bloodisk.pen.buttons(mut v, move hots)
+    let slider = bloodisk.pen.clip(bloodisk.pen.at(right - 200.0, y0 + DEPTH_Y + 8.0, 200.0, 28.0), seen)
+    if slider.h > 0.0 {
+        v.stack("depth-place", bloodisk.pen.placed(slider)) { mut v =>
+            v.rect("depth", ui.Box { w: fixed(slider.w), h: fixed(slider.h) })
+            v.on_drag { e =>
+                let f = std.num.clamp((ui.DragEvent.ratio_x(e) * slider.w - 8.0) / 184.0, 0.0f32, 1.0f32)
+                .Some(.Rings { n: 3 + (f * 6.0 + 0.5).to_u64() })
+            }
+        }
+    }
+}
+
+/// A line of the page: what it is, and a word about it.
+fn setting(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, y: f32, title: str, sub: str, works: bool) {
+    let a: f32 = if works { 1.0 } else { 0.5 }
+    let room = if works { INNER } else { INNER - 60.0 }
+    let shown = bloodisk.pen.fit(mut v, sub, bloodisk.pen.regular(11.5), room, false)
+    bloodisk.pen.line(mut v, EDGE, y + 12.0, .Left, title, bloodisk.pen.bold(13.5), th.text.ink(a))
+    bloodisk.pen.line(mut v, EDGE, y + 30.0, .Left, shown, bloodisk.pen.regular(11.5), th.text_dim.ink(a))
+}
+
+/// The switch of something that isn't there yet: off, and faint.
+fn no_switch(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, x: f32, y: f32) {
+    bloodisk.pen.fill(mut v, bloodisk.pen.at(x - 20.0, y - 11.0, 40.0, 22.0), 11.0, th.surface_hi.ink(0.5))
+    bloodisk.pen.disc(mut v, x - 9.0, y, 8.5, WHITE.ink(0.35))
+}
+
+/// A button as the original draws it: filled when `chosen`, outlined otherwise.
+fn button_face(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, r: ui.Rect, label: str, over: bool, chosen: bool) {
+    if chosen {
+        bloodisk.pen.fill(mut v, r, 7.0, if over { th.accent.lighten(0.08).ink(1.0) } else { th.accent.ink(1.0) })
+    } else {
+        bloodisk.pen.framed(mut v, r, 7.0, if over { th.surface_hi.ink(1.0) } else { th.surface.ink(1.0) }, 1.0, th.stroke.ink(if over { 1.0 } else { 0.6 }))
+    }
+    if label.is_empty() { return }
+    // long translations get a slightly smaller type before they are cut
+    let size: f32 = 13.0
+    while size > 10.5 && bloodisk.pen.width(mut v, label, bloodisk.pen.bold(size)) > r.w - 24.0 { size -= 0.5 }
+    let shown = bloodisk.pen.fit(mut v, label, bloodisk.pen.bold(size), r.w - 24.0, false)
+    bloodisk.pen.line(mut v, r.x + r.w / 2.0, r.y + r.h / 2.0, .Center, shown, bloodisk.pen.bold(size), if chosen { WHITE.ink(1.0) } else { th.text.ink(1.0) })
+}
+
+/// An icon that lights up under the pointer.
+fn icon_button(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, mut hots: Vec<bloodisk.pen.Hot<Msg>>, name: str, which: bloodisk.pen.Icon, x: f32, y: f32, size: f32, label: str, move msg: Msg) {
+    let r = bloodisk.pen.at(x - size / 2.0, y - size / 2.0, size, size)
+    let over = bloodisk.pen.hovering(mut v, name, 0)
+    if over { bloodisk.pen.fill(mut v, r, 7.0, th.surface_hi.ink(0.9)) }
+    bloodisk.pen.icon(mut v, which, x, y, size / 2.0 * 1.05, if over { th.text.ink(1.0) } else { th.text_dim.ink(1.0) })
+    hot(mut hots, name, 0, r, label, move msg)
+}
+
+/// A theme as a small picture of itself.
+fn swatch(mut v: ui.View<Msg>, t: bloodisk.theme.Theme, r: ui.Rect, chosen: bool, over: bool) {
+    let y = if over { r.y - 2.0 } else { r.y }
+    let edge = if chosen { t.accent.ink(1.0) } else if over { t.stroke.mix(t.accent, 0.5).ink(0.9) } else { t.stroke.ink(0.8) }
+    bloodisk.pen.framed(mut v, bloodisk.pen.at(r.x, y, r.w, r.h), 12.0, t.bg_top.mix(t.bg_bottom, 0.5).ink(1.0), if chosen { 2.5 } else { 1.0 }, edge)
+    let (cx, cy) = (r.x + 32.0, y + 30.0)
+    for ring in 0..2u64 {
+        let r0 = 7.0 + ring.to_f32() * 7.0
+        for i in 0..10u64 {
+            let ink = t.item(.Dir, i.to_f32() / 10.0, ring + 1).ink(1.0)
+            let a0 = 6.2831855 * i.to_f32() / 10.0 + 0.03
+            sector(mut v, cx, cy, r0, r0 + 6.0, a0, a0 + 0.6283 - 0.06, ink)
+        }
+    }
+    bloodisk.pen.disc(mut v, cx, cy, 6.5, t.surface.ink(1.0))
+    for k in 0..3u64 { bloodisk.pen.fill(mut v, bloodisk.pen.at(r.x + 62.0, y + 18.0 + k.to_f32() * 10.0, r.w - 76.0 - k.to_f32() * 8.0, 4.0), 2.0, t.text_dim.ink(0.5)) }
+    bloodisk.pen.line(mut v, r.x + 10.0, y + r.h - 13.0, .Left, t.name, bloodisk.pen.bold(11.5), t.text.ink(1.0))
+}
+
+fn sector(mut v: ui.View<Msg>, cx: f32, cy: f32, r0: f32, r1: f32, a0: f32, a1: f32, c: ui.Color) {
+    let steps: u64 = 6
+    for k in 0..steps {
+        let (s0, c0) = std.f32.sin_cos(a0 + (a1 - a0) * k.to_f32() / steps.to_f32())
+        let (s1, c1) = std.f32.sin_cos(a0 + (a1 - a0) * (k + 1).to_f32() / steps.to_f32())
+        let first = if k == 0 { 0u32 } else { ui.engine.TRI_SHARP_AB }
+        let last = if k + 1 == steps { 0u32 } else { ui.engine.TRI_SHARP_BC }
+        v.tri(ui.engine.tri_solid(cx + c0 * r0, cy + s0 * r0, cx + c0 * r1, cy + s0 * r1, cx + c1 * r0, cy + s1 * r0, c, 1.0, ui.engine.NO_CLIP, first | ui.engine.TRI_SHARP_BC))
+        v.tri(ui.engine.tri_solid(cx + c0 * r1, cy + s0 * r1, cx + c1 * r1, cy + s1 * r1, cx + c1 * r0, cy + s1 * r0, c, 1.0, ui.engine.NO_CLIP, last | ui.engine.TRI_SHARP_CA))
+    }
+}
+
+/// The grid of languages, over the page.
+fn language_picker(s: App, th: bloodisk.theme.Theme, h: f32, mut v: ui.View<Msg>) {
+    let count = bloodisk.i18n.LANGUAGES.len() + 1
+    let cw = (INNER - 16.0) / 3.0
+    let ph = ((count + 2) / 3).to_f32() * 30.0 + 56.0
+    let away: Vec<bloodisk.pen.Hot<Msg>> = []
+    hot(mut away, "away", 0, bloodisk.pen.at(0.0, 0.0, CARD_W, h), s.lang.tr("Close"), .LanguagePicker)
+    bloodisk.pen.buttons(mut v, move away)
+    v.stack("picker-place", bloodisk.pen.placed(bloodisk.pen.at(EDGE, 90.0, INNER, ph))) { mut v =>
+        let card = v.style(ui.Style { bg: .Some(th.surface_hi.ink(1.0)), radius: 12.0, border: .Some(th.stroke.ink(1.0)), border_w: 1.0, shadow_blur: 16.0, shadow_dy: 4.0, shadow_alpha: if th.dark { 0.38 } else { 0.12 } })
+        v.stack("picker", ui.Box { w: fixed(INNER), h: fixed(ph), style: card }) { mut v =>
+            let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+            hot(mut hots, "picker-face", 0, bloodisk.pen.at(0.0, 0.0, INNER, ph), "", .Nothing)
+            bloodisk.pen.line(mut v, 14.0, 20.0, .Left, s.lang.tr("Language"), bloodisk.pen.bold(13.0), th.text.ink(1.0))
+            for i in 0..count {
+                let code = if i == 0 { "auto" } else { bloodisk.i18n.LANGUAGES[i - 1].code.clone() }
+                let name = if i == 0 { s.lang.tr("Automatic") } else { bloodisk.i18n.LANGUAGES[i - 1].native.clone() }
+                let cell = bloodisk.pen.at(8.0 + (i % 3).to_f32() * cw, 40.0 + (i / 3).to_f32() * 30.0, cw - 4.0, 26.0)
+                if s.settings.language == code {
+                    bloodisk.pen.fill(mut v, cell, 6.0, th.surface_hi.mix(th.accent, 0.35).ink(1.0))
+                } else if bloodisk.pen.hovering(mut v, "lang", i) {
+                    bloodisk.pen.fill(mut v, cell, 6.0, th.surface.ink(1.0))
+                }
+                bloodisk.pen.line(mut v, cell.x + 10.0, cell.y + 13.0, .Left, name, bloodisk.pen.regular(13.0), th.text.ink(1.0))
+                hot(mut hots, "lang", i, cell, name, .Language { ix: i })
+            }
+            bloodisk.pen.buttons(mut v, move hots)
+        }
+    }
+}

@@ -1,0 +1,52 @@
+namespace bloodisk.tree
+
+pub fn Tree.find_child(t: Tree, id: u32, name: str) -> Option<u32> {
+    let cur = t.nodes[id].first_child
+    while cur != NONE {
+        if t.nodes[cur].name == name { return .Some(cur) }
+        cur = t.nodes[cur].next_sibling
+    }
+    .None
+}
+
+test "hidden space is split in named parts" {
+    let t = Tree.new("/r", "r")
+    let _ = t.add_child_sized(0, "file", .File, 10, 1)
+    // the parts that fit are named, the one that is too big is left out, the rest is one item
+    let h = t.add_hidden(100, [Part { name: "small", bytes: 20 }, Part { name: "too big", bytes: 500 }, Part { name: "big", bytes: 50 }, Part { name: "nothing", bytes: 0 }])
+    assert t.nodes[0].size == 110 && t.nodes[h].size == 100 && t.nodes[h].files == 0
+    let kids = t.sorted_children(h)
+    assert kids.len() == 3
+    assert t.nodes[kids[0]].name == "big" && t.nodes[kids[1]].name == HIDDEN_REST && t.nodes[kids[2]].name == "small"
+    assert t.can_enter(h) && !t.can_enter(kids[0])
+}
+
+test "sizes propagate and remove" {
+    let t = Tree.new("/r", "r")
+    let a = t.add_child(0, "a", .Dir, 0, 0)
+    let b = t.add_child_sized(a, "b", .File, 100, 1)
+    let c = t.add_child_sized(0, "c", .File, 50, 1)
+    assert t.nodes[0].size == 150 && t.nodes[a].size == 100
+    t.remove(b)
+    assert t.nodes[0].size == 50 && t.nodes[a].size == 0 && t.nodes[0].files == 1
+    assert !t.is_alive(b) && t.is_alive(c)
+    assert t.sorted_children(a).is_empty()
+}
+
+test "paths" {
+    let t = Tree.new("/r", "r")
+    let a = t.add_child(0, "a", .Dir, 0, 0)
+    let b = t.add_child(a, "b", .Dir, 0, 0)
+    assert t.path(b) == "/r/a/b" && t.path(0) == "/r"
+    let disk = Tree.new("/", "Macintosh HD")
+    let users = disk.add_child(0, "Users", .Dir, 0, 0)
+    assert disk.path(users) == "/Users"
+}
+
+test "formats" {
+    assert fmt_size(999) == "999 B"
+    assert fmt_size(438_100_000_000) == "438 GB"
+    assert fmt_size(17_400_000_000) == "17.4 GB"
+    assert fmt_count(999) == "999"
+    assert fmt_count(1_234_567) == "1,234,567"
+}

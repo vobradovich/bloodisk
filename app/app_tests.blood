@@ -1,0 +1,195 @@
+namespace bloodisk.app
+
+/// Plays messages against real background work and returns the final state. `settle` waits for
+/// the first scan before them.
+fn played(root: str, msgs: [Msg], settle: bool) -> App needs { Needs, std.tasks.Tasks } {
+    let start = App.new()
+    start.settings = bloodisk.settings.Settings { language: "en" }
+    start.lang = bloodisk.i18n.load("en")
+    let out = start.clone()
+    let _ = beside(start, root) { mut s, tree, link, commands, dupes, found, compare, _previews, asks =>
+        let play = msgs.len() + 1
+        for i in 0..play {
+            if i > 0 { turn(mut s, msgs[i - 1].clone(), tree, link, commands, dupes, found, compare, asks) }
+            if i == 0 && !settle { continue }
+            let tries: u64 = 0
+            while (s.scanning || s.dupes.running) && tries < 2000 {
+                std.tasks.sleep(std.time.millis(5)) ?? ()
+                turn(mut s, .Tick, tree, link, commands, dupes, found, compare, asks)
+                tries += 1
+            }
+        }
+        out = s.clone()
+        0
+    }
+    out
+}
+
+fn folder_with_files() -> std.r#test.TempDir needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError } {
+    let dir = std.r#test.TempDir.with_prefix("sqd-app")?
+    let root = dir.path().clone()
+    std.sys.Fs.make_dir_all("$root/in/deep") ?? ()
+    std.sys.Fs.write("$root/in/deep/big", Vec.filled<u8>(400_000, 1)) ?? ()
+    std.sys.Fs.write("$root/top", Vec.filled<u8>(100_000, 1)) ?? ()
+    dir
+}
+
+test "a scan shows up, folders open, and back returns" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.desktop.Host.Memory } {
+        let dir = folder_with_files()?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        let s = played(root, [], true)
+        assert !s.scanning && s.panel.files == 2 && s.panel.rows.len() == 2
+        assert s.panel.rows[0].name == "in" && s.centre_size >= 500_000
+        let node = s.panel.rows[0].node
+
+        let inside = played(root, [.RowClick { node }], true)
+        assert inside.crumbs.len() == 2 && inside.panel.title == "in" && inside.panel.rows[0].name == "deep"
+
+        let back = played(root, [.RowClick { node }, .Back], true)
+        assert back.crumbs.len() == 1 && back.ahead.len() == 1
+
+        let out = played(root, [.RowClick { node }, .Escape, .Escape], true)
+        assert out.screen == .Home
+    }
+}
+
+test "only the latest of several scans is shown" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.desktop.Host.Memory } {
+        let dir = folder_with_files()?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        // stopped at once and started again: the second scan is complete
+        let s = played(dir.path(), [.Rescan, .GoHome, .Tick], false)
+        assert !s.scanning
+        let again = played(dir.path(), [.Rescan, .Tick], true)
+        assert !again.scanning && again.panel.files == 2
+    }
+}
+
+test "duplicates are found, chosen by the rules and changed by hand" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.desktop.Host.Memory } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-find")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = dir.path().clone()
+        for d in ["a", "b", "c"] {
+            std.sys.Fs.make_dir_all("$root/$d") ?? ()
+            std.sys.Fs.write("$root/$d/same", Vec.filled<u8>(200_000, 5)) ?? ()
+        }
+        std.sys.Fs.write("$root/a/alone", Vec.filled<u8>(200_001, 5)) ?? ()
+        let begin: Vec<Msg> = [.OpenDupes, .DupePlace { path: "$root/a" }, .DupePlace { path: "$root/b" }, .DupePlace { path: "$root/c" }, .Dupe { msg: .Start }]
+        let s = played(root, begin, true)
+        assert s.dupes.groups.len() == 1 && s.dupes.files == 4 && !s.dupes.stale
+        assert s.dupes.marked == 2 && s.dupes.freed == 400_000 && s.dupes.lines.len() == 1
+        let id = s.dupes.groups[0].id
+
+        // a rule protects a folder; its copy is then the one kept
+        let kept = begin.clone()
+        for m in [Msg.Dupe { msg: .NewRule }, Msg.Dupe { msg: .Draft { text: "**/c/**" } }, Msg.Dupe { msg: .AddRule }] { kept.push(m.clone()) }
+        let k = played(root, kept, true)
+        assert k.dupes.groups[0].keeper == 2 && k.dupes.groups[0].copies[2].protected && k.dupes.draft.is_none()
+
+        // unchecking the group and checking every copy warns
+        let all = begin.clone()
+        for m in [Msg.Dupe { msg: .Check { group: id, copy: .None } }, Msg.Dupe { msg: .Check { group: id, copy: .Some(0) } }, Msg.Dupe { msg: .Check { group: id, copy: .Some(1) } }, Msg.Dupe { msg: .Check { group: id, copy: .Some(2) } }] { all.push(m.clone()) }
+        assert played(root, all, true).dupes.at_risk == 1
+
+        // without a place, its copies go and the results are out of date
+        let less = begin.clone()
+        less.push(.Dupe { msg: .RemovePlace { ix: 0 } })
+        let l = played(root, less, true)
+        assert l.dupes.groups[0].copies.len() == 2 && l.dupes.groups[0].copies[0].place == 0 && l.dupes.stale
+    }
+}
+
+fn small_group(id: u64, name: str) -> bloodisk.dupes.Group {
+    bloodisk.dupes.Group { id, name: name.clone(), ext: "", media: .Other, size: 100, copies: [bloodisk.dupes.Copied { path: "/a/$name", place: 0, mtime: 0 }, bloodisk.dupes.Copied { path: "/b/$name", place: 0, mtime: 0 }], digest: "" }
+}
+
+test "results of a stopped comparison don't enter the next" {
+    let d = Dupes { places: [bloodisk.dupes.Place { label: "a", path: "/a" }] }
+    let link = bloodisk.dupes.Link.new()
+    d.start(link)
+    d.stop(link)
+    d.start(link)
+    // published by the first one, and still there
+    let found = Mutex.new<Vec<bloodisk.dupes.Group>>([small_group(1, "old")])
+    let changed = d.follow(link, found)
+    let _ = Mutex.into_inner(move found)
+    assert !changed && d.groups.is_empty() && d.running
+}
+
+test "the space bar leaves a hidden selection alone" {
+    provide { std.sys.Host, bloodisk.platform.DiskSys, ui.desktop.Host.Memory } {
+        let s = App.new()
+        s.dupes.groups = [small_group(1, "one"), small_group(2, "two")]
+        s.dupes.selected = .Some(Selected { id: 1, copy: 0 })
+        let link = bloodisk.dupes.Link.new()
+        s.update_dupes(.Search { text: "two" }, link)
+        s.update_dupes(.CheckSelected, link)
+        assert s.dupes.marked == 0
+        s.update_dupes(.Search { text: "" }, link)
+        s.update_dupes(.CheckSelected, link)
+        assert s.dupes.marked == 1
+    }
+}
+
+test "old thumbnails are let go, those in view stay" {
+    let d = Dupes {}
+    for i in 1..=30u64 {
+        d.groups.push(small_group(i, "g$i"))
+        d.thumbs.insert(i, ui.ImageId { raw: i.to_u32() })
+    }
+    d.refresh()
+    // everything fits the view
+    d.retire_thumbs(10)
+    assert d.thumbs.len() == 30
+    d.scroll = 100_000.0
+    d.retire_thumbs(10)
+    assert d.thumbs.len() == 10 && d.retired.len() == 20 && d.retired[0].raw == 1
+    d.retire_thumbs(0)
+    assert d.thumbs.is_empty() && d.retired.len() == 30
+}
+
+test "a scan waits for the guide, and goes on without access when asked to" {
+    // nothing on a file system in memory is protected, and the file that tells isn't there
+    provide { std.sys.MemFs, std.sys.SystemEnv, std.sys.SystemProcess, std.sys.SystemStdio, std.sys.Clock.Live, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.desktop.Host.Memory } {
+        let tree = Mutex.new(bloodisk.tree.Tree.new("/", ""))
+        let link = bloodisk.hub.Link.new()
+        let dupes = bloodisk.dupes.Link.new()
+        let s = App.new()
+        s.guide = true
+        s.home = "/somewhere"
+        update(mut s, .OpenHome, tree, link, dupes)
+        let waits = s.waiting.is_some() && s.screen == .Home && s.request.is_none()
+        update(mut s, .AccessCheck, tree, link, dupes)
+        let still = s.waiting.is_some()
+        update(mut s, .Escape, tree, link, dupes)
+        let closed = s.waiting.is_none() && s.request.is_none()
+        update(mut s, .OpenHome, tree, link, dupes)
+        update(mut s, .AccessSkip, tree, link, dupes)
+        let _ = Mutex.into_inner(move tree)
+        assert waits && still && closed
+        assert s.waiting.is_none() && s.screen == .Scan && s.request.is_some() && s.title == "somewhere"
+    }
+}
+
+test "with Full Disk Access there is no guide" {
+    provide { std.sys.MemFs, std.sys.SystemEnv, std.sys.SystemProcess, std.sys.SystemStdio, std.sys.Clock.Live, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.desktop.Host.Memory } {
+        let link = bloodisk.hub.Link.new()
+        let s = App.new()
+        s.guide = true
+        std.sys.Fs.make_dir_all("/Library/Application Support/com.apple.TCC")?
+        std.sys.Fs.write("/Library/Application Support/com.apple.TCC/TCC.db", [1])?
+        s.start(link, folder_goal("/somewhere"))
+        assert s.waiting.is_none() && s.request.is_some()
+    }
+}
+
+test "a volume is known by its name, however it is opened" {
+    let s = App { settings: bloodisk.settings.Settings {}, theme: bloodisk.theme.by_name("Paper"), lang: bloodisk.i18n.Lang { code: "en", words: Map.new() } }
+    s.volumes = [bloodisk.platform.Mount { path: "/", device: "", fs: "apfs", space: bloodisk.platform.Space { total: 10, available: 4 } }]
+    let disk = s.goal_for("/")
+    assert disk.title == "Macintosh HD" && disk.free == 4
+    assert s.goal_for("/a/b").title == "b" && s.goal_for("/a/b").free == 0
+}

@@ -1,0 +1,111 @@
+/// Small pictures and details of files, asked of Quick Look and Spotlight in the background.
+namespace bloodisk.dupes
+
+pub struct Pixels { pub w: u64, pub h: u64, pub rgba: Vec<u8> }
+
+@derive(Copy)
+pub struct Size { pub w: u64, pub h: u64 }
+
+/// What Spotlight knows of a photo or video.
+pub struct Facts {
+    pub dims: Option<Size> = .None
+    pub seconds: Option<u64> = .None
+    pub device: str = ""
+    /// Year, month and day, as text.
+    pub taken: str = ""
+}
+
+pub struct Ask {
+    pub id: u64
+    pub path: str
+    /// See `Entry.changed`: a file that changed since, or whose data went online, isn't shown.
+    pub changed: i64
+    /// For the side panel: a large picture and the details, rather than a thumbnail.
+    pub large: bool
+}
+
+pub struct Preview {
+    pub id: u64
+    pub large: bool
+    pub picture: Option<Pixels>
+    pub facts: Facts
+}
+
+const LARGE: u32 = 480
+/// Twice the size it is shown at, for sharp screens.
+const SMALL: u32 = 72
+
+/// Answers until the channel closes. `temp` is a folder of its own, removed at the end.
+pub fn serve_previews(out: Mutex<Vec<Preview>>, asks: std.sync.Channel<Ask>, temp: str) needs { std.tasks.Tasks, std.sys.Fs, std.sys.Process } {
+    let _ = std.tasks.for_n_bounded(2, 2) { _ =>
+        loop {
+            let a = asks.recv() catch { std.sync.ChannelClosed { .. } => break }
+            let picture = quick_look(a, temp)
+            let facts = if a.large { spotlight(a.path) } else { Facts {} }
+            out.with { mut o => o.push(Preview { id: a.id, large: a.large, picture: std.mem.take(mut picture), facts: std.mem.replace(mut facts, Facts {}) }) }
+        }
+        true
+    }
+    std.sys.Fs.remove_tree(temp) ?? ()
+}
+
+/// Reads anything the Finder can show: HEIC, RAW and videos too.
+fn quick_look(a: Ask, temp: str) -> Option<Pixels> needs { std.sys.Fs, std.sys.Process } {
+    let .Ok(st) = try std.sys.Fs.lstat(a.path) else { return .None }
+    if st.changed.ns != a.changed { return .None }
+    let dir = "$temp/${a.id}-${if a.large { "l" } else { "s" }}"
+    if (try std.sys.Fs.make_dir_all(dir)).is_err() { return .None }
+    let size = if a.large { LARGE } else { SMALL * 2 }
+    let cmd = std.sys.Command { args: ["-t", "-s", "$size", "-o", dir.clone(), a.path.clone()], ..std.sys.command("/usr/bin/qlmanage") }
+    std.sys.timeout(mut cmd, 20_000_000_000)
+    let ran: Option<std.sys.Output> = try std.sys.Process.run(cmd)
+    let png: Option<Vec<u8>> = if ran.is_some() { (try std.sys.Fs.read("$dir/${file_name(a.path)}.png")).ok() } else { .None }
+    std.sys.Fs.remove_tree(dir) ?? ()
+    let .Some(bytes) = png else { return .None }
+    let .Ok(full) = try image.decode(bytes, image.Caps.default()) else { return .None }
+    if a.large { return .Some(Pixels { w: full.w.to_u64(), h: full.h.to_u64(), rgba: std.mem.take(mut full.pixels) }) }
+    let square = middle(full)
+    let .Ok(small) = try image.resize(square, SMALL, SMALL) else { return .None }
+    .Some(Pixels { w: SMALL.to_u64(), h: SMALL.to_u64(), rgba: std.mem.take(mut small.pixels) })
+}
+
+/// The square in the middle of a picture.
+fn middle(p: image.Image) -> image.Image {
+    let side = std.num.min(p.w, p.h)
+    let x = ((p.w - side) / 2).to_u64()
+    let y = ((p.h - side) / 2).to_u64()
+    let pixels = Vec.with_capacity<u8>(side.to_u64() * side.to_u64() * 4)
+    for r in 0..side.to_u64() {
+        let from = ((y + r) * p.w.to_u64() + x) * 4
+        pixels.append_copy(p.pixels.view_of()[from..from + side.to_u64() * 4].to_vec())
+    }
+    image.Image { w: side, h: side, pixels }
+}
+
+fn spotlight(path: str) -> Facts needs { std.sys.Process } {
+    let cmd = std.sys.Command {
+        args: ["-raw", "-name", "kMDItemAcquisitionModel", "-name", "kMDItemContentCreationDate", "-name", "kMDItemDurationSeconds", "-name", "kMDItemPixelHeight", "-name", "kMDItemPixelWidth", path.clone()]
+        ..std.sys.command("/usr/bin/mdls")
+    }
+    std.sys.timeout(mut cmd, 10_000_000_000)
+    let ran: Option<std.sys.Output> = try std.sys.Process.run(cmd)
+    let .Some(out) = ran else { return Facts {} }
+    parse_facts(out.stdout)
+}
+
+/// `mdls -raw` separates the values with NUL bytes, sorted by the names of the attributes and not
+/// in the order asked: camera, date, seconds, height, width.
+fn parse_facts(text: str) -> Facts {
+    let v: Vec<str> = []
+    for part in text.split("\x00") { v.push(if part == "(null)" { "" } else { part.trim() }) }
+    if v.len() < 5 { return Facts {} }
+    let w = std.num.parse_u64(v[4]) ?? 0
+    let h = std.num.parse_u64(v[3]) ?? 0
+    let seconds = std.num.parse_f64(v[2]) ?? 0.0
+    Facts {
+        dims: if w > 0 && h > 0 { .Some(Size { w, h }) } else { .None }
+        seconds: if seconds > 0.0 { .Some((seconds + 0.5).to_u64()) } else { .None }
+        device: v[0].replace("\"", "")
+        taken: if v[1].len() >= 10 && v[1].is_char_boundary(10) { v[1][..10].clone() } else { "" }
+    }
+}

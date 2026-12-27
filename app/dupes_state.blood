@@ -1,0 +1,481 @@
+/// State of the duplicate finder's screen, and what changes it.
+namespace bloodisk.app
+
+const GROUP_H: f32 = 52.0
+const COPY_H: f32 = 38.0
+const GROUP_GAP: f32 = 6.0
+
+pub enum DupesMsg {
+    AddMenu
+    AddFolder
+    AddVolume { ix: u64 }
+    RemovePlace { ix: u64 }
+    Exact
+    Start
+    Stop
+    Search { text: str }
+    Filter { ix: u64 }
+    Sort
+    ToggleRule { ix: u64 }
+    RemoveRule { ix: u64 }
+    /// Opens the field for a new rule.
+    NewRule
+    Draft { text: str }
+    AddRule
+    Prefer
+    /// A line of the list; `copy` is `.None` on a group's own.
+    Row { group: u64, copy: Option<u64> }
+    Check { group: u64, copy: Option<u64> }
+    Scroll { to: f32 }
+    Auto
+    Clear
+    Open
+    Reveal
+    // the keyboard, on the selected line
+    Step { down: bool }
+    Unfold { open: bool }
+    CheckSelected
+}
+
+@derive(Copy, Eq)
+pub enum Sort { Size, Copies, Name }
+
+/// One line of the list: a group, or one of its copies.
+@derive(Copy)
+pub struct Line { pub group: u64, pub copy: Option<u64>, pub y: f32, pub h: f32 }
+
+@derive(Copy, Eq)
+pub struct Selected { pub id: u64, pub copy: u64 }
+
+pub struct Dupes {
+    pub places: Vec<bloodisk.dupes.Place> = []
+    pub groups: Vec<bloodisk.dupes.Group> = []
+    /// Where each group is in `groups`; made by `refresh`.
+    by_id: Map<u64, u64> = Map.new()
+    pub rules: Vec<bloodisk.dupes.Rule> = []
+    pub prefer: bloodisk.dupes.Prefer = .Oldest
+    /// All, photos, videos, other.
+    pub filter: u64 = 0
+    pub sort: Sort = .Size
+    pub search: str = ""
+    pub expanded: Set<u64> = Set.new()
+    pub selected: Option<Selected> = .None
+    pub scroll: f32 = 0.0
+    pub exact: bool = false
+    pub draft: Option<str> = .None
+    pub menu: bool = false
+    // the comparison
+    id: u64 = 0
+    pub running: bool = false
+    /// It was started at least once.
+    pub ran: bool = false
+    /// The places changed since the results were found.
+    pub stale: bool = false
+    started_ns: u64 = 0
+    pub now_ns: u64 = 0
+    pub elapsed_ns: u64 = 0
+    pub walking: bool = false
+    pub files: u64 = 0
+    pub bytes: u64 = 0
+    pub candidates: u64 = 0
+    pub to_read: u64 = 0
+    pub read: u64 = 0
+    pub errors: u64 = 0
+    // what the list shows, worked out again when something changed
+    pub lines: Vec<Line> = []
+    pub content_h: f32 = 0.0
+    pub freed: u64 = 0
+    pub extra: u64 = 0
+    pub marked: u64 = 0
+    /// Files that would lose every copy.
+    pub at_risk: u64 = 0
+    pub counts: [u64; 4] = [0, 0, 0, 0]
+    // pictures: thumbnails by group, and the large one of the selected group
+    pub thumbs: Map<u64, ui.ImageId> = Map.new()
+    asked: Set<u64> = Set.new()
+    /// Pictures not needed any more, for the window to let go.
+    pub retired: Vec<ui.ImageId> = []
+    pub waiting: u64 = 0
+    pub large_id: u64 = 0
+    /// The file `large` is a picture of; the one before stays loaded until the next is there.
+    pub large_for: u64 = 0
+    pub large: ui.ImageId = ui.ImageId.none()
+    pub large_aspect: f32 = 1.0
+    pub facts: bloodisk.dupes.Facts = bloodisk.dupes.Facts {}
+    // for the window's loop to send
+    pub command: Option<bloodisk.dupes.Command> = .None
+    pub asks: Vec<bloodisk.dupes.Ask> = []
+}
+
+fn accepts(filter: u64, m: bloodisk.dupes.Media) -> bool {
+    match filter {
+        0 => true
+        1 => m == .Photo || m == .Raw
+        2 => m == .Video
+        _ => m == .Audio || m == .Other
+    }
+}
+
+/// Works out the lines and totals.
+pub fn Dupes.refresh(mut d: Dupes) {
+    let q = bloodisk.dupes.lower(d.search.trim())
+    let order: Vec<u64> = []
+    d.freed = 0
+    d.extra = 0
+    d.marked = 0
+    d.at_risk = 0
+    d.by_id = Map.new()
+    d.counts = [0, 0, 0, 0]
+    for i in 0..d.groups.len() {
+        let id = d.groups[i].id
+        if !d.by_id.contains(id) { d.by_id.insert(id, i) }
+        d.freed += d.groups[i].freed()
+        d.extra += d.groups[i].extra()
+        let marked = d.groups[i].marked()
+        d.marked += marked
+        if marked == d.groups[i].copies.len() { d.at_risk += 1 }
+        for f in 0..4u64 { if accepts(f, d.groups[i].media) { d.counts[f] += 1 } }
+        let hit = q.is_empty()
+        if !hit {
+            for c in d.groups[i].copies {
+                if bloodisk.dupes.lower(c.path).contains(q) {
+                    hit = true
+                    break
+                }
+            }
+        }
+        if hit && accepts(d.filter, d.groups[i].media) { order.push(i) }
+    }
+    match d.sort {
+        .Size => order.sort_by { a, b => d.groups[b].extra().cmp(d.groups[a].extra()).then(d.groups[a].name.cmp(d.groups[b].name)) }
+        .Copies => order.sort_by { a, b => d.groups[b].copies.len().cmp(d.groups[a].copies.len()).then(d.groups[b].extra().cmp(d.groups[a].extra())) }
+        .Name => {
+            let keys = [g.name.lower() for g in d.groups]
+            order.sort_by { a, b => keys[a].cmp(keys[b]) }
+        }
+    }
+    let lines: Vec<Line> = []
+    let y: f32 = 0.0
+    for i in order {
+        lines.push(Line { group: i, copy: .None, y, h: GROUP_H })
+        y += GROUP_H
+        if d.expanded.contains(d.groups[i].id) {
+            for c in 0..d.groups[i].copies.len() {
+                lines.push(Line { group: i, copy: .Some(c), y, h: COPY_H })
+                y += COPY_H
+            }
+            y += 4.0
+        }
+        y += GROUP_GAP
+    }
+    d.lines = lines
+    d.content_h = y
+}
+
+fn Dupes.reapply(mut d: Dupes) {
+    for g in mut d.groups { bloodisk.dupes.apply_rules(mut g, d.rules, d.prefer) }
+}
+
+pub fn Dupes.index_of(d: Dupes, id: u64) -> Option<u64> {
+    d.by_id.lookup(id)
+}
+
+/// Is this the selected line? A closed group stands for its selected copy.
+pub fn Dupes.is_selected(d: Dupes, l: Line) -> bool {
+    let .Some(s) = d.selected else { return false }
+    let id = d.groups[l.group].id
+    if id != s.id { return false }
+    match l.copy {
+        .Some(c) => c == s.copy
+        .None => !d.expanded.contains(id)
+    }
+}
+
+/// The place of the selected line; `.None` when the search or filter hides it.
+fn Dupes.selected_line(d: Dupes) -> Option<u64> {
+    for i in 0..d.lines.len() { if d.is_selected(d.lines[i]) { return .Some(i) } }
+    .None
+}
+
+/// Room for the list in the window, about: the rules above it may take a second line.
+fn list_height(h: f32) -> f32 { (h - TOP - 2.0 - 108.0 - 14.0 - 34.0 - 10.0 - 28.0 - 10.0 - 10.0 - 58.0 - 16.0).max(60.0) }
+
+fn Dupes.select(mut d: Dupes, l: Line, h: f32) {
+    d.selected = .Some(Selected { id: d.groups[l.group].id, copy: l.copy ?? d.groups[l.group].keeper })
+    // scroll it into view
+    if l.y < d.scroll { d.scroll = l.y }
+    if l.y + l.h > d.scroll + list_height(h) { d.scroll = l.y + l.h - list_height(h) }
+}
+
+fn Dupes.toggle_group(mut d: Dupes, i: u64) {
+    if d.groups[i].marked() > 0 {
+        for c in mut d.groups[i].copies { c.marked = false }
+        d.groups[i].manual = true
+    } else {
+        d.groups[i].manual = false
+        bloodisk.dupes.apply_rules(mut d.groups[i], d.rules, d.prefer)
+    }
+}
+
+fn Dupes.toggle_copy(mut d: Dupes, i: u64, c: u64) {
+    if c >= d.groups[i].copies.len() || d.groups[i].copies[c].locked { return }
+    d.groups[i].copies[c].marked = !d.groups[i].copies[c].marked
+    d.groups[i].manual = true
+}
+
+fn Dupes.add_place(mut d: Dupes, move p: bloodisk.dupes.Place, link: bloodisk.dupes.Link) {
+    for q in d.places { if q.path == p.path { return } }
+    d.places.push(move p)
+    if d.ran {
+        d.stop(link)
+        d.stale = true
+    }
+}
+
+fn Dupes.remove_place(mut d: Dupes, k: u64, link: bloodisk.dupes.Link) {
+    if k >= d.places.len() { return }
+    let _: Option<bloodisk.dupes.Place> = try d.places.remove(k)
+    for g in mut d.groups {
+        g.copies.retain { c => c.place != k }
+        for c in mut g.copies { if c.place > k { c.place -= 1 } }
+    }
+    d.groups.retain { g => g.copies.len() > 1 }
+    d.reapply()
+    d.selected = .None
+    if d.ran {
+        d.stop(link)
+        d.stale = !d.places.is_empty()
+        d.ran = d.stale
+    }
+}
+
+fn Dupes.start(mut d: Dupes, link: bloodisk.dupes.Link) {
+    if d.places.is_empty() { return }
+    d.id = link.next_id()
+    d.command = .Some(bloodisk.dupes.Command { id: d.id, roots: [p.path.clone() for p in d.places], exact: d.exact })
+    d.retire_thumbs(0)
+    d.groups = []
+    d.selected = .None
+    d.scroll = 0.0
+    d.stale = false
+    d.ran = true
+    d.running = true
+    d.walking = true
+    d.files = 0
+    d.bytes = 0
+    d.candidates = 0
+    d.to_read = 0
+    d.read = 0
+    d.errors = 0
+    d.elapsed_ns = 0
+    d.started_ns = std.perf.now_ns()
+}
+
+fn Dupes.stop(mut d: Dupes, link: bloodisk.dupes.Link) {
+    if !d.running { return }
+    link.stop()
+    d.running = false
+    d.stale = true
+}
+
+/// Takes in what the comparison found since the last time. True when the list changed.
+pub fn Dupes.follow(mut d: Dupes, link: bloodisk.dupes.Link, found: Mutex<Vec<bloodisk.dupes.Group>>) -> bool {
+    d.now_ns = std.perf.now_ns()
+    // until it starts, what is there belongs to the one before
+    if !d.running || !link.has_started(d.id) { return false }
+    // looked at first: nothing is found after it says so
+    let done = link.has_finished(d.id)
+    d.walking = link.counters.walking.load(.Relaxed)
+    d.files = link.counters.files.load(.Relaxed)
+    d.bytes = link.counters.bytes.load(.Relaxed)
+    d.candidates = link.counters.candidates.load(.Relaxed)
+    d.to_read = link.counters.to_read.load(.Relaxed)
+    d.read = link.counters.read.load(.Relaxed)
+    d.errors = link.counters.errors.load(.Relaxed)
+    d.elapsed_ns = d.now_ns - d.started_ns
+    let news = found.with { mut f => std.mem.take(mut f) }
+    let changed = !news.is_empty()
+    for g in mut news { bloodisk.dupes.apply_rules(mut g, d.rules, d.prefer) }
+    d.groups.append_move(move news)
+    if done { d.running = false }
+    changed || done
+}
+
+/// Lets the oldest thumbnails go until `most` are left, except those in view. They are asked for
+/// again when their lines come back.
+fn Dupes.retire_thumbs(mut d: Dupes, most: u64) {
+    if d.thumbs.len() <= most { return }
+    let seen: Set<u64> = Set.new()
+    if most > 0 {
+        for l in d.lines { if l.y + l.h >= d.scroll && l.y <= d.scroll + 2000.0 { let _ = seen.insert(d.groups[l.group].id) } }
+    }
+    let kept: Map<u64, ui.ImageId> = Map.new()
+    let extra = d.thumbs.len() - most
+    for id in d.thumbs.keys() {
+        let picture = d.thumbs.lookup(id) ?? ui.ImageId.none()
+        if extra > 0 && !seen.contains(id) {
+            extra -= 1
+            d.retired.push(picture)
+            let _ = d.asked.remove(id)
+        } else {
+            kept.insert(id, picture)
+        }
+    }
+    d.thumbs = kept
+}
+
+/// Asks for the pictures of the lines in view, and for the selected file's.
+pub fn Dupes.ask_previews(mut d: Dupes, h: f32) {
+    let start = std.slice.partition_point(d.lines) { l => l.y + l.h < d.scroll }
+    for l in d.lines.view_of()[start..] {
+        if l.y > d.scroll + list_height(h) { break }
+        if l.copy.is_some() || !d.groups[l.group].media.is_visual() { continue }
+        let id = d.groups[l.group].id
+        if d.asked.insert(id) {
+            d.asks.push(bloodisk.dupes.Ask { id, path: d.groups[l.group].copies[0].path.clone(), changed: d.groups[l.group].copies[0].changed, large: false })
+            d.waiting += 1
+        }
+    }
+    let .Some(s) = d.selected else { return }
+    if s.id == d.large_id { return }
+    let .Some(i) = d.index_of(s.id) else { return }
+    d.large_id = s.id
+    d.large_for = 0
+    d.facts = bloodisk.dupes.Facts {}
+    if d.groups[i].media != .Other {
+        d.asks.push(bloodisk.dupes.Ask { id: s.id, path: d.groups[i].copies[0].path.clone(), changed: d.groups[i].copies[0].changed, large: true })
+        d.waiting += 1
+    }
+}
+
+/// The path of the selected copy.
+fn Dupes.selected_path(d: Dupes) -> str {
+    let .Some(s) = d.selected else { return "" }
+    let .Some(i) = d.index_of(s.id) else { return "" }
+    if s.copy < d.groups[i].copies.len() { d.groups[i].copies[s.copy].path.clone() } else { "" }
+}
+
+fn App.update_dupes(mut s: App, move msg: DupesMsg, link: bloodisk.dupes.Link) needs { Needs } {
+    let was_open = s.dupes.menu
+    let h = s.h
+    // these change nothing the list shows
+    let rebuild = match msg { .Step { .. } | .Draft { .. } | .Open | .Reveal | .AddMenu => false, _ => true }
+    match msg {
+        .AddMenu => s.dupes.menu = !s.dupes.menu
+        .AddFolder => {
+            let title = s.lang.tr("Choose folders to compare")
+            for p in s.pick_folders(title, true) { s.dupes.add_place(bloodisk.dupes.Place { label: bloodisk.dupes.file_name(p), path: p.clone() }, link) }
+        }
+        .AddVolume { ix } => {
+            if ix < s.volumes.len() {
+                let label = s.volume_name(s.volumes[ix])
+                s.dupes.add_place(bloodisk.dupes.Place { label, path: s.volumes[ix].path.clone(), is_disk: true }, link)
+            }
+        }
+        .RemovePlace { ix } => s.dupes.remove_place(ix, link)
+        .Exact => {
+            s.dupes.exact = !s.dupes.exact
+            if s.dupes.ran {
+                s.dupes.stop(link)
+                s.dupes.stale = true
+            }
+        }
+        .Start => s.dupes.start(link)
+        .Stop => s.dupes.stop(link)
+        .Search { text } => {
+            s.dupes.search = text.clone()
+            s.dupes.scroll = 0.0
+        }
+        .Filter { ix } => {
+            s.dupes.filter = ix
+            s.dupes.scroll = 0.0
+        }
+        .Sort => s.dupes.sort = match s.dupes.sort { .Size => .Copies, .Copies => .Name, .Name => .Size }
+        .ToggleRule { ix } => {
+            s.dupes.rules[ix].on = !s.dupes.rules[ix].on
+            s.dupes.reapply()
+        }
+        .RemoveRule { ix } => {
+            let _: Option<bloodisk.dupes.Rule> = try s.dupes.rules.remove(ix)
+            s.dupes.reapply()
+        }
+        .NewRule => s.dupes.draft = .Some("")
+        .Draft { text } => s.dupes.draft = .Some(text.clone())
+        .AddRule => {
+            let text = (s.dupes.draft.clone() ?? "").trim()
+            // `~` is the home folder, as in a terminal
+            if text.starts_with("~/") { text = "${s.home}/${text[2..]}" }
+            if !text.is_empty() { s.dupes.rules.push(bloodisk.dupes.Rule { pattern: text }) }
+            s.dupes.draft = .None
+            s.dupes.reapply()
+        }
+        .Prefer => {
+            s.dupes.prefer = match s.dupes.prefer { .Oldest => .Newest, .Newest => .ShortestPath, .ShortestPath => .Oldest }
+            s.dupes.reapply()
+        }
+        .Row { group, copy } => {
+            if s.dupes.index_of(group) is .Some(i) {
+                let was = if s.dupes.selected is .Some(x) { x.id == group } else { false }
+                if copy is .None {
+                    if !s.dupes.expanded.insert(group) && was { let _ = s.dupes.expanded.remove(group) }
+                } else {
+                    let _ = s.dupes.expanded.insert(group)
+                }
+                s.dupes.selected = .Some(Selected { id: group, copy: copy ?? s.dupes.groups[i].keeper })
+            }
+        }
+        .Check { group, copy } => {
+            if s.dupes.index_of(group) is .Some(i) {
+                match copy { .Some(c) => s.dupes.toggle_copy(i, c), .None => s.dupes.toggle_group(i) }
+            }
+        }
+        .Scroll { to } => {
+            // nothing but the place changes: the lines stay as they are
+            s.dupes.scroll = to
+            s.dupes.ask_previews(h)
+            return
+        }
+        .Auto => {
+            for g in mut s.dupes.groups { g.manual = false }
+            s.dupes.reapply()
+        }
+        .Clear => {
+            for g in mut s.dupes.groups {
+                g.manual = true
+                for c in mut g.copies { c.marked = false }
+            }
+        }
+        .Open => open_with_system(s.dupes.selected_path())
+        .Reveal => s.reveal(s.dupes.selected_path())
+        .Step { down } => {
+            let at = s.dupes.selected_line()
+            if !s.dupes.lines.is_empty() {
+                let last = s.dupes.lines.len() - 1
+                let next = match at { .None => 0, .Some(i) if down => std.num.min(i + 1, last), .Some(i) => i.saturating_sub(1) }
+                s.dupes.select(s.dupes.lines[next], h)
+            }
+        }
+        .Unfold { open } => {
+            // a selection the filter hides is left alone
+            if s.dupes.selected is .Some(x) && s.dupes.selected_line().is_some() {
+                if open {
+                    let _ = s.dupes.expanded.insert(x.id)
+                } else {
+                    let _ = s.dupes.expanded.remove(x.id)
+                    if s.dupes.index_of(x.id) is .Some(i) { s.dupes.selected = .Some(Selected { id: x.id, copy: s.dupes.groups[i].keeper }) }
+                }
+            }
+        }
+        .CheckSelected => {
+            if s.dupes.selected is .Some(x) && s.dupes.selected_line().is_some() {
+                if s.dupes.index_of(x.id) is .Some(i) {
+                    if s.dupes.expanded.contains(x.id) { s.dupes.toggle_copy(i, x.copy) } else { s.dupes.toggle_group(i) }
+                }
+            }
+        }
+    }
+    if was_open { s.dupes.menu = false }
+    if rebuild { s.dupes.refresh() }
+    s.dupes.scroll = std.num.clamp(s.dupes.scroll, 0.0f32, (s.dupes.content_h - list_height(h)).max(0.0))
+    s.dupes.ask_previews(h)
+}

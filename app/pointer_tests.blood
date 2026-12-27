@@ -1,0 +1,162 @@
+/// Clicks at places on the screen reach what is drawn there, and nothing under it.
+namespace bloodisk.app
+
+struct Probe { app: App, last: Option<Msg> = .None, count: u64 = 0 }
+
+fn probe_draw(p: Probe, mut v: ui.View<Msg>) { draw(p.app, mut v) }
+
+fn probe_on(mut p: Probe, move msg: Msg, move cmds: ui.Cmds<Msg>) -> ui.Cmds<Msg> {
+    p.last = .Some(move msg)
+    p.count += 1
+    move cmds
+}
+
+fn plain_app() -> App {
+    App { settings: bloodisk.settings.Settings { language: "en" }, theme: bloodisk.theme.by_name("Hazelnut"), lang: bloodisk.i18n.Lang { code: "en", words: Map.new() } }
+}
+
+/// The message a click sends, if any.
+fn clicked(app: App, x: f32, y: f32) -> Option<Msg> {
+    let p = Probe { app: app.clone() }
+    let w = ui.Scene.open<Msg>(1024, 1180.0, 760.0)
+    let sh = ui.FakeShell {}
+    for _ in 0..3u64 { let _ = w.step_with(p, mut sh, ui.OutlineText {}, probe_draw) }
+    w.input_with(mut p, .Move { x, y }, probe_draw, probe_on)
+    p.last = .None
+    w.input_with(mut p, .Down { x, y }, probe_draw, probe_on)
+    w.input_with(mut p, .Up { x, y }, probe_draw, probe_on)
+    p.last.clone()
+}
+
+fn settings_open() -> App {
+    let s = plain_app()
+    s.show_settings = true
+    s
+}
+
+// the card is 620 by 728 in this window, from (280, 16); its content starts 88 below its top
+
+test "settings: themes, choices and the close button" {
+    let s = settings_open()
+    assert clicked(s, 280.0 + 28.0 + 200.0, 16.0 + 88.0 + 8.0 + 60.0) is .Some(.Theme { ix: 1 })
+    assert clicked(s, 280.0 + 592.0 - 50.0, 16.0 + 96.0 + STYLE_Y + 22.0) is .Some(.Treemap { on: true })
+    assert clicked(s, 280.0 + 592.0 - 50.0, 16.0 + 96.0 + LANGUAGE_Y + 22.0) is .Some(.LanguagePicker)
+    assert clicked(s, 280.0 + 590.0, 16.0 + 32.0) is .Some(.ToggleSettings)
+}
+
+test "settings: beside the card closes, on it nothing happens" {
+    let s = settings_open()
+    assert clicked(s, 60.0, 400.0) is .Some(.ToggleSettings)
+    assert clicked(s, 280.0 + 40.0, 16.0 + 75.0) is .Some(.Nothing) | .None
+    // what isn't there yet doesn't switch
+    assert clicked(s, 280.0 + 592.0 - 22.0, 16.0 + 96.0 + SWITCHES_Y + 22.0) is .Some(.Nothing) | .None
+}
+
+test "settings: the slider sets the depth where it is clicked" {
+    let s = settings_open()
+    let y = 16.0 + 96.0 + DEPTH_Y + 22.0
+    assert clicked(s, 280.0 + 592.0 - 10.0, y) is .Some(.Rings { n: 9 })
+    assert clicked(s, 280.0 + 592.0 - 190.0, y) is .Some(.Rings { n: 3 })
+}
+
+test "settings: scrolled content moves its buttons along, and hidden ones are out of reach" {
+    let s = settings_open()
+    s.settings_scroll = 100.0
+    assert clicked(s, 280.0 + 592.0 - 50.0, 16.0 + 96.0 + STYLE_Y + 22.0 - 100.0) is .Some(.Treemap { on: true })
+    // the first themes are now under the title
+    assert clicked(s, 280.0 + 100.0, 16.0 + 60.0) is .Some(.Nothing) | .None
+}
+
+test "settings: the language list covers the page" {
+    let s = settings_open()
+    s.language_picker = true
+    // second column, first line: English; a theme lies under it
+    assert clicked(s, 280.0 + 28.0 + 8.0 + 182.7 + 40.0, 16.0 + 90.0 + 53.0) is .Some(.Language { ix: 1 })
+    assert clicked(s, 280.0 + 28.0 + 300.0, 16.0 + 90.0 + 20.0) is .Some(.Nothing) | .None
+    assert clicked(s, 280.0 + 300.0, 16.0 + 88.0 + 560.0) is .Some(.LanguagePicker)
+}
+
+fn found_some() -> App {
+    let s = plain_app()
+    s.screen = .Dupes
+    s.dupes.places = [bloodisk.dupes.Place { label: "A", path: "/a" }, bloodisk.dupes.Place { label: "B", path: "/b" }]
+    s.dupes.ran = true
+    for i in 0..40u64 {
+        let g = bloodisk.dupes.Group {
+            id: i + 1
+            name: "f$i.bin"
+            ext: "BIN"
+            media: .Other
+            size: 1_000_000 - i
+            copies: [bloodisk.dupes.Copied { path: "/a/f$i.bin", place: 0, mtime: 0 }, bloodisk.dupes.Copied { path: "/b/f$i.bin", place: 1, mtime: 86_400 }]
+            digest: "0123456789abcdef0123456789abcdef"
+        }
+        bloodisk.dupes.apply_rules(mut g, [], .Oldest)
+        s.dupes.groups.push(g)
+    }
+    s.dupes.refresh()
+    s
+}
+
+/// The top of the list: everything above it has one line of rules.
+const LIST_Y: f32 = PAGE_Y + 108.0 + 14.0 + 44.0 + 28.0 + 10.0
+
+test "duplicates: a line opens, its box only checks" {
+    let s = found_some()
+    assert s.dupes.lines.len() == 40 && s.dupes.marked == 40 && s.dupes.at_risk == 0
+    let second = LIST_Y + 58.0 + 26.0
+    assert clicked(s, 300.0, second) is .Some(.Dupe { msg: .Row { group: 2, copy: .None } })
+    assert clicked(s, PAGE_X + 20.0, second) is .Some(.Dupe { msg: .Check { group: 2, copy: .None } })
+    // scrolled by one line, the same place is the next one
+    s.dupes.scroll = 58.0
+    assert clicked(s, 300.0, second) is .Some(.Dupe { msg: .Row { group: 3, copy: .None } })
+}
+
+test "duplicates: copies of an open group" {
+    let s = found_some()
+    let _ = s.dupes.expanded.insert(1)
+    s.dupes.selected = .Some(Selected { id: 1, copy: 0 })
+    s.dupes.refresh()
+    assert s.dupes.lines.len() == 42
+    let copy = LIST_Y + 52.0 + 38.0 + 18.0
+    assert clicked(s, 400.0, copy) is .Some(.Dupe { msg: .Row { group: 1, copy: .Some(1) } })
+    assert clicked(s, PAGE_X + 44.0 + 22.0, copy) is .Some(.Dupe { msg: .Check { group: 1, copy: .Some(1) } })
+}
+
+test "duplicates: the menu lies over the page, and the trash stays off" {
+    let s = found_some()
+    assert clicked(s, 16.0 + 741.0 - 100.0, 760.0 - 45.0) is .None
+    s.dupes.menu = true
+    // over the menu's first line, and beside the menu
+    assert clicked(s, PAGE_X + 18.0 + 120.0 + 60.0, PAGE_Y + 68.0 + 30.0) is .Some(.Dupe { msg: .AddFolder })
+    assert clicked(s, 700.0, 500.0) is .Some(.Dupe { msg: .AddMenu })
+}
+
+fn scrolled(app: App, x: f32, y: f32, dy: f32) -> Option<Msg> {
+    let p = Probe { app: app.clone() }
+    let w = ui.Scene.open<Msg>(1024, 1180.0, 760.0)
+    let sh = ui.FakeShell {}
+    for _ in 0..3u64 { let _ = w.step_with(p, mut sh, ui.OutlineText {}, probe_draw) }
+    w.input_with(mut p, .Wheel { x, y, dy, precise: true }, probe_draw, probe_on)
+    p.last.clone()
+}
+
+test "the wheel scrolls the page and the list, over their buttons too" {
+    let s = settings_open()
+    assert scrolled(s, 500.0, 200.0, 40.0) is .Some(.SettingsScroll { to }) && to == 40.0
+    let d = found_some()
+    assert scrolled(d, 300.0, LIST_Y + 100.0, 30.0) is .Some(.Dupe { msg: .Scroll { to } }) && to == 30.0
+    // it stops at the end
+    assert scrolled(d, 300.0, LIST_Y + 100.0, 100_000.0) is .Some(.Dupe { msg: .Scroll { to } }) && to < 2320.0 && to > 1800.0
+}
+
+test "the guide to Full Disk Access: its buttons, and what is behind it" {
+    let s = plain_app()
+    s.waiting = .Some(folder_goal("/"))
+    // the card is 580 by 430, from (300, 165)
+    assert clicked(s, 300.0 + 580.0 - 100.0, 165.0 + 430.0 - 42.0) is .Some(.AccessSettings)
+    assert clicked(s, 300.0 + 260.0, 165.0 + 430.0 - 42.0) is .Some(.AccessSkip)
+    assert clicked(s, 300.0 + 550.0, 165.0 + 32.0) is .Some(.AccessClose)
+    assert clicked(s, 300.0 + 100.0, 165.0 + 200.0) is .Some(.Nothing) | .None
+    assert clicked(s, 100.0, 700.0) is .Some(.AccessClose)
+}

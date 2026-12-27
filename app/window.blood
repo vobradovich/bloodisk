@@ -1,0 +1,142 @@
+/// Opens the window and runs its loop.
+namespace bloodisk.app
+
+const MIN_W: f32 = 860.0
+const MIN_H: f32 = 560.0
+/// Thumbnails kept loaded, at 20 KB each.
+const MOST_THUMBS: u64 = 500
+
+fn shell(s: App, mut sh: ui.app.Shell<ui.app.Main, Msg>) {
+    let spec = ui.app.WindowSpec {
+        kind: .Standard {
+            initial_size: ui.app.Size.new(1180.0, 760.0)
+            min: .Some(ui.app.Size.new(MIN_W, MIN_H))
+            toolbar: .Unified {}
+        }
+        theme: if s.theme.dark { .Dark } else { .Light }
+    }
+    sh.window_with(ui.app.MAIN, "Bloodisk", spec)
+    sh.on_change { info => Msg.Resize { w: info.w, h: info.h } }
+    // timers only while there is something to follow or move: an idle window uses no CPU
+    if s.scanning || s.dupes.running || s.dupes.waiting > 0 { sh.every("scan", std.time.millis(if s.dupes.walking { 33 } else { 100 }), .Tick) }
+    if s.waiting.is_some() { sh.every("access", std.time.millis(1000), .AccessCheck) }
+    if s.moving && s.screen == .Scan { sh.every("frame", std.time.millis(16), .Frame) }
+}
+
+/// Runs the app, scanning `folder` first when it isn't empty. Returns the exit status.
+pub fn run(folder: str) -> u8 needs { Needs, ui.WindowHost, std.tasks.Tasks } {
+    let start = App.new()
+    start.guide = true
+    beside(start, folder) { mut s, tree, link, commands, dupes, found, compare, previews, asks =>
+        let r = ui.app.Runner.open<ui.app.Main, Msg>()
+        defer r.close()
+        bloodisk.pen.load_fonts(mut r, bloodisk.pen.font_dir())
+        let opened = false
+        while r.next(
+            mut s,
+            shell,
+            { _w, s, mut v => draw(s, mut v) },
+            { mut s, move msg, mut _cmds => turn(mut s, move msg, tree, link, commands, dupes, found, compare, asks) },
+        ) {
+            if !opened && !r.is_open(ui.app.MAIN) { return 2 }
+            opened = true
+            take_previews(mut r, mut s, previews)
+        }
+        0
+    }
+}
+
+/// Runs `body` with the background work beside it: scans, comparisons and previews. All of it
+/// stops when `body` returns.
+@inline
+pub fn beside(start: App, folder: str, body: (mut App, Mutex<bloodisk.tree.Tree>, bloodisk.hub.Link, std.sync.Channel<bloodisk.hub.Command>, bloodisk.dupes.Link, Mutex<Vec<bloodisk.dupes.Group>>, std.sync.Channel<bloodisk.dupes.Command>, Mutex<Vec<bloodisk.dupes.Preview>>, std.sync.Channel<bloodisk.dupes.Ask>) -> u8) -> u8 needs { Needs, std.tasks.Tasks } {
+    let s = start.clone()
+    let tree = Mutex.new(bloodisk.tree.Tree.new("/", ""))
+    let link = bloodisk.hub.Link.new()
+    let commands = std.sync.Channel.new<bloodisk.hub.Command>(0)
+    let dupes = bloodisk.dupes.Link.new()
+    let found = Mutex.new(Vec.new<bloodisk.dupes.Group>())
+    let compare = std.sync.Channel.new<bloodisk.dupes.Command>(0)
+    let previews = Mutex.new(Vec.new<bloodisk.dupes.Preview>())
+    let asks = std.sync.Channel.new<bloodisk.dupes.Ask>(0)
+    let temp = std.path.join(std.sys.Env.var("TMPDIR") ?? "/tmp", "bloodisk-previews-${std.sys.Clock.wall().ns}")
+    if !folder.is_empty() { s.start(link, s.goal_for(folder)) }
+    s.send(commands, compare, asks)
+    let status: u8 = 0
+    scope {
+        let a = fork { bloodisk.hub.serve(tree, link, commands) }
+        let b = fork { bloodisk.dupes.serve(found, dupes, compare) }
+        let c = fork { bloodisk.dupes.serve_previews(previews, asks, temp) }
+        status = body(mut s, tree, link, commands, dupes, found, compare, previews, asks)
+        link.cancel()
+        dupes.stop()
+        // nobody will look at the previews still to make
+        while asks.try_recv() is .Ok(_) {}
+        std.sync.Channel.close(commands)
+        std.sync.Channel.close(compare)
+        std.sync.Channel.close(asks)
+        std.tasks.Task.join_ok(move a)
+        std.tasks.Task.join_ok(move b)
+        std.tasks.Task.join_ok(move c)
+    }
+    std.sync.Channel.release(move commands)
+    std.sync.Channel.release(move compare)
+    std.sync.Channel.release(move asks)
+    let _ = Mutex.into_inner(move tree)
+    let _ = Mutex.into_inner(move found)
+    let _ = Mutex.into_inner(move previews)
+    status
+}
+
+/// `update`, then what the background found, then on to it with what is asked.
+pub fn turn(mut s: App, move msg: Msg, tree: Mutex<bloodisk.tree.Tree>, link: bloodisk.hub.Link, commands: std.sync.Channel<bloodisk.hub.Command>, dupes: bloodisk.dupes.Link, found: Mutex<Vec<bloodisk.dupes.Group>>, compare: std.sync.Channel<bloodisk.dupes.Command>, asks: std.sync.Channel<bloodisk.dupes.Ask>) needs { Needs } {
+    update(mut s, move msg, tree, link, dupes)
+    let h = s.h
+    if s.dupes.follow(dupes, found) {
+        s.dupes.refresh()
+        s.dupes.ask_previews(h)
+    }
+    s.send(commands, compare, asks)
+}
+
+fn App.send(mut s: App, commands: std.sync.Channel<bloodisk.hub.Command>, compare: std.sync.Channel<bloodisk.dupes.Command>, asks: std.sync.Channel<bloodisk.dupes.Ask>) {
+    let request = std.mem.replace(mut s.request, Option<bloodisk.hub.Command>.None)
+    if move request is .Some(c) { let _ = commands.try_send(move c) }
+    let command = std.mem.replace(mut s.dupes.command, Option<bloodisk.dupes.Command>.None)
+    if move command is .Some(c) { let _ = compare.try_send(move c) }
+    let batch = std.mem.take(mut s.dupes.asks)
+    for a in move batch { let _ = asks.try_send(move a) }
+}
+
+/// Hands finished pictures to the window.
+pub fn take_previews(mut r: ui.app.Runner<ui.app.Main, Msg>, mut s: App, previews: Mutex<Vec<bloodisk.dupes.Preview>>) needs { ui.WindowHost } {
+    if s.dupes.waiting == 0 && s.dupes.retired.is_empty() { return }
+    let done = previews.with { mut p => std.mem.take(mut p) }
+    if !done.is_empty() { s.dupes.retire_thumbs(MOST_THUMBS) }
+    if done.is_empty() && s.dupes.retired.is_empty() { return }
+    let _ = r.with_window(ui.app.MAIN) { mut w =>
+        for id in std.mem.take(mut s.dupes.retired) { w.release_image(id) }
+        for p in done {
+            s.dupes.waiting = s.dupes.waiting.saturating_sub(1)
+            // the selection may have moved on meanwhile
+            if p.large && p.id != s.dupes.large_id { continue }
+            if p.large { s.dupes.facts = p.facts.clone() }
+            if p.picture is .Some(px) {
+                let id = w.upload_image(px.rgba, px.w, px.h)
+                if p.large {
+                    if !s.dupes.large.is_none() { w.release_image(s.dupes.large) }
+                    s.dupes.large = id
+                    s.dupes.large_for = p.id
+                    s.dupes.large_aspect = px.w.to_f32() / px.h.to_f32()
+                } else {
+                    if s.dupes.thumbs.lookup(p.id) is .Some(old) { w.release_image(old) }
+                    s.dupes.thumbs.insert(p.id, id)
+                }
+            } else if p.large {
+                if !s.dupes.large.is_none() { w.release_image(s.dupes.large) }
+                s.dupes.large = ui.ImageId.none()
+            }
+        }
+    }
+    r.invalidate(ui.app.MAIN)
+}

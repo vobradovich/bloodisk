@@ -1,0 +1,17 @@
+namespace bloodisk.pen
+
+test "text wraps after its words, and long words are cut" {
+    assert words("a bc/d-e") == ["a ", "bc/", "d-", "e"]
+    let v = ui.View.new<u64>(8, 100.0, 100.0)
+    let f = regular(10.0)
+    let text = "one two three /four/five-six 猫猫猫 averyveryverylongwordthatfitsnowhere end"
+    for room in [30.0f32, 60.0f32, 1000.0f32] {
+        let lines = wrap(mut v, text, f, room)
+        let all = ""
+        for l in lines { all.push(l) }
+        // nothing is lost, and no line is empty
+        assert all == text
+        for l in lines { assert !l.is_empty() }
+    }
+    assert wrap(mut v, text, f, 1000.0).len() == 1 && wrap(mut v, "", f, 10.0).is_empty()
+}

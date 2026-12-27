@@ -1,0 +1,201 @@
+/// Duplicate files: groups of identical ones, which copy of each to keep, and the "always keep"
+/// rules.
+namespace bloodisk.dupes
+
+@derive(Copy, Eq, Show)
+pub enum Media { Photo, Raw, Video, Audio, Other }
+
+pub struct Place {
+    pub label: str
+    pub path: str
+    pub is_disk: bool = false
+}
+
+pub struct Copied {
+    pub path: str
+    /// Index into the places.
+    pub place: u64
+    /// Last change, in seconds since the epoch.
+    pub mtime: i64
+    /// See `Entry.changed`; 0 when unknown.
+    pub changed: i64 = 0
+    /// Chosen to go.
+    pub marked: bool = false
+    /// Matches an "always keep" rule.
+    pub protected: bool = false
+    /// Inside an app's library: always kept.
+    pub locked: bool = false
+    /// An APFS clone of another copy: removing it frees nothing.
+    pub shares: bool = false
+}
+
+/// Files with the same content.
+pub struct Group {
+    /// From the content, so it stays the same while copies come and go.
+    pub id: u64
+    pub name: str
+    /// In capitals.
+    pub ext: str
+    pub media: Media
+    /// Size of one copy.
+    pub size: u64
+    pub copies: Vec<Copied>
+    /// The copy the rules elected to keep.
+    pub keeper: u64 = 0
+    /// Chosen by hand: rules leave it alone.
+    pub manual: bool = false
+    /// Content fingerprint, in hex.
+    pub digest: str
+}
+
+pub struct Rule { pub pattern: str, pub on: bool = true }
+
+/// Which copy to keep when no rule decides.
+@derive(Copy, Eq, Show)
+pub enum Prefer { Oldest, Newest, ShortestPath }
+
+const PHOTOS: str = " jpg jpeg heic heif png gif webp tif tiff bmp avif jxl "
+const RAWS: str = " arw cr2 cr3 nef nrw raf orf rw2 dng pef srw x3f 3fr iiq erf rwl "
+const VIDEOS: str = " mp4 mov m4v avi mkv mts m2ts 3gp webm insv braw r3d mxf wmv mpg mpeg "
+const SOUNDS: str = " wav mp3 aac m4a flac aif aiff ogg opus wma "
+/// Libraries managed by an app: taking a file out of one would break it.
+const LIBRARIES: [str; 11] = [".photoslibrary", ".fcpbundle", ".imovielibrary", ".musiclibrary", ".tvlibrary", ".aplibrary", ".lrdata", ".cocatalog", ".logicx", ".band", ".dvdmedia"]
+
+pub fn lower(s: str) -> str { s.lower() }
+
+/// The last part of a path.
+pub fn file_name(path: str) -> str { std.path.file_name(path) ?? path.clone() }
+
+/// Extension of a file name, without the dot.
+pub fn extension(name: str) -> str {
+    let i = name.len()
+    while i > 0 {
+        i -= 1
+        if name.byte(i) == '.' { return name[i + 1..].clone() }
+    }
+    ""
+}
+
+pub fn Media.of(name: str) -> Media {
+    let ext = " ${lower(extension(name))} "
+    if ext.len() < 4 { return .Other }
+    if PHOTOS.contains(ext) { return .Photo }
+    if RAWS.contains(ext) { return .Raw }
+    if VIDEOS.contains(ext) { return .Video }
+    if SOUNDS.contains(ext) { return .Audio }
+    .Other
+}
+
+pub fn Media.is_visual(m: Media) -> bool { m == .Photo || m == .Raw || m == .Video }
+
+pub fn in_library(path: str) -> bool {
+    for part in lower(path).split("/") {
+        for l in LIBRARIES { if part.ends_with(l) { return true } }
+    }
+    false
+}
+
+pub fn Copied.kept(c: Copied) -> bool { c.protected || c.locked }
+
+pub fn Group.marked(g: Group) -> u64 {
+    let n: u64 = 0
+    for c in g.copies { if c.marked { n += 1 } }
+    n
+}
+
+/// Bytes freed by removing the marked copies.
+pub fn Group.freed(g: Group) -> u64 {
+    let n: u64 = 0
+    for c in g.copies { if c.marked && !c.shares { n += 1 } }
+    g.size * n
+}
+
+/// Bytes in the copies beyond the first.
+pub fn Group.extra(g: Group) -> u64 { g.size * g.copies.len().saturating_sub(1) }
+
+/// Every copy is marked: nothing would be left.
+pub fn Group.none_kept(g: Group) -> bool { g.marked() == g.copies.len() }
+
+/// Is `a` a better copy to keep than `b`?
+fn better(a: Copied, b: Copied, prefer: Prefer) -> bool {
+    match prefer {
+        .Oldest => a.mtime / 86_400 < b.mtime / 86_400 || (a.mtime / 86_400 == b.mtime / 86_400 && a.path.len() < b.path.len())
+        // the last one among equals, as the original does
+        .Newest => a.mtime / 86_400 >= b.mtime / 86_400
+        .ShortestPath => a.path.len() < b.path.len()
+    }
+}
+
+/// Elects the copy to keep and marks the others, unless they were chosen by hand. Copies matched
+/// by a rule or inside a library are never marked, and one of them is then the copy kept.
+pub fn apply_rules(mut g: Group, rules: [Rule], prefer: Prefer) {
+    let any_kept = false
+    for c in mut g.copies {
+        c.protected = false
+        for r in rules {
+            if r.on && glob_match(r.pattern, c.path) {
+                c.protected = true
+                break
+            }
+        }
+        if c.kept() {
+            c.marked = false
+            any_kept = true
+        }
+    }
+    let keeper: Option<u64> = .None
+    for i in 0..g.copies.len() {
+        if any_kept && !g.copies[i].kept() { continue }
+        let wins = if keeper is .Some(k) { better(g.copies[i], g.copies[k], prefer) } else { true }
+        if wins { keeper = .Some(i) }
+    }
+    g.keeper = keeper ?? 0
+    if g.manual { return }
+    for i in 0..g.copies.len() { g.copies[i].marked = i != g.keeper && !g.copies[i].kept() }
+}
+
+/// Matches a whole path, ignoring case: `**` crosses folders, `*` and `?` stay within one. A
+/// pattern without them matches the folder it names and everything in it.
+pub fn glob_match(pattern: str, path: str) -> bool {
+    let p = lower(pattern.trim())
+    while p.ends_with("/") { p = p[..p.len() - 1].clone() }
+    if p.is_empty() { return false }
+    let s = lower(path)
+    if !p.contains("*") && !p.contains("?") { return s == p || s.starts_with("$p/") }
+    glob(scalars(p), scalars(s))
+}
+
+fn scalars(s: str) -> Vec<std.text.Char> {
+    let out = Vec.with_capacity<std.text.Char>(s.len())
+    for c in s.chars() { out.push(c) }
+    out
+}
+
+/// Goes through the pattern once, keeping every place in the text it can have reached: the work
+/// is at most the product of both lengths, whatever the pattern.
+fn glob(p: [std.text.Char], s: [std.text.Char]) -> bool {
+    let at = Vec.filled<bool>(s.len() + 1, false)
+    at[0] = true
+    let k: u64 = 0
+    while k < p.len() {
+        let next = Vec.filled<bool>(s.len() + 1, false)
+        if p[k] != '*' {
+            for i in 0..s.len() { next[i + 1] = at[i] && (s[i] == p[k] || (p[k] == '?' && s[i] != '/')) }
+            k += 1
+        } else {
+            let deep = k + 1 < p.len() && p[k + 1] == '*'
+            // `**/` is any number of whole folders, none included
+            let whole = deep && k + 2 < p.len() && p[k + 2] == '/'
+            let open = false
+            for i in 0..=s.len() {
+                // `*` stays within a folder
+                if !deep && i > 0 && s[i - 1] == '/' { open = false }
+                next[i] = at[i] || (open && (!whole || s[i - 1] == '/'))
+                open = open || at[i]
+            }
+            k += if whole { 3u64 } else if deep { 2u64 } else { 1u64 }
+        }
+        at = move next
+    }
+    at[s.len()]
+}

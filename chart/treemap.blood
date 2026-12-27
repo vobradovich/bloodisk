@@ -1,0 +1,224 @@
+/// Treemap: nested boxes, as an alternative to the sunburst. Same keys, so zooming morphs the
+/// clicked tile into the whole chart.
+namespace bloodisk.treemap
+
+/// Smaller tiles, in square points, fold into "smaller items".
+const MIN_AREA: f32 = 90.0
+/// A folder shows its own content when its tile is at least this big.
+const NEST_W: f32 = 56.0
+const NEST_H: f32 = 44.0
+pub const HEADER: f32 = 17.0
+const PAD: f32 = 3.0
+const MAX_TILES: u64 = 9000
+
+@derive(Copy)
+pub struct Tile {
+    pub key: u64
+    pub node: u32
+    pub item: bloodisk.chart.Item
+    pub rect: ui.Rect
+    pub depth: u64
+    pub color: bloodisk.theme.Rgb
+    pub size: u64
+    /// Has its children drawn inside, under a header strip.
+    pub nested: bool = false
+}
+
+@derive(Copy)
+pub struct Anim {
+    pub tile: Tile
+    pub rect: ui.Rect
+    pub color: bloodisk.theme.Rgb
+    pub alpha: f32 = 0.0
+    pub hover: f32 = 0.0
+    pub alive: bool = true
+}
+
+struct Pending { ids: Vec<u32>, whole: u64, rect: ui.Rect, h0: f32, h1: f32, depth: u64 }
+
+/// Aspect ratio of the longest box in a row along `short`, from the sum of its areas, the largest
+/// and the smallest.
+fn worst(s: f32, hi: f32, lo: f32, short: f32) -> f32 {
+    let side = short * short
+    (side * hi / (s * s)).max(s * s / (side * lo.max(0.000001)))
+}
+
+/// Squarified layout (Bruls, Huizing, van Wijk) of areas that are sorted, largest first, and
+/// fill `rect`: one box per area.
+pub fn squarify(areas: [f32], rect: ui.Rect) -> Vec<ui.Rect> {
+    let out = Vec.with_capacity<ui.Rect>(areas.len())
+    let r = rect
+    let i: u64 = 0
+    while i < areas.len() {
+        let short = r.w.min(r.h).max(0.001)
+        let j = i + 1
+        let s = areas[i]
+        let hi = s.max(0.0)
+        let lo = s.min(1.0e30)
+        while j < areas.len() {
+            let a = areas[j]
+            if !(worst(s + a, hi.max(a), lo.min(a), short) <= worst(s, hi, lo, short)) { break }
+            s += a
+            hi = hi.max(a)
+            lo = lo.min(a)
+            j += 1
+        }
+        if r.w >= r.h {
+            let w = (s / r.h.max(0.001)).min(r.w)
+            let y = r.y
+            for a in areas[i..j] {
+                let h = a / w.max(0.001)
+                out.push(ui.Rect { x: r.x, y, w, h })
+                y += h
+            }
+            r = ui.Rect { x: r.x + w, w: r.w - w, ..r }
+        } else {
+            let h = (s / r.w.max(0.001)).min(r.h)
+            let x = r.x
+            for a in areas[i..j] {
+                let w = a / h.max(0.001)
+                out.push(ui.Rect { x, y: r.y, w, h })
+                x += w
+            }
+            r = ui.Rect { y: r.y + h, h: r.h - h, ..r }
+        }
+        i = j
+    }
+    out
+}
+
+/// Tiles of a view inside `area`. A `free` size takes its share on the right or at the bottom.
+pub fn layout(t: bloodisk.tree.Tree, v: bloodisk.chart.View, area: ui.Rect, levels: u64, th: bloodisk.theme.Theme, free: u64) -> Vec<Tile> {
+    let out: Vec<Tile> = []
+    if !t.is_alive(v.node) { return out }
+    let c = bloodisk.chart.contents(t, v)
+    out.push(Tile { key: v.key(), node: v.node, item: v.item(t, c.ids.len()), rect: area, depth: 0, color: th.surface, size: c.total, nested: true })
+    if c.total == 0 { return out }
+    let content = area
+    if free > 0 {
+        let used = bloodisk.chart.ratio(c.total, c.total + free)
+        let rest = area
+        if area.w >= area.h {
+            content.w = area.w * used
+            rest = ui.Rect { x: area.x + content.w, w: area.w - content.w, ..area }
+        } else {
+            content.h = area.h * used
+            rest = ui.Rect { y: area.y + content.h, h: area.h - content.h, ..area }
+        }
+        out.push(Tile { key: bloodisk.chart.FREE_KEY, node: v.node, item: .Free, rect: rest, depth: 1, color: th.free_space(), size: free })
+    }
+    let stack: Vec<Pending> = [Pending { ids: std.mem.take(mut c.ids), whole: c.total, rect: content, h0: 0.0, h1: 1.0, depth: 1 }]
+    while (try stack.pop()).ok() is .Some(p) {
+        if out.len() > MAX_TILES || p.rect.w < 2.0 || p.rect.h < 2.0 { continue }
+        let full = p.rect.w * p.rect.h
+        let areas: Vec<f32> = []
+        let rest: u64 = 0
+        for i in 0..p.ids.len() {
+            let a = full * bloodisk.chart.ratio(t.nodes[p.ids[i]].size, p.whole)
+            if a < MIN_AREA && i + 1 < p.ids.len() {
+                rest = bloodisk.chart.sum(t, p.ids.view_of()[i..])
+                break
+            }
+            if a < MIN_AREA * 0.25 { break }
+            areas.push(a)
+        }
+        let shown = areas.len()
+        let group = full * bloodisk.chart.ratio(rest, p.whole)
+        if rest > 0 && group >= MIN_AREA * 0.5 { areas.push(group) }
+        let filled: f32 = 0.0
+        for a in areas { filled += a }
+        if filled <= 0.0 { continue }
+        for a in mut areas { a *= full / filled }
+        let rects = squarify(areas, p.rect)
+        let done: f32 = 0.0
+        for k in 0..rects.len() {
+            let r = rects[k]
+            let part = areas[k] / full
+            let c0 = p.h0 + (p.h1 - p.h0) * done
+            let c1 = p.h0 + (p.h1 - p.h0) * (done + part)
+            done += part
+            if k >= shown {
+                let parent = t.nodes[p.ids[0]].parent
+                let skip = if p.depth == 1 { v.skip + shown } else { shown }
+                out.push(Tile {
+                    key: bloodisk.chart.group_key(parent, skip)
+                    node: parent
+                    item: .Group { parent, skip, count: p.ids.len() - shown }
+                    rect: r
+                    depth: p.depth
+                    color: th.aggregate()
+                    size: rest
+                })
+                continue
+            }
+            let id = p.ids[k]
+            let kind = t.nodes[id].kind
+            let size = t.nodes[id].size
+            let nested = p.depth < levels && r.w >= NEST_W && r.h >= NEST_H && size > 0 && t.can_enter(id)
+            out.push(Tile { key: id.to_u64(), node: id, item: .Node { kind }, rect: r, depth: p.depth, color: th.item(kind, (c0 + c1) / 2.0, p.depth), size, nested })
+            if nested {
+                let inner = ui.Rect { x: r.x + PAD, y: r.y + HEADER, w: r.w - 2.0 * PAD, h: r.h - HEADER - PAD }
+                stack.push(Pending { ids: t.sorted_children(id), whole: size, rect: inner, h0: c0, h1: c1, depth: p.depth + 1 })
+            }
+        }
+    }
+    out
+}
+
+pub fn retarget(mut anims: Vec<Anim>, tiles: [Tile]) {
+    let at: Map<u64, u64> = Map.new()
+    for i in 0..anims.len() { at.insert(anims[i].tile.key, i) }
+    let kept: Set<u64> = Set.new()
+    for t in tiles { let _ = kept.insert(t.key) }
+    let next = Vec.with_capacity<Anim>(tiles.len() + anims.len())
+    for a in anims {
+        if !kept.contains(a.tile.key) { next.push(Anim { alive: false, ..a }) }
+    }
+    for t in tiles {
+        match at.lookup(t.key) {
+            .Some(i) => next.push(Anim { tile: t, alive: true, ..anims[i] })
+            .None => {
+                // new tiles grow out of their centre
+                let r = t.rect
+                next.push(Anim { tile: t, rect: ui.Rect { x: r.x + r.w * 0.2, y: r.y + r.h * 0.2, w: r.w * 0.6, h: r.h * 0.6 }, color: t.color })
+            }
+        }
+    }
+    anims = move next
+}
+
+/// Advances the animation; true while something still moves.
+pub fn step(mut anims: Vec<Anim>, dt: f32, hovered: Option<u64>) -> bool {
+    let k = bloodisk.chart.approach(12.0, dt)
+    let kh = bloodisk.chart.approach(18.0, dt)
+    let moving = false
+    anims.retain { a => a.alive || a.alpha > 0.01 }
+    for a in mut anims {
+        let hover: f32 = if hovered == .Some(a.tile.key) { 1.0 } else { 0.0 }
+        a.hover += (hover - a.hover) * kh
+        if (a.hover - hover).abs() > 0.01 { moving = true } else { a.hover = hover }
+        if !a.alive {
+            a.alpha = (a.alpha - a.alpha * k * 1.5 - dt).max(0.0)
+            moving = true
+            continue
+        }
+        let to = a.tile.rect
+        let r = a.rect
+        a.rect = ui.Rect { x: r.x + (to.x - r.x) * k, y: r.y + (to.y - r.y) * k, w: r.w + (to.w - r.w) * k, h: r.h + (to.h - r.h) * k }
+        a.color = a.color.mix(a.tile.color, k)
+        a.alpha += (1.0 - a.alpha) * k
+        let off = (to.x - a.rect.x).abs() + (to.y - a.rect.y).abs() + (to.w - a.rect.w).abs() + (to.h - a.rect.h).abs()
+        if off > 0.3 || a.alpha < 0.99 { moving = true }
+    }
+    moving
+}
+
+/// The innermost tile under a point.
+pub fn hit(anims: [Anim], x: f32, y: f32) -> Option<Anim> {
+    for i in 0..anims.len() {
+        let a = anims[anims.len() - 1 - i]
+        let r = a.rect
+        if a.alive && a.alpha > 0.5 && a.tile.depth > 0 && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h { return .Some(a) }
+    }
+    .None
+}

@@ -1,0 +1,666 @@
+/// The window's state and what changes it. Drawing only reads this, and never the tree.
+namespace bloodisk.app
+
+const PANEL_W: f32 = 400.0
+/// Height of the top bar: that of a macOS toolbar, whose middle the window buttons sit on.
+const TOP: f32 = 52.0
+const MAX_ROWS: u64 = 400
+/// While a scan runs the chart is laid out again this often at most.
+const LIVE_LAYOUT_NS: u64 = 150_000_000
+
+@derive(Copy, Eq)
+pub enum Screen { Home, Scan, Dupes }
+
+pub enum Msg {
+    /// For places that only take the click.
+    Nothing
+    /// Follows a running scan.
+    Tick
+    /// Advances the animations.
+    Frame
+    Resize { w: f32, h: f32 }
+    OpenVolume { ix: u64 }
+    PickFolder
+    OpenHome
+    GoHome
+    Back
+    Ahead
+    Up
+    Enter { view: bloodisk.chart.View }
+    /// Scans the folder in view again, or stops the scan.
+    Rescan
+    ChartMove { x: f32, y: f32 }
+    ChartLeave
+    ChartClick { x: f32, y: f32 }
+    ChartMenu { x: f32, y: f32, at_x: f32, at_y: f32 }
+    RowEnter { node: u32 }
+    RowClick { node: u32 }
+    RowMenu { node: u32, at_x: f32, at_y: f32 }
+    CloseMenu
+    Reveal
+    Open
+    RescanItem
+    ToggleSettings
+    Theme { ix: u64 }
+    Treemap { on: bool }
+    Rings { n: u64 }
+    Language { ix: u64 }
+    LanguagePicker
+    SettingsScroll { to: f32 }
+    License
+    OpenDupes
+    // the guide to Full Disk Access
+    AccessCheck
+    AccessSettings
+    AccessSkip
+    AccessClose
+    Dupe { msg: DupesMsg }
+    /// Adds a folder to compare.
+    DupePlace { path: str }
+    Escape
+}
+
+pub struct Row {
+    pub node: u32
+    pub name: str
+    pub size: u64
+    pub kind: bloodisk.tree.Kind
+    pub denied: bool
+    pub color: bloodisk.theme.Rgb
+}
+
+pub struct Crumb { pub name: str, pub node: u32 }
+
+/// The side panel: the folder in view, or the one under the pointer.
+pub struct Panel {
+    pub view: bloodisk.chart.View = bloodisk.chart.View { node: 0 }
+    pub title: str = ""
+    pub size: u64 = 0
+    pub files: u64 = 0
+    pub items: u64 = 0
+    pub hidden: bool = false
+    pub rows: Vec<Row> = []
+    pub more: u64 = 0
+    /// Full path of the item under the pointer.
+    pub path: str = ""
+}
+
+pub struct Menu {
+    pub node: u32
+    pub name: str
+    pub path: str
+    pub is_dir: bool
+    pub x: f32
+    pub y: f32
+}
+
+/// What the layout depends on.
+@derive(Copy, Eq)
+struct Sig {
+    version: u64
+    view: bloodisk.chart.View
+    w: u64
+    h: u64
+    rings: u64
+    treemap: bool
+    free: u64
+}
+
+pub struct App {
+    pub settings: bloodisk.settings.Settings
+    pub theme: bloodisk.theme.Theme
+    pub lang: bloodisk.i18n.Lang
+    pub screen: Screen = .Home
+    pub home: str = "/"
+    pub volumes: Vec<bloodisk.platform.Mount> = []
+    pub w: f32 = 1180.0
+    pub h: f32 = 760.0
+    /// For the scanner: the window's loop sends it.
+    pub request: Option<bloodisk.hub.Command> = .None
+    // the scan
+    scan_id: u64 = 0
+    pub path: str = ""
+    pub title: str = ""
+    is_volume: bool = false
+    pub scanning: bool = false
+    /// The tree is still the one of the scan before.
+    stale: bool = false
+    pub files: u64 = 0
+    pub bytes: u64 = 0
+    /// Folders and files the last scan could not read.
+    pub unread: u64 = 0
+    pub percent: Option<u64> = .None
+    /// Free space of the volume when its root is in view.
+    pub free: u64 = 0
+    // where we are in it
+    pub view: bloodisk.chart.View = bloodisk.chart.View { node: 0 }
+    pub back: Vec<bloodisk.chart.View> = []
+    pub ahead: Vec<bloodisk.chart.View> = []
+    pub crumbs: Vec<Crumb> = []
+    pub panel: Panel = Panel {}
+    // the chart
+    pub geometry: bloodisk.sunburst.Geometry = bloodisk.sunburst.Geometry { cx: 0.0, cy: 0.0, r0: 0.0, ring: 0.0 }
+    segments: Vec<bloodisk.sunburst.Anim> = []
+    pub tiles: Vec<bloodisk.treemap.Anim> = []
+    /// Labels of the tiles big enough for one.
+    pub tile_names: Map<u32, str> = Map.new()
+    pub triangles: Vec<ui.engine.TriInst> = []
+    sig: Option<Sig> = .None
+    laid_ns: u64 = 0
+    intro: bool = true
+    pub moving: bool = false
+    frame_ns: u64 = 0
+    pub hovered: Option<u64> = .None
+    pub centre_name: str = ""
+    pub centre_size: u64 = 0
+    pub menu: Option<Menu> = .None
+    pub dupes: Dupes = Dupes {}
+    /// This year, for the copyright line.
+    pub year: i64 = 2026
+    /// Ask for Full Disk Access before scans. Off in tests and screenshots, which must not depend
+    /// on what this Mac allows.
+    pub guide: bool = false
+    /// The scan that waits while the guide is shown.
+    pub waiting: Option<Goal> = .None
+    pub show_settings: bool = false
+    pub settings_scroll: f32 = 0.0
+    pub language_picker: bool = false
+}
+
+/// A place to scan.
+pub struct Goal {
+    pub path: str
+    pub title: str
+    /// Free space, when it is a whole volume.
+    pub free: u64 = 0
+}
+
+@derive(Copy)
+struct Target { key: u64, node: u32, item: bloodisk.chart.Item, depth: u64, size: u64 }
+
+pub bundle Needs = { bloodisk.platform.DiskSys, std.sys.Fs, std.sys.Env, std.sys.Process, std.sys.Stdio, std.sys.Clock, ui.desktop.Host }
+
+pub fn App.new() -> App needs { Needs } {
+    let settings = bloodisk.settings.load()
+    App {
+        theme: bloodisk.theme.by_name(settings.theme)
+        lang: bloodisk.i18n.load(settings.language)
+        volumes: bloodisk.platform.volumes()
+        home: std.sys.Env.var("HOME") ?? "/"
+        year: std.time.civil_from_days(std.sys.Clock.wall().ns / 86_400_000_000_000).year.to_i64()
+        settings
+    }
+}
+
+pub fn App.panel_width(s: App) -> f32 { PANEL_W.min(s.w * 0.38) }
+
+/// The chart's place in the window: size of the area left of the panel.
+pub fn App.chart_size(s: App) -> ui.Size {
+    ui.Size { w: (s.w - s.panel_width() - 24.0).max(120.0), h: (s.h - TOP - 12.0).max(120.0) }
+}
+
+pub fn App.volume_name(s: App, m: bloodisk.platform.Mount) -> str {
+    if m.path == "/" { "Macintosh HD" } else { std.path.file_name(m.path) ?? m.path.clone() }
+}
+
+/// Starts scanning a folder or volume and shows it.
+pub fn App.open(mut s: App, link: bloodisk.hub.Link, path: str, title: str) needs { Needs } {
+    s.scan_id = link.next_id()
+    s.request = .Some(.Scan { id: s.scan_id, path: path.clone(), title: title.clone() })
+    s.path = path.clone()
+    s.title = title.clone()
+    s.is_volume = bloodisk.platform.is_volume_root(path)
+    s.screen = .Scan
+    s.scanning = true
+    s.stale = true
+    s.files = 0
+    s.bytes = 0
+    s.unread = 0
+    s.percent = .None
+    s.view = bloodisk.chart.View { node: 0 }
+    s.back = []
+    s.ahead = []
+    s.crumbs = [Crumb { name: title.clone(), node: 0 }]
+    s.panel = Panel { title: title.clone() }
+    s.segments = []
+    s.tiles = []
+    s.triangles = []
+    s.sig = .None
+    s.intro = true
+    s.hovered = .None
+    s.centre_name = title.clone()
+    s.centre_size = 0
+    s.menu = .None
+}
+
+fn App.go(mut s: App, view: bloodisk.chart.View) {
+    if view == s.view { return }
+    s.back.push(s.view)
+    s.ahead = []
+    s.view = view
+    s.hovered = .None
+}
+
+fn node_label(s: App, t: bloodisk.tree.Tree, id: u32) -> str {
+    match t.nodes[id].kind {
+        .SmallFiles => s.lang.fill("{count} smaller files", [("count", bloodisk.tree.fmt_count(t.nodes[id].files))])
+        .Mount => s.lang.fill("{name} (other volume)", [("name", t.nodes[id].name.clone())])
+        .Hidden => hidden_label(s, t.nodes[id].name)
+        _ => t.nodes[id].name.clone()
+    }
+}
+
+/// The tree keeps these names in English.
+fn hidden_label(s: App, name: str) -> str {
+    if name == bloodisk.tree.HIDDEN { return s.lang.tr("Hidden space") }
+    if name == bloodisk.tree.HIDDEN_REST { return s.lang.tr("Unreadable folders and file system data") }
+    s.lang.fill("{name} (system volume)", [("name", name.replace(bloodisk.tree.HIDDEN_VOLUME_SUFFIX, ""))])
+}
+
+fn view_label(s: App, t: bloodisk.tree.Tree, v: bloodisk.chart.View, count: u64) -> str {
+    if v.skip > 0 { s.lang.fill("{count} smaller items", [("count", bloodisk.tree.fmt_count(count))]) } else { node_label(s, t, v.node) }
+}
+
+/// Lays the chart out again when something it depends on changed.
+fn App.layout(mut s: App, t: bloodisk.tree.Tree, now: u64) {
+    // the folder in view may be gone after a rescan
+    if !t.is_alive(s.view.node) {
+        s.view = bloodisk.chart.View { node: 0 }
+        s.back = []
+        s.ahead = []
+    }
+    let size = s.chart_size()
+    let free = if s.view == (bloodisk.chart.View { node: 0 }) && s.is_volume { s.free } else { 0 }
+    let sig = Sig { version: t.version, view: s.view, w: size.w.to_u64(), h: size.h.to_u64(), rings: s.settings.rings, treemap: s.settings.treemap, free: free >> 20 }
+    if s.sig is .Some(old) {
+        if old == sig { return }
+        // only the tree changed: a scan does that all the time
+        if s.scanning && now - s.laid_ns < LIVE_LAYOUT_NS && old == (Sig { version: old.version, ..sig }) { return }
+    }
+    s.sig = .Some(sig)
+    s.laid_ns = now
+    if s.settings.treemap {
+        let area = ui.Rect { x: 12.0, y: 4.0, w: size.w - 24.0, h: size.h - 12.0 }
+        let tiles = bloodisk.treemap.layout(t, s.view, area, s.settings.rings, s.theme, free)
+        let names: Map<u32, str> = Map.new()
+        for a in tiles {
+            if a.item is .Node { .. } && a.rect.w >= 44.0 && a.rect.h >= bloodisk.treemap.HEADER { names.insert(a.node, node_label(s, t, a.node)) }
+        }
+        s.tile_names = names
+        bloodisk.treemap.retarget(mut s.tiles, tiles)
+        s.segments = []
+    } else {
+        s.geometry = bloodisk.sunburst.Geometry.new(size.w, size.h, s.settings.rings)
+        let segs = bloodisk.sunburst.layout(t, s.view, s.geometry, s.settings.rings, s.theme, free)
+        bloodisk.sunburst.retarget(mut s.segments, segs, s.intro)
+        s.tiles = []
+        if segs.len() > 1 { s.intro = false }
+    }
+    s.moving = true
+    let crumbs: Vec<Crumb> = []
+    for id in t.ancestry(s.view.node) { crumbs.push(Crumb { name: if id == 0 { s.title.clone() } else { node_label(s, t, id) }, node: id }) }
+    s.crumbs = crumbs
+    s.show_panel(t, s.target_of(s.hovered))
+}
+
+/// The chart item with this key.
+fn App.target_of(s: App, key: Option<u64>) -> Option<Target> {
+    let .Some(k) = key else { return .None }
+    for a in s.tiles { if a.alive && a.tile.key == k { return .Some(Target { key: k, node: a.tile.node, item: a.tile.item, depth: a.tile.depth, size: a.tile.size }) } }
+    for a in s.segments { if a.alive && a.seg.key == k { return .Some(Target { key: k, node: a.seg.node, item: a.seg.item, depth: a.seg.depth, size: a.seg.size }) } }
+    .None
+}
+
+fn App.target_at(s: App, x: f32, y: f32) -> Option<Target> {
+    let key: Option<u64> = if s.settings.treemap {
+        if bloodisk.treemap.hit(s.tiles, x, y) is .Some(a) { .Some(a.tile.key) } else { .None }
+    } else {
+        if bloodisk.sunburst.hit(s.segments, s.geometry, x, y) is .Some(a) { .Some(a.seg.key) } else { .None }
+    }
+    s.target_of(key)
+}
+
+/// Fills the side panel and the centre for the item under the pointer, or the view.
+fn App.show_panel(mut s: App, t: bloodisk.tree.Tree, target: Option<Target>) {
+    let view = s.view
+    let path = if view.node == 0 { "" } else { t.path(view.node) }
+    let name: Option<str> = .None
+    let size: u64 = 0
+    if target is .Some(a) {
+        if a.depth > 0 && t.is_alive(a.node) {
+            size = a.size
+            match a.item {
+                .Free => name = .Some(s.lang.tr("Free space"))
+                .Group { parent, skip, count } => {
+                    view = bloodisk.chart.View { node: parent, skip }
+                    name = .Some(view_label(s, t, view, count))
+                }
+                .Node { kind } => {
+                    view = bloodisk.chart.View { node: if t.can_enter(a.node) { a.node } else { t.nodes[a.node].parent } }
+                    name = .Some(node_label(s, t, a.node))
+                    if kind != .Hidden { path = t.path(if kind == .SmallFiles { t.nodes[a.node].parent } else { a.node }) }
+                }
+            }
+        }
+    }
+    let c = bloodisk.chart.contents(t, view)
+    let colors: Map<u64, bloodisk.theme.Rgb> = Map.new()
+    for a in s.tiles { if !colors.contains(a.tile.key) { colors.insert(a.tile.key, a.tile.color) } }
+    for a in s.segments { if !colors.contains(a.seg.key) { colors.insert(a.seg.key, a.seg.color) } }
+    let rows: Vec<Row> = []
+    for id in c.ids {
+        if rows.len() == MAX_ROWS { break }
+        rows.push(Row { node: id, name: node_label(s, t, id), size: t.nodes[id].size, kind: t.nodes[id].kind, denied: t.nodes[id].denied, color: colors.lookup(id.to_u64()) ?? s.theme.neutral })
+    }
+    let title = if view.node == 0 && view.skip == 0 { s.title.clone() } else { view_label(s, t, view, c.ids.len()) }
+    if name is .Some(n) {
+        s.centre_name = n.clone()
+        s.centre_size = size
+    } else {
+        s.centre_name = title.clone()
+        s.centre_size = c.total
+    }
+    s.panel = Panel { view, title, size: c.total, files: t.nodes[view.node].files, items: c.ids.len(), hidden: t.nodes[view.node].kind == .Hidden, more: c.ids.len() - rows.len(), rows, path }
+}
+
+fn App.hover(mut s: App, tree: Mutex<bloodisk.tree.Tree>, target: Option<Target>) {
+    let key: Option<u64> = if target is .Some(a) { .Some(a.key) } else { .None }
+    if key == s.hovered || s.stale { return }
+    s.hovered = key
+    s.moving = true
+    tree.with { mut t => s.show_panel(t, target) }
+}
+
+/// Goes into a folder or group; a "small files" item turns into its files.
+fn App.activate(mut s: App, tree: Mutex<bloodisk.tree.Tree>, link: bloodisk.hub.Link, node: u32, item: bloodisk.chart.Item) needs { Needs } {
+    match item {
+        .Group { parent, skip, .. } => s.go(bloodisk.chart.View { node: parent, skip })
+        .Node { kind: .SmallFiles } => {
+            // one job at a time: the running scan goes first
+            if !s.scanning && tree.with({ mut t => t.is_alive(node) && t.nodes[node].expandable }) {
+                s.begin_job(link)
+                s.request = .Some(.Expand { id: s.scan_id, node })
+            }
+        }
+        .Node { .. } => {
+            if tree.with({ mut t => t.is_alive(node) && t.can_enter(node) }) { s.go(bloodisk.chart.View { node }) }
+        }
+        .Free => {}
+    }
+}
+
+fn App.go_up(mut s: App, tree: Mutex<bloodisk.tree.Tree>) {
+    if s.view.skip > 0 {
+        s.go(bloodisk.chart.View { node: s.view.node })
+        return
+    }
+    if s.view.node == 0 { return }
+    let parent = tree.with { mut t => t.nodes[s.view.node].parent }
+    s.go(bloodisk.chart.View { node: parent })
+}
+
+fn App.open_menu(mut s: App, tree: Mutex<bloodisk.tree.Tree>, node: u32, x: f32, y: f32) {
+    s.menu = tree.with { mut t =>
+        let kind = t.nodes[node].kind
+        if !t.is_alive(node) || !(kind == .Dir || kind == .File || kind == .Mount) {
+            Option<Menu>.None
+        } else {
+            Option<Menu>.Some(Menu { node, name: t.nodes[node].name.clone(), path: t.path(node), is_dir: kind == .Dir, x, y })
+        }
+    }
+}
+
+/// Reads how far the scan is.
+fn App.follow(mut s: App, link: bloodisk.hub.Link) needs { Needs } {
+    if !s.scanning { return }
+    if s.stale && link.has_started(s.scan_id) { s.stale = false }
+    if s.stale { return }
+    s.files = link.progress.files.load(.Relaxed)
+    s.bytes = link.progress.bytes.load(.Relaxed)
+    let expected = link.progress.expected.load(.Relaxed)
+    s.percent = if expected == 0 { .None } else { .Some(std.num.min(s.bytes * 100 / expected, 99u64)) }
+    if s.is_volume && s.free == 0 && bloodisk.platform.volume_space(s.path) is .Some(v) { s.free = v.available }
+    if link.has_finished(s.scan_id) {
+        s.scanning = false
+        // work on one folder adds to what the scan of everything missed
+        s.unread = std.num.max(s.unread, link.progress.errors.load(.Relaxed))
+        s.sig = .None
+    }
+}
+
+fn App.advance(mut s: App, now: u64) {
+    let dt = std.num.min((now - s.frame_ns).to_f32() / 1_000_000_000.0, 0.05f32)
+    s.frame_ns = now
+    if s.settings.treemap {
+        s.moving = bloodisk.treemap.step(mut s.tiles, dt, s.hovered)
+        s.triangles = []
+    } else {
+        s.moving = bloodisk.sunburst.step(mut s.segments, dt, s.hovered)
+        bloodisk.sunburst.triangles(s.segments, s.geometry, mut s.triangles)
+    }
+}
+
+/// Opens a file, folder or web page the way a double click would.
+fn open_with_system(what: str) needs { std.sys.Process, std.sys.Stdio } {
+    let done: Option<std.sys.Output> = try std.sys.Process.run(std.sys.Command { args: [what.clone()], ..std.sys.command("/usr/bin/open") })
+    if done.is_none() { std.sys.Stdio.eprintln("bloodisk: can't open $what") }
+}
+
+fn App.pick_folders(s: App, title: str, several: bool) -> Vec<str> needs { Needs } {
+    let options = ui.desktop.OpenFileOptions { title: .Some(title.clone()), can_choose_files: false, can_choose_directories: true, allows_multiple: several }
+    let picked = ui.desktop.Host.open_files(options) catch { e => {
+        std.sys.Stdio.eprintln("bloodisk: no folder dialog: ${problem(e)}")
+        .None
+    } }
+    picked ?? []
+}
+
+fn App.reveal(s: App, path: str) needs { Needs } {
+    if path.is_empty() { return }
+    ui.desktop.reveal_file(path) catch { e => std.sys.Stdio.eprintln("bloodisk: can't show $path: ${problem(e)}") }
+}
+
+fn problem(e: ui.desktop.Error) -> str {
+    match e {
+        .Unsupported => "not supported here"
+        .InvalidUrl { message } | .InvalidInput { message } | .Failed { message } => message.clone()
+    }
+}
+
+pub fn update(mut s: App, move msg: Msg, tree: Mutex<bloodisk.tree.Tree>, link: bloodisk.hub.Link, dupes: bloodisk.dupes.Link) needs { Needs } {
+    let now = std.perf.now_ns()
+    match msg {
+        .Nothing => {}
+        .Tick => s.follow(link)
+        .Frame => s.advance(now)
+        .Resize { w, h } => {
+            s.w = w
+            s.h = h
+        }
+        .OpenVolume { ix } => {
+            if ix < s.volumes.len() {
+                let m = s.volumes[ix].clone()
+                s.start(link, s.goal_for(m.path))
+            }
+        }
+        .PickFolder => {
+            let title = s.lang.tr("Choose a folder to scan")
+            let paths = s.pick_folders(title, false)
+            if paths.len() > 0 { s.start(link, s.goal_for(paths[0])) }
+        }
+        .OpenHome => s.start(link, folder_goal(s.home))
+        .GoHome => {
+            s.screen = .Home
+            s.volumes = bloodisk.platform.volumes()
+            s.menu = .None
+        }
+        .Back => {
+            if (try s.back.pop()).ok() is .Some(v) {
+                s.ahead.push(s.view)
+                s.view = v
+                s.hovered = .None
+            }
+        }
+        .Ahead => {
+            if (try s.ahead.pop()).ok() is .Some(v) {
+                s.back.push(s.view)
+                s.view = v
+                s.hovered = .None
+            }
+        }
+        .Up => s.go_up(tree)
+        .Enter { view } => s.go(view)
+        .Rescan => {
+            if s.scanning { link.cancel() } else if s.view.node == 0 { s.start(link, Goal { path: s.path.clone(), title: s.title.clone(), free: s.free }) } else { s.rescan(link, s.view.node) }
+        }
+        .ChartMove { x, y } => {
+            if s.menu is .None { s.hover(tree, s.target_at(x, y)) }
+        }
+        .ChartLeave => s.hover(tree, .None)
+        .ChartClick { x, y } => {
+            if s.target_at(x, y) is .Some(a) {
+                if a.depth == 0 { s.go_up(tree) } else { s.activate(tree, link, a.node, a.item) }
+            }
+        }
+        .ChartMenu { x, y, at_x, at_y } => {
+            if s.target_at(x, y) is .Some(a) {
+                if a.item is .Node { .. } { s.open_menu(tree, a.node, at_x, at_y) }
+            }
+        }
+        // the panel keeps showing the same folder while the pointer is on its rows
+        .RowEnter { node } => {
+            if s.hovered != .Some(node.to_u64()) && !s.stale {
+                s.hovered = .Some(node.to_u64())
+                s.moving = true
+                s.panel.path = tree.with { mut t => if t.is_alive(node) && t.nodes[node].kind != .Hidden { t.path(node) } else { "" } }
+            }
+        }
+        .RowClick { node } => {
+            let kind = tree.with { mut t => t.nodes[node].kind }
+            s.activate(tree, link, node, .Node { kind })
+        }
+        .RowMenu { node, at_x, at_y } => s.open_menu(tree, node, at_x, at_y)
+        .CloseMenu => s.menu = .None
+        .Reveal => {
+            if s.menu is .Some(m) { s.reveal(m.path) }
+            s.menu = .None
+        }
+        .Open => {
+            if s.menu is .Some(m) {
+                open_with_system(m.path)
+            }
+            s.menu = .None
+        }
+        .RescanItem => {
+            let node: Option<u32> = if s.menu is .Some(m) { .Some(m.node) } else { .None }
+            s.menu = .None
+            if node is .Some(n) { if !s.scanning { s.rescan(link, n) } }
+        }
+        .ToggleSettings => {
+            s.show_settings = !s.show_settings
+            s.settings_scroll = 0.0
+            s.language_picker = false
+        }
+        .LanguagePicker => s.language_picker = !s.language_picker
+        .SettingsScroll { to } => s.settings_scroll = to
+        // turning it on can work at once, without starting the app again
+        .AccessCheck => { if s.waiting.is_some() && bloodisk.platform.has_full_disk_access() { s.go_ahead(link) } }
+        .AccessSettings => open_with_system("x-apple.systempreferences:com.apple.preference.security?Privacy_AllFiles")
+        .AccessSkip => s.go_ahead(link)
+        .AccessClose => s.waiting = .None
+        .OpenDupes => {
+            s.screen = .Dupes
+            s.volumes = bloodisk.platform.volumes()
+        }
+        .DupePlace { path } => s.dupes.add_place(bloodisk.dupes.Place { label: bloodisk.dupes.file_name(path), path: path.clone() }, dupes)
+        .Dupe { msg } => s.update_dupes(msg.clone(), dupes)
+        .License => open_with_system("https://github.com/adileo/squirreldisk/blob/main/LICENSE")
+        .Theme { ix } => {
+            s.settings.theme = bloodisk.theme.NAMES[ix].clone()
+            s.theme = bloodisk.theme.by_name(s.settings.theme)
+            s.changed_settings()
+        }
+        .Treemap { on } => {
+            s.settings.treemap = on
+            s.changed_settings()
+        }
+        .Rings { n } => {
+            s.settings.rings = std.num.clamp(n, 3, 9)
+            s.changed_settings()
+        }
+        .Language { ix } => {
+            s.settings.language = if ix == 0 { "auto" } else { bloodisk.i18n.LANGUAGES[ix - 1].code.clone() }
+            s.lang = bloodisk.i18n.load(s.settings.language)
+            s.language_picker = false
+            s.changed_settings()
+        }
+        .Escape => {
+            if s.waiting.is_some() {
+                s.waiting = .None
+            } else if s.menu is .Some(_) {
+                s.menu = .None
+            } else if s.language_picker {
+                s.language_picker = false
+            } else if s.show_settings {
+                s.show_settings = false
+            } else if s.screen == .Dupes {
+                if s.dupes.menu {
+                    s.dupes.menu = false
+                } else if s.dupes.draft.is_some() {
+                    s.dupes.draft = .None
+                } else {
+                    s.screen = .Home
+                }
+            } else if s.screen == .Scan {
+                if s.view.node == 0 && s.view.skip == 0 { s.screen = .Home } else { s.go_up(tree) }
+            }
+        }
+    }
+    if s.screen == .Scan && !s.stale {
+        tree.with { mut t => s.layout(t, now) }
+        // the first frame of a movement starts now, however long the pause before it
+        if s.moving && now - s.frame_ns > 100_000_000 { s.advance(now) }
+    }
+}
+
+pub fn folder_goal(path: str) -> Goal { Goal { path: path.clone(), title: std.path.file_name(path) ?? path.clone() } }
+
+/// A folder, or the volume mounted there.
+fn App.goal_for(s: App, path: str) -> Goal {
+    for m in s.volumes { if m.path == path { return Goal { path: path.clone(), title: s.volume_name(m), free: m.space.available } } }
+    folder_goal(path)
+}
+
+/// Scans a place, after the guide to Full Disk Access when that is missing.
+fn App.start(mut s: App, link: bloodisk.hub.Link, move goal: Goal) needs { Needs } {
+    s.waiting = .Some(move goal)
+    if !s.guide || bloodisk.platform.has_full_disk_access() { s.go_ahead(link) }
+}
+
+/// Starts the scan that waits.
+fn App.go_ahead(mut s: App, link: bloodisk.hub.Link) needs { Needs } {
+    let goal = std.mem.replace(mut s.waiting, Option<Goal>.None)
+    if goal is .Some(g) {
+        s.free = g.free
+        s.open(link, g.path, g.title)
+    }
+}
+
+fn App.rescan(mut s: App, link: bloodisk.hub.Link, node: u32) {
+    s.begin_job(link)
+    s.request = .Some(.Rescan { id: s.scan_id, node })
+}
+
+/// Follows new work on the tree in view, as for a scan.
+fn App.begin_job(mut s: App, link: bloodisk.hub.Link) {
+    s.scan_id = link.next_id()
+    s.scanning = true
+    s.files = 0
+    s.bytes = 0
+    s.percent = .None
+}
+
+fn App.changed_settings(mut s: App) needs { std.sys.Env, std.sys.Fs } {
+    bloodisk.settings.save(s.settings)
+    s.sig = .None
+}
