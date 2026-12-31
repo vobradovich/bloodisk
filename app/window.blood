@@ -9,8 +9,8 @@ const MOST_THUMBS: u64 = 500
 fn shell(s: App, mut sh: ui.app.Shell<ui.app.Main, Msg>) {
     let spec = ui.app.WindowSpec {
         kind: .Standard {
-            initial_size: ui.app.Size.new(1180.0, 760.0)
-            min: .Some(ui.app.Size.new(MIN_W, MIN_H))
+            initial_size: ui.Size.new(1180.0, 760.0)
+            min: .Some(ui.Size.new(MIN_W, MIN_H))
             toolbar: .Unified {}
         }
         theme: if s.theme.dark { .Dark } else { .Light }
