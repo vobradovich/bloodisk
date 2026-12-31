@@ -233,8 +233,7 @@ fn Dupes.add_place(mut d: Dupes, move p: bloodisk.dupes.Place, link: bloodisk.du
 }
 
 fn Dupes.remove_place(mut d: Dupes, k: u64, link: bloodisk.dupes.Link) {
-    if k >= d.places.len() { return }
-    let _: Option<bloodisk.dupes.Place> = try d.places.remove(k)
+    let _ = try { d.places.remove(k)? } catch { std.NotFound { .. } => return }
     for g in mut d.groups {
         g.copies.retain { c => c.place != k }
         for c in mut g.copies { if c.place > k { c.place -= 1 } }
@@ -396,7 +395,7 @@ fn App.update_dupes(mut s: App, move msg: DupesMsg, link: bloodisk.dupes.Link) n
             s.dupes.reapply()
         }
         .RemoveRule { ix } => {
-            let _: Option<bloodisk.dupes.Rule> = try s.dupes.rules.remove(ix)
+            s.dupes.rules = [s.dupes.rules[i].clone() for i in 0..s.dupes.rules.len() if i != ix]
             s.dupes.reapply()
         }
         .NewRule => s.dupes.draft = .Some("")

@@ -76,8 +76,8 @@ fn home(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
         if s.volumes.is_empty() { text(mut v, "none", s.lang.tr("No disks found"), BODY, th.text_faint) }
         v.spacer("gap-2", .Fill, fixed(4.0))
         v.row("places", ui.Box { gap: 14.0 }) { mut v =>
-            place_card(th, "folder", "📁", s.lang.tr("A folder"), s.lang.tr("Choose a folder to scan"), .PickFolder, (w - 14.0) / 2.0, mut v)
-            place_card(th, "own", "🏠", s.lang.tr("Home"), std.path.file_name(s.home) ?? "", .OpenHome, (w - 14.0) / 2.0, mut v)
+            place_card(th, PlaceCard { key: "folder", glyph: "📁", title: s.lang.tr("A folder"), sub: s.lang.tr("Choose a folder to scan"), msg: .PickFolder }, (w - 14.0) / 2.0, mut v)
+            place_card(th, PlaceCard { key: "own", glyph: "🏠", title: s.lang.tr("Home"), sub: std.path.file_name(s.home) ?? "", msg: .OpenHome }, (w - 14.0) / 2.0, mut v)
         }
         v.spacer("gap-3", .Fill, fixed(4.0))
         text(mut v, "tools", s.lang.tr("TOOLS"), bloodisk.pen.bold(11.0), th.text_faint)
@@ -97,7 +97,7 @@ fn dupes_tool(s: App, th: bloodisk.theme.Theme, w: f32, mut v: ui.View<Msg>) {
     let shown = bloodisk.pen.fit(mut v, status, bloodisk.pen.regular(12.0), w - 200.0, false)
     bloodisk.pen.line(mut v, 64.0, 42.0, .Left, shown, bloodisk.pen.regular(12.0), th.text_dim.ink(1.0))
     let label = if s.dupes.ran { s.lang.tr("View") } else { s.lang.tr("Open") }
-    action_button(mut v, th, bloodisk.pen.at(w - 118.0, 16.0, 104.0, 32.0), label, .Some(.Copies), over, false)
+    action_button(mut v, th, "tool", bloodisk.pen.at(w - 118.0, 16.0, 104.0, 32.0), label, .Some(.Copies), false)
     let hots: Vec<bloodisk.pen.Hot<Msg>> = []
     hot(mut hots, "tool", 0, bloodisk.pen.at(0.0, 0.0, w, 64.0), s.lang.tr("Find duplicates"), .OpenDupes)
     bloodisk.pen.buttons(mut v, move hots)
@@ -136,8 +136,10 @@ fn volume_card(s: App, th: bloodisk.theme.Theme, i: u64, w: f32, mut v: ui.View<
     }
 }
 
-fn place_card(th: bloodisk.theme.Theme, key: str, glyph: str, title: str, sub: str, msg: Msg, w: f32, mut v: ui.View<Msg>) {
-    let card = v.style(ui.Style {
+struct PlaceCard { key: str, glyph: str, title: str, sub: str, msg: Msg }
+
+fn place_card(th: bloodisk.theme.Theme, card: PlaceCard, w: f32, mut v: ui.View<Msg>) {
+    let style = v.style(ui.Style {
         pad: ui.Insets.xy(16.0, 12.0)
         radius: 10.0
         bg: .Some(th.surface.ink(0.6))
@@ -145,12 +147,12 @@ fn place_card(th: bloodisk.theme.Theme, key: str, glyph: str, title: str, sub: s
         border: .Some(th.stroke.ink(0.6))
         border_w: 1.0
     })
-    v.row(key, ui.Box { w: fixed(w), gap: 14.0, align: .Center, style: card }) { mut v =>
-        v.on_click(msg.clone())
-        text(mut v, "glyph", glyph, bloodisk.pen.Face { size: 20.0, weight: bloodisk.pen.REGULAR }, th.text)
+    v.row(card.key, ui.Box { w: fixed(w), gap: 14.0, align: .Center, style }) { mut v =>
+        v.on_click(card.msg.clone())
+        text(mut v, "glyph", card.glyph, bloodisk.pen.Face { size: 20.0, weight: bloodisk.pen.REGULAR }, th.text)
         v.col("words", ui.Box { w: .Hug, gap: 3.0 }) { mut v =>
-            line(mut v, "title", title, bloodisk.pen.Face { size: 13.5, weight: bloodisk.pen.BOLD }, th.text, w - 80.0)
-            line(mut v, "sub", sub, SMALL, th.text_faint, w - 80.0)
+            line(mut v, "title", card.title, bloodisk.pen.Face { size: 13.5, weight: bloodisk.pen.BOLD }, th.text, w - 80.0)
+            line(mut v, "sub", card.sub, SMALL, th.text_faint, w - 80.0)
         }
     }
 }

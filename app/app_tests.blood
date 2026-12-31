@@ -94,6 +94,15 @@ test "duplicates are found, chosen by the rules and changed by hand" {
         for m in [Msg.Dupe { msg: .Check { group: id, copy: .None } }, Msg.Dupe { msg: .Check { group: id, copy: .Some(0) } }, Msg.Dupe { msg: .Check { group: id, copy: .Some(1) } }, Msg.Dupe { msg: .Check { group: id, copy: .Some(2) } }] { all.push(m.clone()) }
         assert played(root, all, true).dupes.at_risk == 1
 
+        // without the rule the first copy is kept again; a rule that isn't there only closes the menu
+        for ix in 0..2u64 {
+            let fewer = kept.clone()
+            fewer.push(.Dupe { msg: .AddMenu })
+            fewer.push(.Dupe { msg: .RemoveRule { ix } })
+            let f = played(root, fewer, true)
+            assert !f.dupes.menu && f.dupes.rules.len() == ix && f.dupes.groups[0].copies[2].protected == (ix == 1)
+        }
+
         // without a place, its copies go and the results are out of date
         let less = begin.clone()
         less.push(.Dupe { msg: .RemovePlace { ix: 0 } })

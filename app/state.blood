@@ -287,14 +287,15 @@ fn App.layout(mut s: App, t: bloodisk.tree.Tree, now: u64) {
             if a.item is .Node { .. } && a.rect.w >= 44.0 && a.rect.h >= bloodisk.treemap.HEADER { names.insert(a.node, node_label(s, t, a.node)) }
         }
         s.tile_names = names
-        bloodisk.treemap.retarget(mut s.tiles, tiles)
+        bloodisk.treemap.retarget(mut s.tiles, move tiles)
         s.segments = []
     } else {
         s.geometry = bloodisk.sunburst.Geometry.new(size.w, size.h, s.settings.rings)
         let segs = bloodisk.sunburst.layout(t, s.view, s.geometry, s.settings.rings, s.theme, free)
-        bloodisk.sunburst.retarget(mut s.segments, segs, s.intro)
+        let drawn = segs.len() > 1
+        bloodisk.sunburst.retarget(mut s.segments, move segs, s.intro)
         s.tiles = []
-        if segs.len() > 1 { s.intro = false }
+        if drawn { s.intro = false }
     }
     s.moving = true
     let crumbs: Vec<Crumb> = []
@@ -313,9 +314,9 @@ fn App.target_of(s: App, key: Option<u64>) -> Option<Target> {
 
 fn App.target_at(s: App, x: f32, y: f32) -> Option<Target> {
     let key: Option<u64> = if s.settings.treemap {
-        if bloodisk.treemap.hit(s.tiles, x, y) is .Some(a) { .Some(a.tile.key) } else { .None }
+        bloodisk.treemap.hit(s.tiles, x, y)
     } else {
-        if bloodisk.sunburst.hit(s.segments, s.geometry, x, y) is .Some(a) { .Some(a.seg.key) } else { .None }
+        bloodisk.sunburst.hit(s.segments, s.geometry, x, y)
     }
     s.target_of(key)
 }
@@ -573,7 +574,7 @@ pub fn update(mut s: App, move msg: Msg, tree: Mutex<bloodisk.tree.Tree>, link: 
             s.volumes = bloodisk.platform.volumes()
         }
         .DupePlace { path } => s.dupes.add_place(bloodisk.dupes.Place { label: bloodisk.dupes.file_name(path), path: path.clone() }, dupes)
-        .Dupe { msg } => s.update_dupes(msg.clone(), dupes)
+        .Dupe { msg: inner } => s.update_dupes(inner.clone(), dupes)
         .License => open_with_system("https://github.com/adileo/squirreldisk/blob/main/LICENSE")
         .Theme { ix } => {
             s.settings.theme = bloodisk.theme.NAMES[ix].clone()

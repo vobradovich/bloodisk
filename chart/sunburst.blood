@@ -9,7 +9,6 @@ const TAU: f32 = 6.2831855
 const MIN_PX: f32 = 4.0
 const MAX_SEGMENTS: u64 = 14_000
 
-@derive(Copy)
 pub struct Seg {
     pub key: u64
     pub node: u32
@@ -22,7 +21,6 @@ pub struct Seg {
 }
 
 /// A segment on its way to its place.
-@derive(Copy)
 pub struct Anim {
     pub seg: Seg
     pub a0: f32
@@ -126,7 +124,7 @@ pub fn layout(t: bloodisk.tree.Tree, v: bloodisk.chart.View, g: Geometry, rings:
 }
 
 /// Points the animation at a new layout: known segments move, new ones grow, the others fade.
-pub fn retarget(mut anims: Vec<Anim>, segs: [Seg], intro: bool) {
+pub fn retarget(mut anims: Vec<Anim>, move segs: Vec<Seg>, intro: bool) {
     let at: Map<u64, u64> = Map.new()
     for i in 0..anims.len() { at.insert(anims[i].seg.key, i) }
     let next = Vec.with_capacity<Anim>(segs.len() + anims.len())
@@ -134,15 +132,15 @@ pub fn retarget(mut anims: Vec<Anim>, segs: [Seg], intro: bool) {
     for s in segs { let _ = kept.insert(s.key) }
     // fading ones first, so they stay underneath
     for a in anims {
-        if !kept.contains(a.seg.key) { next.push(Anim { alive: false, ..a }) }
+        if !kept.contains(a.seg.key) { next.push(Anim { alive: false, ..a.clone() }) }
     }
-    for s in segs {
+    for s in move segs {
         match at.lookup(s.key) {
-            .Some(i) => next.push(Anim { seg: s, alive: true, ..anims[i] })
+            .Some(i) => next.push(Anim { seg: move s, alive: true, ..anims[i].clone() })
             .None => {
                 // the first chart opens ring by ring, clockwise
                 let grow: f32 = if intro { -0.12 * s.depth.to_f32() - 0.25 * (s.a0 / TAU) } else { 0.0 }
-                next.push(Anim { seg: s, a0: s.a0, a1: s.a1, d: s.depth.to_f32(), color: s.color, grow })
+                next.push(Anim { a0: s.a0, a1: s.a1, d: s.depth.to_f32(), color: s.color, grow, seg: move s })
             }
         }
     }
@@ -181,8 +179,8 @@ fn ease(t: f32) -> f32 {
     1.0 - left * left * left
 }
 
-/// The segment under a point.
-pub fn hit(anims: [Anim], g: Geometry, x: f32, y: f32) -> Option<Anim> {
+/// The key of the segment under a point.
+pub fn hit(anims: [Anim], g: Geometry, x: f32, y: f32) -> Option<u64> {
     let dx = x - g.cx
     let dy = y - g.cy
     let r = (dx * dx + dy * dy).sqrt()
@@ -193,7 +191,7 @@ pub fn hit(anims: [Anim], g: Geometry, x: f32, y: f32) -> Option<Anim> {
         if !a.alive || a.alpha < 0.3 { continue }
         let rr = g.radii(a.d)
         if r < rr.inner || r > rr.inner + (rr.outer - rr.inner) * ease(a.grow) { continue }
-        if a.d < 0.5 || (ang >= a.a0 && ang < a.a1) { return .Some(a) }
+        if a.d < 0.5 || (ang >= a.a0 && ang < a.a1) { return .Some(a.seg.key) }
     }
     .None
 }

@@ -36,9 +36,9 @@ test "a point finds its segment once the chart is open" {
     // just right of the top, in the first ring: the biggest item
     let r = g.r0 + g.ring * 0.5
     let hit = bloodisk.sunburst.hit(anims, g, g.cx + 5.0, g.cy - r)
-    assert hit is .Some(a) && t.nodes[a.seg.node].name == "a"
+    assert hit is .Some(k) && t.nodes[k].name == "a"
     let centre = bloodisk.sunburst.hit(anims, g, g.cx, g.cy)
-    assert centre is .Some(a) && a.seg.depth == 0
+    assert centre == .Some(View { node: 0 }.key())
     assert bloodisk.sunburst.hit(anims, g, 1.0, 1.0) is .None
 }
 

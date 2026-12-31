@@ -88,7 +88,7 @@ fn settings_body(s: App, th: bloodisk.theme.Theme, y0: f32, view_h: f32, notice:
     for i in 0..bloodisk.theme.NAMES.len() {
         let r = bloodisk.pen.at(EDGE + (i % 4).to_f32() * (tw + 10.0), y0 + 20.0 + (i / 4).to_f32() * 86.0, tw, 76.0)
         let name = bloodisk.theme.NAMES[i].clone()
-        swatch(mut v, bloodisk.theme.by_name(name), r, s.settings.theme == name, bloodisk.pen.hovering(mut v, "theme", i))
+        swatch(mut v, bloodisk.theme.by_name(name), r, i, s.settings.theme == name)
         hot(mut hots, "theme", i, r, name, .Theme { ix: i })
     }
 
@@ -97,7 +97,7 @@ fn settings_body(s: App, th: bloodisk.theme.Theme, y0: f32, view_h: f32, notice:
     let native = bloodisk.i18n.native_name(s.lang.code)
     let current = if s.settings.language == "auto" { s.lang.fill("Automatic ({language})", [("language", native)]) } else { native }
     let field = bloodisk.pen.at(right - 220.0, y + 6.0, 220.0, 32.0)
-    button_face(mut v, th, field, "", bloodisk.pen.hovering(mut v, "language", 0), false)
+    button_face(mut v, th, "language", 0, field, "", false)
     let shown = bloodisk.pen.fit(mut v, current, bloodisk.pen.bold(13.0), 220.0 - 46.0, false)
     bloodisk.pen.line(mut v, field.x + 12.0, y + 22.0, .Left, shown, bloodisk.pen.bold(13.0), th.text.ink(1.0))
     let dy: f32 = if s.language_picker { -2.5 } else { 2.5 }
@@ -111,7 +111,7 @@ fn settings_body(s: App, th: bloodisk.theme.Theme, y0: f32, view_h: f32, notice:
     for i in 0..2u64 {
         let label = if i == 0 { s.lang.tr("Sunburst") } else { s.lang.tr("Treemap") }
         let r = bloodisk.pen.at(right - 220.0 + i.to_f32() * 112.0, y + 6.0, 108.0, 32.0)
-        button_face(mut v, th, r, label, bloodisk.pen.hovering(mut v, "style", i), s.settings.treemap == (i == 1))
+        button_face(mut v, th, "style", i, r, label, s.settings.treemap == (i == 1))
         hot(mut hots, "style", i, r, label, .Treemap { on: i == 1 })
     }
 
@@ -189,8 +189,9 @@ fn no_switch(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, x: f32, y: f32) {
     bloodisk.pen.disc(mut v, x - 9.0, y, 8.5, WHITE.ink(0.35))
 }
 
-/// A button as the original draws it: filled when `chosen`, outlined otherwise.
-fn button_face(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, r: ui.Rect, label: str, over: bool, chosen: bool) {
+/// The button called `name`, `ix`, as the original draws it: filled when `chosen`, outlined otherwise.
+fn button_face(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, name: str, ix: u64, r: ui.Rect, label: str, chosen: bool) {
+    let over = bloodisk.pen.hovering(mut v, name, ix)
     if chosen {
         bloodisk.pen.fill(mut v, r, 7.0, if over { th.accent.lighten(0.08).ink(1.0) } else { th.accent.ink(1.0) })
     } else {
@@ -213,8 +214,9 @@ fn icon_button(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, mut hots: Vec<bloo
     hot(mut hots, name, 0, r, label, move msg)
 }
 
-/// A theme as a small picture of itself.
-fn swatch(mut v: ui.View<Msg>, t: bloodisk.theme.Theme, r: ui.Rect, chosen: bool, over: bool) {
+/// The theme at `ix` as a small picture of itself.
+fn swatch(mut v: ui.View<Msg>, t: bloodisk.theme.Theme, r: ui.Rect, ix: u64, chosen: bool) {
+    let over = bloodisk.pen.hovering(mut v, "theme", ix)
     let y = if over { r.y - 2.0 } else { r.y }
     let edge = if chosen { t.accent.ink(1.0) } else if over { t.stroke.mix(t.accent, 0.5).ink(0.9) } else { t.stroke.ink(0.8) }
     bloodisk.pen.framed(mut v, bloodisk.pen.at(r.x, y, r.w, r.h), 12.0, t.bg_top.mix(t.bg_bottom, 0.5).ink(1.0), if chosen { 2.5 } else { 1.0 }, edge)

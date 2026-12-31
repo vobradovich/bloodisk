@@ -199,7 +199,7 @@ fn progress(s: App, th: bloodisk.theme.Theme, x: f32, y: f32, end: f32, mut hots
         if s.dupes.places.is_empty() {
             off_button(mut v, th, b, label, .Search)
         } else {
-            action_button(mut v, th, b, label, .Some(.Search), bloodisk.pen.hovering(mut v, "compare", 0), true)
+            action_button(mut v, th, "compare", b, label, .Some(.Search), true)
             dupe(mut hots, "compare", 0, b, label, .Start)
         }
         return
@@ -242,8 +242,10 @@ fn icon_button_dupe(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, mut hots: Vec
     icon_button(mut v, th, mut hots, name, which, x, y, 24.0, label, .Dupe { msg })
 }
 
-/// A button with an icon before its label; filled when `strong`.
-fn action_button(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, r: ui.Rect, label: str, which: Option<bloodisk.pen.Icon>, over: bool, strong: bool) {
+/// A button with an icon before its label; filled when `strong`. It lights up while the pointer is
+/// over the button called `name`.
+fn action_button(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, name: str, r: ui.Rect, label: str, which: Option<bloodisk.pen.Icon>, strong: bool) {
+    let over = bloodisk.pen.hovering(mut v, name, 0)
     if strong {
         bloodisk.pen.fill(mut v, r, 7.0, if over { th.accent.lighten(0.08).ink(1.0) } else { th.accent.ink(1.0) })
     } else {
@@ -396,9 +398,9 @@ fn actions(s: App, th: bloodisk.theme.Theme, y: f32, w: f32, mut hots: Vec<blood
     let clear = bloodisk.pen.at(trash.x - 94.0, trash.y, 84.0, 34.0)
     let auto = bloodisk.pen.at(clear.x - 144.0, trash.y, 136.0, 34.0)
     if w > 620.0 {
-        action_button(mut v, th, auto, s.lang.tr("Auto-select"), .Some(.Bolt), bloodisk.pen.hovering(mut v, "auto", 0), false)
+        action_button(mut v, th, "auto", auto, s.lang.tr("Auto-select"), .Some(.Bolt), false)
         dupe(mut hots, "auto", 0, auto, s.lang.tr("Auto-select"), .Auto)
-        action_button(mut v, th, clear, s.lang.tr("Clear"), .None, bloodisk.pen.hovering(mut v, "clear", 0), false)
+        action_button(mut v, th, "clear", clear, s.lang.tr("Clear"), .None, false)
         dupe(mut hots, "clear", 0, clear, s.lang.tr("Clear"), .Clear)
     }
     off_button(mut v, th, trash, s.lang.tr("Move to Trash"), .Trash)

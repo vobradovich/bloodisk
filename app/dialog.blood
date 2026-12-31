@@ -80,8 +80,8 @@ fn access_guide(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
         let top = ACCESS_CARD.h - 60.0
         let a = bloodisk.pen.at(ACCESS_CARD.w - EDGE - open_w, top, open_w, 36.0)
         let b = bloodisk.pen.at(a.x - 12.0 - skip_w, top, skip_w, 36.0)
-        action_button(mut v, th, a, open, .Some(.Gear), bloodisk.pen.hovering(mut v, "access-open", 0), true)
-        action_button(mut v, th, b, skip, .None, bloodisk.pen.hovering(mut v, "access-skip", 0), false)
+        action_button(mut v, th, "access-open", a, open, .Some(.Gear), true)
+        action_button(mut v, th, "access-skip", b, skip, .None, false)
         hot(mut hots, "access-open", 0, a, open, .AccessSettings)
         hot(mut hots, "access-skip", 0, b, skip, .AccessSkip)
         bloodisk.pen.buttons(mut v, move hots)

@@ -11,7 +11,6 @@ pub const HEADER: f32 = 17.0
 const PAD: f32 = 3.0
 const MAX_TILES: u64 = 9000
 
-@derive(Copy)
 pub struct Tile {
     pub key: u64
     pub node: u32
@@ -24,7 +23,6 @@ pub struct Tile {
     pub nested: bool = false
 }
 
-@derive(Copy)
 pub struct Anim {
     pub tile: Tile
     pub rect: ui.Rect
@@ -165,22 +163,22 @@ pub fn layout(t: bloodisk.tree.Tree, v: bloodisk.chart.View, area: ui.Rect, leve
     out
 }
 
-pub fn retarget(mut anims: Vec<Anim>, tiles: [Tile]) {
+pub fn retarget(mut anims: Vec<Anim>, move tiles: Vec<Tile>) {
     let at: Map<u64, u64> = Map.new()
     for i in 0..anims.len() { at.insert(anims[i].tile.key, i) }
     let kept: Set<u64> = Set.new()
     for t in tiles { let _ = kept.insert(t.key) }
     let next = Vec.with_capacity<Anim>(tiles.len() + anims.len())
     for a in anims {
-        if !kept.contains(a.tile.key) { next.push(Anim { alive: false, ..a }) }
+        if !kept.contains(a.tile.key) { next.push(Anim { alive: false, ..a.clone() }) }
     }
-    for t in tiles {
+    for t in move tiles {
         match at.lookup(t.key) {
-            .Some(i) => next.push(Anim { tile: t, alive: true, ..anims[i] })
+            .Some(i) => next.push(Anim { tile: move t, alive: true, ..anims[i].clone() })
             .None => {
                 // new tiles grow out of their centre
                 let r = t.rect
-                next.push(Anim { tile: t, rect: ui.Rect { x: r.x + r.w * 0.2, y: r.y + r.h * 0.2, w: r.w * 0.6, h: r.h * 0.6 }, color: t.color })
+                next.push(Anim { rect: ui.Rect { x: r.x + r.w * 0.2, y: r.y + r.h * 0.2, w: r.w * 0.6, h: r.h * 0.6 }, color: t.color, tile: move t })
             }
         }
     }
@@ -213,12 +211,12 @@ pub fn step(mut anims: Vec<Anim>, dt: f32, hovered: Option<u64>) -> bool {
     moving
 }
 
-/// The innermost tile under a point.
-pub fn hit(anims: [Anim], x: f32, y: f32) -> Option<Anim> {
+/// The key of the innermost tile under a point.
+pub fn hit(anims: [Anim], x: f32, y: f32) -> Option<u64> {
     for i in 0..anims.len() {
         let a = anims[anims.len() - 1 - i]
         let r = a.rect
-        if a.alive && a.alpha > 0.5 && a.tile.depth > 0 && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h { return .Some(a) }
+        if a.alive && a.alpha > 0.5 && a.tile.depth > 0 && x >= r.x && x < r.x + r.w && y >= r.y && y < r.y + r.h { return .Some(a.tile.key) }
     }
     .None
 }
