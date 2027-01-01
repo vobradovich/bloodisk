@@ -37,5 +37,5 @@
 <text x="637" y="243" font-size="13" text-anchor="middle" fill="#a2a2a2">↕</text>
 <rect x="434.75" y="256.75" width="404.5" height="58.5" rx="6" fill="#dc1f3a" fill-opacity=".1" stroke="#dc1f3a" stroke-width="1.5"/>
 <text x="447" y="281" font-weight="600">Local files only</text>
-<text x="447" y="301" fill="#a2a2a2">macOS system calls, declared by hand</text>
+<text x="447" y="301" fill="#a2a2a2">macOS, Windows and Linux, calls declared by hand</text>
 </svg>
