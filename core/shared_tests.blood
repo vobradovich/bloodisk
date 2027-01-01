@@ -13,8 +13,8 @@ test "rescanning folders that share a file keeps the total" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-share")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
-        sh("cd '$root' && mkdir a b && dd if=/dev/urandom of=a/f bs=1048576 count=1 2>/dev/null && ln a/f b/f && dd if=/dev/urandom of=a/g bs=1048576 count=1 2>/dev/null && cp -c a/g b/g")?
+        let root = bloodisk.platform.inside(dir.path())
+        sh("cd '$root' && mkdir a b && dd if=/dev/urandom of=a/f bs=1048576 count=1 2>/dev/null && ln a/f b/f && dd if=/dev/urandom of=a/g bs=1048576 count=1 2>/dev/null && ${bloodisk.platform.CLONE} a/g b/g")?
         let tree = Mutex.new(scanned(root, Progress.new(), Limits {}))
         let before = sizes(tree)
         rescan(tree, child(tree, 0, "a"), Progress.new())
@@ -24,7 +24,7 @@ test "rescanning folders that share a file keeps the total" {
         rescan(tree, child(tree, 0, "a"), Progress.new())
         let again = sizes(tree)
         let _ = Mutex.into_inner(move tree)
-        assert before.0 == 2 * 1_048_576 && before.1 == 4
+        assert before.0 == (if std.os.macos() { 2u64 } else { 3u64 }) * 1_048_576 && before.1 == 4
         assert after_a == before
         assert after_b == before
         assert again == before
@@ -35,9 +35,9 @@ test "opening small files keeps the total" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-open")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
+        let root = bloodisk.platform.inside(dir.path())
         // small enough to be folded, and shared between and within the folders
-        sh("cd '$root' && mkdir a b && for i in 1 2 3; do dd if=/dev/urandom of=a/f$$i bs=8192 count=1 2>/dev/null; ln a/f$$i b/f$$i; cp -c a/f$$i b/c$$i; done; ln a/f1 a/again")?
+        sh("cd '$root' && mkdir a b && for i in 1 2 3; do dd if=/dev/urandom of=a/f$$i bs=8192 count=1 2>/dev/null; ln a/f$$i b/f$$i; ${bloodisk.platform.CLONE} a/f$$i b/c$$i; done; ln a/f1 a/again")?
         let tree = Mutex.new(scanned(root, Progress.new(), Limits {}))
         let before = sizes(tree)
         for name in ["a", "b"] {
@@ -54,10 +54,12 @@ test "opening small files keeps the total" {
 }
 
 test "small files stay when their folder can't be listed any more" {
+    // no permissions to take away with chmod there
+    if std.os.windows() { return }
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-gone")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
+        let root = bloodisk.platform.inside(dir.path())
         sh("cd '$root' && mkdir a && printf x > a/x")?
         let tree = Mutex.new(scanned(root, Progress.new(), Limits {}))
         let before = sizes(tree)
@@ -76,7 +78,7 @@ test "a big folder keeps its largest files and counts all of them" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-many")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
+        let root = bloodisk.platform.inside(dir.path())
         sh("cd '$root' && for i in $$(seq 1 300); do printf x > s$$i; done; for i in 1 2 3; do dd if=/dev/zero of=big$$i bs=4096 count=$$((i * 10)) 2>/dev/null; done")?
         let t = scanned(root, Progress.new(), Limits { keep_min: 1, max_files: 3 })
         assert t.nodes[0].files == 303
@@ -89,7 +91,7 @@ test "a file renamed since the scan isn't counted twice when small files open" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-rename")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
+        let root = bloodisk.platform.inside(dir.path())
         sh("cd '$root' && mkdir sub && printf x > sub/x && dd if=/dev/urandom of=big bs=65536 count=1 2>/dev/null && printf hi > small")?
         let tree = Mutex.new(scanned(root, Progress.new(), Limits {}))
         let before = sizes(tree)

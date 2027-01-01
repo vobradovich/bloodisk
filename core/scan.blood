@@ -124,7 +124,7 @@ fn list_dir(c: Ctx, folder: u32, path: str, all: bool, mut scratch: Vec<u8>) -> 
         if e.name == ".git" { out.repo = true }
         match e.kind {
             .Link | .Other => {}
-            .MountPoint => out.mounts.push(e.name.clone())
+            .MountPoint => { if !bloodisk.platform.is_skipped(c.root, join(path, e.name)) { out.mounts.push(e.name.clone()) } }
             .Dir => {
                 if !bloodisk.platform.is_skipped(c.root, join(path, e.name)) {
                     if c.devs.is_empty() || c.devs.contains(e.dev) { out.dirs.push(e.name.clone()) } else { out.mounts.push(e.name.clone()) }

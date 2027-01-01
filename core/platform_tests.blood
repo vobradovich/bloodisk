@@ -1,0 +1,109 @@
+namespace bloodisk.platform
+
+/// Copies a file so that both share their blocks, where tests can tell.
+pub const CLONE: str = if std.os.macos() { "cp -c" } else { "cp" }
+
+/// Runs a shell script. On Windows by the shell that comes with Git.
+pub fn sh(script: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } {
+    let shell = if std.os.windows() { "C:\\Program Files\\Git\\bin\\sh.exe" } else { "/bin/sh" }
+    let _ = std.sys.Process.run(std.sys.Command { args: ["-c", script.clone()], ..std.sys.command(shell) })?
+}
+
+/// The command for a link `name` to the folder `to`.
+pub fn link_to(to: str, name: str) -> str {
+    if std.os.windows() { "cmd //c mklink //J '${name.replace("/", "\\")}' '${to.replace("/", "\\")}' >/dev/null" } else { "ln -s '$to' '$name'" }
+}
+
+test "a folder is listed with sizes, kinds and dates" {
+    provide { std.sys.Host, DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-list")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = inside(dir.path())
+        sh("cd '$root' && mkdir 'sub é' && head -c 100000 /dev/zero > big && ln big again && printf hi > small && TZ=UTC touch -t 202001010000 small && ${link_to("$root/sub é", "link")}")?
+        let seen: Map<str, Entry> = Map.new()
+        let scratch: Vec<u8> = []
+        let unread = list_bulk(root, mut scratch) { move e => seen.insert(e.name.clone(), e) }?
+        assert unread == 0 && seen.len() == 5
+        let .Some(big) = seen.get_cloned("big") else { fail std.NotFound {} }
+        let .Some(again) = seen.get_cloned("again") else { fail std.NotFound {} }
+        let .Some(small) = seen.get_cloned("small") else { fail std.NotFound {} }
+        assert big.kind == .File && big.len == 100_000 && big.alloc >= 100_000 && big.alloc < 200_000
+        assert big.nlink > 1 && big.ino == again.ino && big.ino != 0 && small.ino != big.ino
+        assert small.mtime == 1_577_836_800 && small.dev == (device_of(root) ?? 0)
+        assert changed_of(std.sys.Fs.lstat("$root/big")?) == big.changed && std.sys.Fs.lstat("$root/big")?.inode == big.ino
+        let kinds = [seen.get_cloned("sub é"), seen.get_cloned("link")]
+        assert kinds[0] is .Some(d) && d.kind == .Dir
+        assert kinds[1] is .Some(l) && l.kind == .Link
+        // what isn't a folder fails
+        assert (try list_bulk("$root/none", mut scratch) { move _e => {} }).is_err()
+    }
+}
+
+test "the startup disk is there, with its size and a name" {
+    provide { std.sys.Host, DiskSys } {
+        let all = volumes()
+        assert !all.is_empty() && is_startup(all[0].path) && is_volume_root(all[0].path)
+        assert all[0].space.total > all[0].space.available && !all[0].name().is_empty()
+        assert program_path().contains("/") && std.sys.Fs.exists(program_path())?
+        assert (std.sys.Fs.exists(home()) ?? false) && (std.sys.Fs.exists(temp_dir()) ?? false)
+    }
+}
+
+test "mounts on Linux: disks, and nothing twice" {
+    let m = parse_mounts("""
+        sysfs /sys sysfs rw 0 0
+        /dev/nvme0n1p2 / ext4 rw 0 0
+        /dev/nvme0n1p1 /boot/efi vfat rw 0 0
+        /dev/loop3 /snap/core/1 squashfs ro 0 0
+        tmpfs /run tmpfs rw 0 0
+        /dev/sda1 /run/media/me/My\\040Disk exfat rw 0 0
+        /dev/sda1 /mnt/again exfat rw 0 0
+        /dev/sdb1 /data btrfs rw 0 0
+        /dev/sdb1 /backup btrfs rw 0 0
+        nas:/share /mnt/nas nfs4 rw 0 0
+        """)
+    let paths: Vec<str> = [x.path.clone() for x in m]
+    let want: Vec<str> = ["/", "/run/media/me/My Disk", "/data", "/backup", "/mnt/nas"]
+    assert paths == want
+    assert parse_mounts("overlay / overlay rw 0 0")[0].path == "/"
+    assert unescape("a\\134b\\0") == "a\\b\\0"
+    // as `stat` counts them: /dev/nvme0n1p2
+    assert device_number(259, 2) == 0x10302 && device_number(8, 300) == 0x10082c
+}
+
+/// One FILE_ID_BOTH_DIR_INFO.
+fn made(attrs: u32, tag: u32, name: str) -> Option<Entry> {
+    let b: Vec<u8> = []
+    for n in [0u64, 0, 0, TO_1970 + 15_778_368_000_000_000, 0, 5_000_000_000, 4_096] { b.push_u64_le(n) }
+    let units = std.utf16.utf8_to_utf16(name)
+    for n in [attrs, units.len().to_u32() * 2, tag] { b.push_u32_le(n) }
+    while b.len() < 96 { b.push(0) }
+    b.push_u64_le(77)
+    for u in units {
+        b.push((u & 0xff).to_u8())
+        b.push((u >> 8).to_u8())
+    }
+    dir_entry(b, true, 67).0
+}
+
+test "what a folder on Windows holds, as the system writes it" {
+    let .Some(f) = made(0x20, 0, "猫.jpg") else { assert false; return }
+    assert f.name == "猫.jpg" && f.kind == .File && f.len == 5_000_000_000 && f.alloc == 4_096 && f.ino == 77 && f.dev == 67
+    assert f.mtime == 1_577_836_800 && f.changed == 1_577_836_800_000_000_000
+    assert made(0x10, 0, "..").is_none()
+    assert made(0x10, 0, "dir") is .Some(d) && d.kind == .Dir
+    // a junction, a folder of OneDrive's that is here, one that is not, and a file that is not
+    assert made(0x410, 0xa000_0003, "j") is .Some(j) && j.kind == .Link
+    assert made(0x410, 0x9000_001a, "here") is .Some(h) && h.kind == .Dir
+    assert made(0x40410, 0x9000_001a, "away") is .Some(a) && a.kind == .Other
+    assert made(0x400420, 0x9000_001a, "online") is .Some(o) && o.kind == .File && o.dataless && o.alloc == 0
+}
+
+test "paths of Windows, both ways" {
+    assert inside_windows("c:\\Users\\me") == "C:/Users/me" && inside_windows("D:") == "D:/" && inside_windows("D:\\") == "D:/"
+    assert inside_windows("\\\\?\\C:\\a b") == "C:/a b" && inside_windows("\\\\?\\UNC\\nas\\x\\y") == "//nas/x/y"
+    assert long_path("C:/a/b") == "\\\\?\\C:\\a\\b" && long_path("//nas/x") == "\\\\?\\UNC\\nas\\x"
+    assert drive_id("C:/a") == drive_id("C:/") && drive_id("C:/") != drive_id("D:/")
+    assert drive_id("//nas/x/a") == drive_id("//NAS/X/b") && drive_id("//nas/x") != drive_id("//nas/y")
+    assert is_drive("C:/") && !is_drive("C:/a") && !is_drive("/")
+}

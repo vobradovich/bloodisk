@@ -1,4 +1,5 @@
-/// Small pictures and details of files, asked of Quick Look and Spotlight in the background.
+/// Small pictures and details of files, made in the background: by Quick Look and Spotlight on a
+/// Mac, elsewhere from the common image formats.
 namespace bloodisk.dupes
 
 pub struct Pixels { pub w: u64, pub h: u64, pub rgba: Vec<u8> }
@@ -40,8 +41,14 @@ pub fn serve_previews(out: Mutex<Vec<Preview>>, asks: std.sync.Channel<Ask>, tem
     let _ = std.tasks.for_n_bounded(2, 2) { _ =>
         loop {
             let a = asks.recv() catch { std.sync.ChannelClosed { .. } => break }
-            let picture = quick_look(a, temp)
-            let facts = if a.large { spotlight(a.path) } else { Facts {} }
+            let facts = Facts {}
+            let picture: Option<Pixels> = .None
+            if std.os.macos() {
+                picture = quick_look(a, temp)
+                if a.large { facts = spotlight(a.path) }
+            } else {
+                picture = read_picture(a, mut facts)
+            }
             out.with { mut o => o.push(Preview { id: a.id, large: a.large, picture: std.mem.take(mut picture), facts: std.mem.replace(mut facts, Facts {}) }) }
         }
         true
@@ -52,7 +59,7 @@ pub fn serve_previews(out: Mutex<Vec<Preview>>, asks: std.sync.Channel<Ask>, tem
 /// Reads anything the Finder can show: HEIC, RAW and videos too.
 fn quick_look(a: Ask, temp: str) -> Option<Pixels> needs { std.sys.Fs, std.sys.Process } {
     let .Ok(st) = try std.sys.Fs.lstat(a.path) else { return .None }
-    if st.changed.ns != a.changed { return .None }
+    if bloodisk.platform.changed_of(st) != a.changed { return .None }
     let dir = "$temp/${a.id}-${if a.large { "l" } else { "s" }}"
     if (try std.sys.Fs.make_dir_all(dir)).is_err() { return .None }
     let size = if a.large { LARGE } else { SMALL * 2 }
@@ -64,6 +71,30 @@ fn quick_look(a: Ask, temp: str) -> Option<Pixels> needs { std.sys.Fs, std.sys.P
     let .Some(bytes) = png else { return .None }
     let .Ok(full) = try image.decode(bytes, image.Caps.default()) else { return .None }
     if a.large { return .Some(Pixels { w: full.w.to_u64(), h: full.h.to_u64(), rgba: std.mem.take(mut full.pixels) }) }
+    thumb(full)
+}
+
+/// Files read for a picture of them, at most.
+const LARGEST_READ: u64 = 67_108_864
+
+/// A picture out of the file itself: JPEG, PNG, WebP, GIF, BMP, TIFF.
+fn read_picture(a: Ask, mut facts: Facts) -> Option<Pixels> needs { std.sys.Fs } {
+    if Media.of(file_name(a.path)) != .Photo { return .None }
+    let .Ok(st) = try std.sys.Fs.lstat(a.path) else { return .None }
+    if bloodisk.platform.changed_of(st) != a.changed || st.len > LARGEST_READ { return .None }
+    let .Ok(bytes) = try std.sys.Fs.read(a.path) else { return .None }
+    let .Ok(full) = try image.decode(bytes, image.Caps.default()) else { return .None }
+    if full.w == 0 || full.h == 0 { return .None }
+    facts.dims = .Some(Size { w: full.w.to_u64(), h: full.h.to_u64() })
+    if !a.large { return thumb(full) }
+    let longest = std.num.max(full.w, full.h)
+    if longest <= LARGE { return .Some(Pixels { w: full.w.to_u64(), h: full.h.to_u64(), rgba: std.mem.take(mut full.pixels) }) }
+    let (w, h) = (std.num.max(full.w.to_u64() * LARGE.to_u64() / longest.to_u64(), 1u64), std.num.max(full.h.to_u64() * LARGE.to_u64() / longest.to_u64(), 1u64))
+    let .Ok(fit) = try image.resize(full, w.to_u32(), h.to_u32()) else { return .None }
+    .Some(Pixels { w, h, rgba: std.mem.take(mut fit.pixels) })
+}
+
+fn thumb(full: image.Image) -> Option<Pixels> {
     let square = middle(full)
     let .Ok(small) = try image.resize(square, SMALL, SMALL) else { return .None }
     .Some(Pixels { w: SMALL.to_u64(), h: SMALL.to_u64(), rgba: std.mem.take(mut small.pixels) })

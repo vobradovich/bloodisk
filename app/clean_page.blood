@@ -12,6 +12,7 @@ fn clean_list_place(s: App) -> ui.Rect {
 fn what_label(s: App, w: bloodisk.clean.What) -> str {
     match w {
         .Cache => s.lang.tr("Caches")
+        .Temp => s.lang.tr("Temporary files")
         .Logs => s.lang.tr("Logs")
         .Crash => s.lang.tr("Crash reports")
         .Build => s.lang.tr("Build output and dependencies")
@@ -22,6 +23,7 @@ fn what_label(s: App, w: bloodisk.clean.What) -> str {
 fn what_note(s: App, w: bloodisk.clean.What) -> str {
     match w {
         .Cache => s.lang.tr("Apps download or make these again when they need them")
+        .Temp => s.lang.tr("Left behind by installers and apps")
         .Logs => s.lang.tr("Records apps keep of what they did")
         .Crash => s.lang.tr("Saved when an app quit unexpectedly")
         .Build => s.lang.tr("Made again when you build or install the project")
@@ -60,10 +62,10 @@ fn clean_places(s: App, th: bloodisk.theme.Theme, mut hots: Vec<bloodisk.pen.Hot
         let r = bloodisk.pen.at(b.x, y, b.w, 64.0)
         let over = bloodisk.pen.hovering(mut v, "clean-disk", i)
         bloodisk.pen.framed(mut v, r, 10.0, if over { th.surface_hi.ink(0.8) } else { th.surface.ink(0.8) }, 1.0, if over { th.stroke.mix(th.accent, 0.5).ink(1.0) } else { th.stroke.ink(0.6) })
-        bloodisk.pen.icon(mut v, if m.path == "/" { .Disk } else { .External }, r.x + 32.0, y + 32.0, 22.0, th.accent.ink(1.0))
+        bloodisk.pen.icon(mut v, if bloodisk.platform.is_startup(m.path) { .Disk } else { .External }, r.x + 32.0, y + 32.0, 22.0, th.accent.ink(1.0))
         bloodisk.pen.line(mut v, r.x + 64.0, y + 22.0, .Left, s.volume_name(m), bloodisk.pen.bold(14.0), th.text.ink(1.0))
         let free = s.lang.fill("{size} free", [("size", bloodisk.tree.fmt_size(m.space.available))])
-        let sub = bloodisk.pen.fit(mut v, "$free · ${bloodisk.tree.fmt_size(m.space.total)} · ${m.path}", SMALL, r.w - 200.0, false)
+        let sub = bloodisk.pen.fit(mut v, "$free · ${bloodisk.tree.fmt_size(m.space.total)} · ${bloodisk.platform.native(m.path)}", SMALL, r.w - 200.0, false)
         bloodisk.pen.line(mut v, r.x + 64.0, y + 42.0, .Left, sub, SMALL, th.text_dim.ink(1.0))
         action_button(mut v, th, "clean-disk-scan", bloodisk.pen.at(r.x + r.w - 124.0, y + 16.0, 110.0, 32.0), s.lang.tr("Scan"), .Some(.Search), false)
         hot(mut hots, "clean-disk", i, r, s.volume_name(m), .OpenVolume { ix: i })
@@ -110,7 +112,8 @@ fn clean_head(s: App, th: bloodisk.theme.Theme, mut hots: Vec<bloodisk.pen.Hot<M
     if label_room > 40.0 { bloodisk.pen.line(mut v, x - 10.0, y + 17.0, .Right, bloodisk.pen.fit(mut v, label, SMALL, label_room, false), SMALL, th.text_dim.ink(1.0)) }
     choices(mut v, th, mut hots, "clean-age", x, y, ages, s.clean.age) { ix => .Clean { msg: .Age { ix } } }
 
-    let note = bloodisk.pen.fit(mut v, s.lang.tr("Bloodisk doesn't delete anything: show an item in Finder to remove it yourself."), SMALL, b.w, false)
+    let words = if std.os.macos() { s.lang.tr("Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.") } else { s.lang.tr("Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.") }
+    let note = bloodisk.pen.fit(mut v, words, SMALL, b.w, false)
     bloodisk.pen.line(mut v, b.x + b.w / 2.0, b.y + b.h - 9.0, .Center, note, SMALL, th.text_faint.ink(1.0))
 }
 
@@ -228,7 +231,7 @@ fn clean_row(s: App, th: bloodisk.theme.Theme, i: u64, y: f32, w: f32, mut hots:
     }
     if over || copied {
         row_button(mut v, th, "clean-reveal", i, .Folder, right - 16.0, mid)
-        clean_hot(mut hots, "clean-reveal", i, bloodisk.pen.at(right - 29.0, mid - 13.0, 26.0, 26.0), s.lang.tr("Reveal in Finder"), .Reveal { item: i })
+        clean_hot(mut hots, "clean-reveal", i, bloodisk.pen.at(right - 29.0, mid - 13.0, 26.0, 26.0), reveal_label(s), .Reveal { item: i })
         row_button(mut v, th, "clean-copy", i, if copied { .Check } else { .Copies }, right - 44.0, mid)
         clean_hot(mut hots, "clean-copy", i, bloodisk.pen.at(right - 57.0, mid - 13.0, 26.0, 26.0), if copied { s.lang.tr("Path copied") } else { s.lang.tr("Copy path") }, .Copy { item: i })
     }
@@ -239,7 +242,7 @@ fn clean_row(s: App, th: bloodisk.theme.Theme, i: u64, y: f32, w: f32, mut hots:
     if !view.back.is_empty() { facts.push(" · ↻ ${view.back}") }
     if view.days is .Some(d) { if d >= 30 { facts.push(" · ${s.lang.fill("unchanged for {n} days", [("n", bloodisk.tree.fmt_count(d))])}") } }
     let facts_w = if facts.is_empty() { 0.0 } else { bloodisk.pen.width(mut v, facts, bloodisk.pen.regular(11.0)) }
-    let folder = bloodisk.pen.fit(mut v, view.folder, bloodisk.pen.regular(11.0), (room - facts_w).max(60.0), true)
+    let folder = bloodisk.pen.fit(mut v, bloodisk.platform.native(view.folder), bloodisk.pen.regular(11.0), (room - facts_w).max(60.0), true)
     bloodisk.pen.line(mut v, r.x + 40.0, mid + 9.0, .Left, "$folder$facts", bloodisk.pen.regular(11.0), th.text_faint.ink(1.0))
 }
 

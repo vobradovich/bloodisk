@@ -381,5 +381,6 @@
   "Days unchanged": "أيام دون تغيير",
   "unchanged for {n} days": "دون تغيير منذ {n} يومًا",
   "Nothing matches the filters": "لا شيء يطابق عوامل التصفية",
-  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "لا يحذف Bloodisk أي شيء: اعرض العنصر في Finder لإزالته بنفسك."
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "لا يحذف Bloodisk أي شيء: اعرض العنصر في Finder لإزالته بنفسك.",
+  "Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.": "لا يحذف Bloodisk أي شيء: اعرض العنصر في مدير الملفات لإزالته بنفسك."
 }

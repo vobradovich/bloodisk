@@ -11,7 +11,8 @@ fn shell(s: App, mut sh: ui.app.Shell<ui.app.Main, Msg>) {
         kind: .Standard {
             initial_size: ui.Size.new(1180.0, 760.0)
             min: .Some(ui.Size.new(MIN_W, MIN_H))
-            toolbar: .Unified {}
+            // only on a Mac do the window's buttons sit in the page
+            toolbar: if std.os.macos() { .Unified {} } else { .None }
         }
         theme: if s.theme.dark { .Dark } else { .Light }
     }
@@ -19,12 +20,14 @@ fn shell(s: App, mut sh: ui.app.Shell<ui.app.Main, Msg>) {
     sh.on_change { info => Msg.Resize { w: info.w, h: info.h } }
     // timers only while there is something to follow or move: an idle window uses no CPU
     if s.is_busy() || s.dupes.running || s.dupes.waiting > 0 { sh.every("scan", std.time.millis(if s.dupes.walking { 33 } else { 100 }), .Tick) }
+    if s.picking.is_some() { sh.every("pick", std.time.millis(150), .PickCheck) }
     if s.waiting.is_some() { sh.every("access", std.time.millis(1000), .AccessCheck) }
     if s.moving && s.screen == .Scan { sh.every("frame", std.time.millis(16), .Frame) }
 }
 
 /// Runs the app, scanning `folder` first when it isn't empty. Returns the exit status.
 pub fn run(folder: str) -> u8 needs { Needs, ui.WindowHost, std.tasks.Tasks } {
+    bloodisk.platform.prefer_x11()
     let start = App.new()
     start.guide = true
     beside(start, folder) { mut s, tree, link, commands, dupes, found, compare, previews, asks =>
@@ -42,7 +45,7 @@ pub fn run(folder: str) -> u8 needs { Needs, ui.WindowHost, std.tasks.Tasks } {
             opened = true
             take_previews(mut r, mut s, previews)
             let clip = std.mem.replace(mut s.clip, Option<str>.None)
-            if clip is .Some(words) { let _ = r.with_window(ui.app.MAIN) { mut w => { let _ = w.clipboard_write(words) } } }
+            if clip is .Some(words) { let _ = r.with_window(ui.app.MAIN) { mut w => { let _ = w.clipboard_write(bloodisk.platform.native(words)) } } }
         }
         0
     }
@@ -62,7 +65,7 @@ pub fn beside(start: App, folder: str, body: (mut App, Mutex<bloodisk.tree.Tree>
     let compare = std.sync.Channel.new<bloodisk.dupes.Command>(0)
     let previews = Mutex.new(Vec.new<bloodisk.dupes.Preview>())
     let asks = std.sync.Channel.new<bloodisk.dupes.Ask>(0)
-    let temp = std.path.join(std.sys.Env.var("TMPDIR") ?? "/tmp", "bloodisk-previews-${std.sys.Clock.wall().ns}")
+    let temp = std.path.join(bloodisk.platform.temp_dir(), "bloodisk-previews-${std.sys.Clock.wall().ns}")
     if !folder.is_empty() { s.start(link, s.goal_for(folder)) }
     s.send(commands, compare, asks)
     let status: u8 = 0

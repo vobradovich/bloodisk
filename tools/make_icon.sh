@@ -16,3 +16,16 @@ for n in 16 32 128 256 512; do
     sips -z $((n * 2)) $((n * 2)) "$T/full.png" --out "$T/Bloodisk.iconset/icon_${n}x$n@2x.png" >/dev/null
 done
 iconutil -c icns "$T/Bloodisk.iconset" -o Bloodisk.icns
+# for Windows: a list of sizes, then the pictures as they are
+for n in 16 32 48; do sips -z $n $n "$T/full.png" --out "$T/$n.png" >/dev/null; done
+python3 - "$T/16.png" "$T/32.png" "$T/48.png" icon-256.png <<'PY'
+import struct, sys
+pictures = [open(p, "rb").read() for p in sys.argv[1:]]
+at = 6 + 16 * len(pictures)
+head = struct.pack("<HHH", 0, 1, len(pictures))
+for p in pictures:
+    w = struct.unpack(">I", p[16:20])[0]
+    head += struct.pack("<BBBBHHII", w % 256, w % 256, 0, 0, 1, 32, len(p), at)
+    at += len(p)
+open("Bloodisk.ico", "wb").write(head + b"".join(pictures))
+PY

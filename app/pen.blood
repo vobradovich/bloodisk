@@ -331,13 +331,18 @@ pub fn font_dir() -> str needs { bloodisk.platform.DiskSys, std.sys.Fs } {
 
 /// The typefaces, or close system ones when the files aren't there.
 pub fn load_fonts<WinId, Msg>(mut r: ui.app.Runner<WinId, Msg>, dir: str) needs { ui.WindowHost } {
-    if dir.is_empty() {
+    if dir.is_empty() && !std.os.macos() {
+        let name = if std.os.windows() { "Segoe UI" } else { "sans-serif" }
+        r.font(REGULAR, name, 0)
+        r.font(BOLD, name, 2)
+        r.font(BRAND, name, 3)
+    } else if dir.is_empty() {
         r.font(REGULAR, "Helvetica Neue", 0)
         r.font(BOLD, "Helvetica Neue", 2)
         r.font(BRAND, "Helvetica Neue", 3)
     } else {
-        r.font(REGULAR, "$dir/Inter-Regular.ttf", 0)
-        r.font(BOLD, "$dir/Inter-SemiBold.ttf", 0)
-        r.font(BRAND, "$dir/Fredoka-SemiBold.ttf", 0)
+        r.font(REGULAR, bloodisk.platform.native("$dir/Inter-Regular.ttf"), 0)
+        r.font(BOLD, bloodisk.platform.native("$dir/Inter-SemiBold.ttf"), 0)
+        r.font(BRAND, bloodisk.platform.native("$dir/Fredoka-SemiBold.ttf"), 0)
     }
 }

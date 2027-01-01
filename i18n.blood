@@ -10,7 +10,7 @@ pub struct Lang {
 pub struct Choice { pub code: str, pub native: str }
 
 /// Resolves "auto" or a code to a language that exists.
-pub fn load(setting: str) -> Lang needs { std.sys.Env, std.sys.Process } {
+pub fn load(setting: str) -> Lang needs { std.sys.Env, std.sys.Process, bloodisk.platform.DiskSys } {
     let code = if setting == "auto" { system_code() } else { setting.clone() }
     let words: Map<str, str> = Map.new()
     for line in table(code).split("\n") {
@@ -21,12 +21,17 @@ pub fn load(setting: str) -> Lang needs { std.sys.Env, std.sys.Process } {
 }
 
 /// Apps opened from the Finder have no LANG: macOS is asked for its preferred languages.
-fn system_code() -> str needs { std.sys.Env, std.sys.Process } {
+fn system_code() -> str needs { std.sys.Env, std.sys.Process, bloodisk.platform.DiskSys } {
+    if std.os.windows() {
+        let name = bloodisk.platform.locale()
+        return if name.len() >= 2 && name.is_char_boundary(2) { name[..2].clone() } else { "en" }
+    }
     for name in ["LC_ALL", "LC_MESSAGES", "LANG"] {
         if std.sys.Env.var(name) is .Some(v) {
             if v.len() >= 2 && !v.starts_with("C") && v != "POSIX" { return v[..2].clone() }
         }
     }
+    if !std.os.macos() { return "en" }
     let cmd = std.sys.Command { args: ["read", "-g", "AppleLanguages"], ..std.sys.command("/usr/bin/defaults") }
     let out = std.sys.Process.run(cmd) catch { std.sys.IoError { .. } | std.sys.Nonzero { .. } => return "en" }
     let parts = out.stdout.split("\"")

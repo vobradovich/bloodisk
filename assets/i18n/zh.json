@@ -381,5 +381,6 @@
   "Days unchanged": "未更改天数",
   "unchanged for {n} days": "{n} 天未更改",
   "Nothing matches the filters": "没有符合筛选条件的项目",
-  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk 不会删除任何内容：请在访达中显示项目后自行删除。"
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk 不会删除任何内容：请在访达中显示项目后自行删除。",
+  "Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.": "Bloodisk 不会删除任何内容：请在文件管理器中显示项目后自行删除。"
 }

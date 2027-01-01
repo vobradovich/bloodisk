@@ -21,6 +21,8 @@ pub enum Msg {
     Resize { w: f32, h: f32 }
     OpenVolume { ix: u64 }
     PickFolder
+    /// Has the folder dialog of another program answered?
+    PickCheck
     OpenHome
     GoHome
     Back
@@ -168,6 +170,10 @@ pub struct App {
     pub guide: bool = false
     /// The scan that waits while the guide is shown.
     pub waiting: Option<Goal> = .None
+    /// The folder dialog of another program, where the system has none of its own.
+    pub picking: Option<Picking> = .None
+    /// There is no such program.
+    pub no_picker: bool = false
     pub show_settings: bool = false
     pub settings_scroll: f32 = 0.0
     pub language_picker: bool = false
@@ -192,7 +198,7 @@ pub fn App.new() -> App needs { Needs } {
         theme: bloodisk.theme.by_name(settings.theme)
         lang: bloodisk.i18n.load(settings.language)
         volumes: bloodisk.platform.volumes()
-        home: std.sys.Env.var("HOME") ?? "/"
+        home: bloodisk.platform.home()
         year: std.time.civil_from_days(std.sys.Clock.wall().ns / 86_400_000_000_000).year.to_i64()
         settings
     }
@@ -205,9 +211,7 @@ pub fn App.chart_size(s: App) -> ui.Size {
     ui.Size { w: (s.w - s.panel_width() - 24.0).max(120.0), h: (s.h - TOP - 12.0).max(120.0) }
 }
 
-pub fn App.volume_name(s: App, m: bloodisk.platform.Mount) -> str {
-    if m.path == "/" { "Macintosh HD" } else { std.path.file_name(m.path) ?? m.path.clone() }
-}
+pub fn App.volume_name(s: App, m: bloodisk.platform.Mount) -> str { m.name() }
 
 /// Starts scanning a folder or volume and shows it.
 pub fn App.open(mut s: App, link: bloodisk.hub.Link, path: str, title: str) needs { Needs } {
@@ -452,33 +456,6 @@ fn App.advance(mut s: App, now: u64) {
     }
 }
 
-/// Opens a file, folder or web page the way a double click would.
-fn open_with_system(what: str) needs { std.sys.Process, std.sys.Stdio } {
-    let done: Option<std.sys.Output> = try std.sys.Process.run(std.sys.Command { args: [what.clone()], ..std.sys.command("/usr/bin/open") })
-    if done.is_none() { std.sys.Stdio.eprintln("bloodisk: can't open $what") }
-}
-
-fn App.pick_folders(s: App, title: str, several: bool) -> Vec<str> needs { Needs } {
-    let options = ui.desktop.OpenFileOptions { title: .Some(title.clone()), can_choose_files: false, can_choose_directories: true, allows_multiple: several }
-    let picked = ui.desktop.Host.open_files(options) catch { e => {
-        std.sys.Stdio.eprintln("bloodisk: no folder dialog: ${problem(e)}")
-        .None
-    } }
-    picked ?? []
-}
-
-fn App.reveal(s: App, path: str) needs { Needs } {
-    if path.is_empty() { return }
-    ui.desktop.reveal_file(path) catch { e => std.sys.Stdio.eprintln("bloodisk: can't show $path: ${problem(e)}") }
-}
-
-fn problem(e: ui.desktop.Error) -> str {
-    match e {
-        .Unsupported => "not supported here"
-        .InvalidUrl { message } | .InvalidInput { message } | .Failed { message } => message.clone()
-    }
-}
-
 pub fn update(mut s: App, move msg: Msg, tree: Mutex<bloodisk.tree.Tree>, link: bloodisk.hub.Link, dupes: bloodisk.dupes.Link) needs { Needs } {
     let now = std.perf.now_ns()
     match msg {
@@ -502,6 +479,15 @@ pub fn update(mut s: App, move msg: Msg, tree: Mutex<bloodisk.tree.Tree>, link: 
             let title = s.lang.tr("Choose a folder to scan")
             let paths = s.pick_folders(title, false)
             if paths.len() > 0 { s.start(link, s.goal_for(paths[0])) }
+        }
+        .PickCheck => {
+            if s.picked() is .Some((paths, several)) {
+                if several {
+                    for p in paths { s.dupes.add_place(bloodisk.dupes.Place { label: bloodisk.dupes.file_name(p), path: p.clone() }, dupes) }
+                } else if paths.len() > 0 {
+                    s.start(link, s.goal_for(paths[0]))
+                }
+            }
         }
         .OpenHome => s.start(link, folder_goal(s.home))
         .GoHome => {

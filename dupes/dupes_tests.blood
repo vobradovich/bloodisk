@@ -45,9 +45,7 @@ test "one copy is always elected, and rules and libraries protect" {
     assert l.marked() == 0
 }
 
-fn sh(script: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } {
-    let _ = std.sys.Process.run(std.sys.Command { args: ["-c", script.clone()], ..std.sys.command("/bin/sh") })?
-}
+fn sh(script: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } { bloodisk.platform.sh(script)? }
 
 fn compared(roots: [str], exact: bool) -> Vec<Group> needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
     let found = Mutex.new(Vec.new<Group>())
@@ -71,10 +69,10 @@ test "finds copies whatever their name, and only those" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-dupes")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
+        let root = bloodisk.platform.inside(dir.path())
         // copies: big under two names, small three times (one a clone); not copies: same size but
         // other content, a hard link, tiny files, what is in node_modules or an app
-        sh("cd '$root' && mkdir -p a b/node_modules b/X.app && dd if=/dev/urandom of=a/big bs=1000 count=900 2>/dev/null && cp a/big b/renamed && dd if=/dev/urandom of=b/other bs=1000 count=900 2>/dev/null && dd if=/dev/urandom of=a/small bs=1000 count=70 2>/dev/null && cat a/small > b/small && cp -c a/small a/clone && ln a/small b/hard && printf x > a/t && printf x > b/t && cp a/big b/node_modules/big && cp a/big b/X.app/big")?
+        sh("cd '$root' && mkdir -p a b/node_modules b/X.app && dd if=/dev/urandom of=a/big bs=1000 count=900 2>/dev/null && cp a/big b/renamed && dd if=/dev/urandom of=b/other bs=1000 count=900 2>/dev/null && dd if=/dev/urandom of=a/small bs=1000 count=70 2>/dev/null && cat a/small > b/small && ${bloodisk.platform.CLONE} a/small a/clone && ln a/small b/hard && printf x > a/t && printf x > b/t && cp a/big b/node_modules/big && cp a/big b/X.app/big")?
         for exact in [false, true] {
             let g = compared(["$root/a", "$root/b"], exact)
             assert g.len() == 2
@@ -82,7 +80,7 @@ test "finds copies whatever their name, and only those" {
             assert g[1].size == 70_000 && g[1].copies.len() == 3
             let shared: u64 = 0
             for c in g[1].copies { if c.shares { shared += 1 } }
-            assert shared == 2
+            assert shared == if std.os.macos() { 2 } else { 0 }
             // overlapping places list nothing twice
             assert compared([root.clone(), "$root/a"], exact).len() == 2
         }
@@ -93,7 +91,7 @@ test "exact mode tells apart what samples can't" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-exact")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
+        let root = bloodisk.platform.inside(dir.path())
         let size: u64 = 6_291_456
         let spot = (size - CHUNK) * 3 / (spots(size) + 1)
         let base = Vec.filled<u8>(size, 7)
@@ -123,10 +121,12 @@ test "patterns see characters, and odd ones take no longer than others" {
 }
 
 test "a changed file is read again even when its date says otherwise" {
+    // the date is all there is to compare there
+    if std.os.windows() { return }
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-again")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
+        let root = bloodisk.platform.inside(dir.path())
         sh("cd '$root' && dd if=/dev/zero of=a bs=65536 count=1 2>/dev/null && cat a > b && touch -t 202501010000.00 b")?
         let found = Mutex.new(Vec.new<Group>())
         let known = Mutex.new(Map.new<Known, str>())
@@ -145,10 +145,10 @@ test "a file replaced after it was listed isn't fingerprinted" {
     provide { std.sys.Host } {
         let dir = std.r#test.TempDir.with_prefix("sqd-swap")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let path = "${dir.path()}/f"
+        let path = "${bloodisk.platform.inside(dir.path())}/f"
         sh("dd if=/dev/zero of='$path' bs=65536 count=1 2>/dev/null")?
         let st = std.sys.Fs.lstat(path)?
-        let f = File { path: path.clone(), place: 0, size: st.len, mtime: 0, changed: st.changed.ns, dev: 0, ino: st.inode, clone_id: 0 }
+        let f = File { path: path.clone(), place: 0, size: st.len, mtime: 0, changed: bloodisk.platform.changed_of(st), dev: 0, ino: st.inode, clone_id: 0 }
         let link = Link.new()
         let now: Option<str> = try fingerprint(f, .Full, link.counters)
         assert now.is_some()

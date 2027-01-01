@@ -381,5 +381,6 @@
   "Days unchanged": "অপরিবর্তিত দিন",
   "unchanged for {n} days": "{n} দিন ধরে অপরিবর্তিত",
   "Nothing matches the filters": "ফিল্টারের সাথে কিছুই মেলে না",
-  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk কিছুই মোছে না: কোনো আইটেম নিজে সরাতে সেটি Finder-এ দেখান।"
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk কিছুই মোছে না: কোনো আইটেম নিজে সরাতে সেটি Finder-এ দেখান।",
+  "Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.": "Bloodisk কিছুই মোছে না: কোনো আইটেম নিজে সরাতে সেটি ফাইল ম্যানেজারে দেখান।"
 }

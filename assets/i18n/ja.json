@@ -381,5 +381,6 @@
   "Days unchanged": "変更なしの日数",
   "unchanged for {n} days": "{n} 日間変更なし",
   "Nothing matches the filters": "フィルタに一致する項目はありません",
-  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk は何も削除しません。項目を Finder に表示して、ご自身で削除してください。"
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk は何も削除しません。項目を Finder に表示して、ご自身で削除してください。",
+  "Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.": "Bloodisk は何も削除しません。項目をファイルマネージャに表示して、ご自身で削除してください。"
 }

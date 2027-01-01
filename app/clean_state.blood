@@ -64,7 +64,7 @@ pub struct Clean {
     pub copied: Option<u64> = .None
     // what the list shows, worked out by `refresh`
     pub lines: Vec<CleanLine> = []
-    pub sums: [CleanSum; 5] = [CleanSum {}; 5]
+    pub sums: [CleanSum; 6] = [CleanSum {}; 6]
     pub total: CleanSum = CleanSum {}
     /// Of everything, whatever the filters.
     pub all: u64 = 0
@@ -79,12 +79,12 @@ fn Clean.accepts(c: Clean, i: u64) -> bool {
 
 pub fn Clean.refresh(mut c: Clean) {
     c.lines = []
-    c.sums = [CleanSum {}; 5]
+    c.sums = [CleanSum {}; 6]
     c.total = CleanSum {}
     c.all = 0
     for i in c.items { c.all += i.size }
     let y: f32 = 0.0
-    for k in 0..5u64 {
+    for k in 0..6u64 {
         let shown: Vec<u64> = []
         for i in 0..c.items.len() {
             if c.items[i].what != bloodisk.clean.KINDS[k] || !c.accepts(i) { continue }

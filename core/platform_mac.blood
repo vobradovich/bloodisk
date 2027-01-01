@@ -1,0 +1,228 @@
+/// macOS: allocated sizes, clone ids, volumes and mounts.
+namespace bloodisk.platform
+
+const O_DIRECTORY: i32 = 0x100000
+const O_CLOEXEC: i32 = 0x1000000
+
+const ATTR_BIT_MAP_COUNT: u32 = 5
+const CMN_NAME: u32 = 0x1
+const CMN_DEVID: u32 = 0x2
+const CMN_OBJTYPE: u32 = 0x8
+const CMN_MODTIME: u32 = 0x400
+const CMN_CHGTIME: u32 = 0x800
+const CMN_FLAGS: u32 = 0x40000
+const CMN_FILEID: u32 = 0x2000000
+const CMN_ERROR: u32 = 0x20000000
+const CMN_RETURNED: u32 = 0x80000000
+const DIR_MOUNTSTATUS: u32 = 0x4
+const FILE_LINKCOUNT: u32 = 0x1
+const FILE_ALLOCSIZE: u32 = 0x4
+const FILE_DATALENGTH: u32 = 0x200
+const VOL_INFO: u32 = 0x80000000
+const VOL_SPACEUSED: u32 = 0x800000
+/// "Extended common" attributes, asked for in the fork field.
+const OPT_CMN_EXTENDED: u64 = 0x20
+const EXT_CLONEID: u32 = 0x100
+const EXT_FLAGS: u32 = 0x200
+const EF_SHARES_ALL_BLOCKS: u64 = 0x40
+/// File Provider placeholder: the data is online only.
+const SF_DATALESS: u32 = 0x40000000
+
+const VREG: u32 = 1
+const VDIR: u32 = 2
+const VLNK: u32 = 5
+
+const STATFS_BYTES: u64 = 2168
+
+fn attr_list(common: u32, vol: u32, dir: u32, file: u32, fork: u32) -> Vec<u8> {
+    let out = Vec.with_capacity<u8>(24)
+    for word in [ATTR_BIT_MAP_COUNT, common, vol, dir, file, fork] { out.push_u32_le(word) }
+    out
+}
+
+/// Lists a folder with `getattrlistbulk`: names, types, allocated sizes and ids of many entries
+/// per call instead of one `lstat` per file.
+fn list_mac(path: str, mut scratch: Vec<u8>, visit: (move Entry) -> ()) -> u64 needs { DiskSys } fails { std.os.Errno } {
+    if !(std.os.target() is .MacOs) { return 0 }
+    let common = CMN_RETURNED | CMN_NAME | CMN_DEVID | CMN_OBJTYPE | CMN_MODTIME | CMN_CHGTIME | CMN_FLAGS | CMN_FILEID | CMN_ERROR
+    let file = FILE_LINKCOUNT | FILE_ALLOCSIZE | FILE_DATALENGTH
+    let fd = DiskSys.open_dir(c_path(path), O_DIRECTORY | O_CLOEXEC)?
+    defer { let _ = DiskSys.close(fd) }
+    let attrs = attr_list(common, 0, DIR_MOUNTSTATUS, file, EXT_CLONEID | EXT_FLAGS)
+    let options = OPT_CMN_EXTENDED
+    let unread: u64 = 0
+    let started = false
+    loop {
+        let got = try DiskSys.list_bulk(fd, mut attrs, mut scratch, options)
+        match got {
+            .Ok(n) => {
+                if n == 0 { return unread }
+                started = true
+                let off: u64 = 0
+                for _ in 0..n {
+                    let len = std.bytes.load_u32_le(scratch, off).to_u64()
+                    let entry = parse_entry(scratch.view_of()[off..off + len])
+                    if move entry is .Some(e) { visit(move e) } else { unread += 1 }
+                    off += len
+                }
+            }
+            .Err(e) => {
+                // a file system that refuses the clone attributes: list without them
+                if options == 0 || started || e.code != std.os.EINVAL { fail e }
+                options = 0
+                attrs = attr_list(common, 0, DIR_MOUNTSTATUS, file, 0)
+            }
+        }
+    }
+}
+
+/// Reads the attributes of one entry in the order the kernel packs them.
+@derive(Copy)
+struct Fields { at: u64 }
+
+fn Fields.word(mut f: Fields, e: [u8], present: bool) -> u32 {
+    if !present || f.at + 4 > e.len() { return 0 }
+    let v = std.bytes.load_u32_le(e, f.at)
+    f.at += 4
+    v
+}
+
+fn Fields.long(mut f: Fields, e: [u8], present: bool) -> u64 {
+    if !present || f.at + 8 > e.len() { return 0 }
+    let v = std.bytes.load_u64_le(e, f.at)
+    f.at += 8
+    v
+}
+
+/// `.None` when the kernel could not read the entry.
+fn parse_entry(e: [u8]) -> Option<Entry> {
+    let common = std.bytes.load_u32_le(e, 4)
+    let dir = std.bytes.load_u32_le(e, 12)
+    let file = std.bytes.load_u32_le(e, 16)
+    let ext = std.bytes.load_u32_le(e, 20)
+    // the name is an (offset, length) pair, the offset counted from the pair
+    let name_at = 24 + std.bytes.load_u32_le(e, 24).to_u64()
+    let name_end = std.num.min(name_at + std.bytes.load_u32_le(e, 28).to_u64(), e.len())
+    let f = Fields { at: 32 }
+    let dev = f.word(e, common & CMN_DEVID != 0)
+    let objtype = f.word(e, common & CMN_OBJTYPE != 0)
+    let mtime = f.long(e, common & CMN_MODTIME != 0).to_i64()
+    let _ = f.long(e, common & CMN_MODTIME != 0)
+    let changed_s = f.long(e, common & CMN_CHGTIME != 0).to_i64()
+    let changed_ns = f.long(e, common & CMN_CHGTIME != 0).to_i64()
+    let flags = f.word(e, common & CMN_FLAGS != 0)
+    let ino = f.long(e, common & CMN_FILEID != 0)
+    if f.word(e, common & CMN_ERROR != 0) != 0 { return .None }
+    let mount = f.word(e, dir & DIR_MOUNTSTATUS != 0)
+    let nlink = f.word(e, file & FILE_LINKCOUNT != 0)
+    let alloc = f.long(e, file & FILE_ALLOCSIZE != 0)
+    let len = f.long(e, file & FILE_DATALENGTH != 0)
+    let clone_id = f.long(e, ext & EXT_CLONEID != 0)
+    let ext_flags = f.long(e, ext & EXT_FLAGS != 0)
+    let dataless = flags & SF_DATALESS != 0
+    let kind: EntryKind = match objtype {
+        // listing an online-only folder could download it
+        VDIR if dataless => .Other
+        VDIR if mount & 1 != 0 => .MountPoint
+        VDIR => .Dir
+        VREG => .File
+        VLNK => .Link
+        _ => .Other
+    }
+    .Some(Entry {
+        name: c_text(e[name_at..name_end])
+        kind
+        alloc: if dataless { 0 } else { alloc }
+        dev
+        ino
+        nlink
+        len
+        mtime
+        changed: changed_s.wrapping_mul(1_000_000_000).wrapping_add(changed_ns)
+        dataless
+        clone_id: if ext_flags & EF_SHARES_ALL_BLOCKS != 0 { clone_id } else { 0 }
+    })
+}
+
+fn space_at(b: [u8], at: u64) -> Space {
+    let block = std.bytes.load_u32_le(b, at).to_u64()
+    Space { total: std.bytes.load_u64_le(b, at + 8) * block, available: std.bytes.load_u64_le(b, at + 24) * block }
+}
+
+fn space_mac(path: str) -> Option<Space> needs { DiskSys } {
+    if !(std.os.target() is .MacOs) { return .None }
+    let b = Vec.filled<u8>(STATFS_BYTES, 0)
+    if (try DiskSys.statfs(c_path(path), mut b)).is_err() { return .None }
+    .Some(space_at(b, 0))
+}
+
+fn mounts_mac() -> Vec<Mount> needs { DiskSys } {
+    let out: Vec<Mount> = []
+    if !(std.os.target() is .MacOs) { return out }
+    let b = Vec.filled<u8>(STATFS_BYTES * 256, 0)
+    let len = b.len().to_i32()
+    let n = DiskSys.getfsstat(mut b, len, 2) ?? 0
+    let v = b.view_of()
+    for i in 0..n.to_u64() {
+        let at = i * STATFS_BYTES
+        out.push(Mount {
+            path: c_text(v[at + 88..at + 1112])
+            device: c_text(v[at + 1112..at + 2136])
+            fs: c_text(v[at + 72..at + 88])
+            space: space_at(v, at)
+        })
+    }
+    out
+}
+
+fn program_mac() -> str needs { DiskSys } {
+    if !(std.os.target() is .MacOs) { return "" }
+    let b = Vec.filled<u8>(4096, 0)
+    let len: u32 = 4096
+    if DiskSys.program_path(mut b, mut len) != 0 { return "" }
+    c_text(b)
+}
+
+/// macOS has no call to ask: opening a file that only Full Disk Access opens is the usual test, and
+/// it never brings up a question.
+fn access_mac() -> bool needs { std.sys.Fs } {
+    let .Ok(fd) = try std.sys.Fs.open("/Library/Application Support/com.apple.TCC/TCC.db", .Read) else { return false }
+    std.sys.Fs.close_quiet(move fd)
+    true
+}
+
+/// The number in `/dev/disk3s1`: volumes of one APFS container share it, and its space.
+fn container(m: Mount) -> str {
+    if m.fs != "apfs" || !m.device.starts_with("/dev/disk") { return "" }
+    let out = ""
+    let rest = m.device[9..].clone()
+    for c in rest.chars() {
+        if c < '0' || c > '9' { break }
+        out.push_scalar(c)
+    }
+    out
+}
+
+/// Parts of a volume's hidden space that have a name: the other mounted volumes of its APFS
+/// container (VM, Preboot, …) take their space from the same pool.
+fn hidden_mac(root: str) -> Vec<bloodisk.tree.Part> needs { DiskSys, std.sys.Fs } {
+    let out: Vec<bloodisk.tree.Part> = []
+    if !(std.os.target() is .MacOs) { return out }
+    let scanned = allowed_devices(root)
+    let all = mounts_mac()
+    let own = ""
+    for m in all { if m.path == root { own = container(m) } }
+    if own.is_empty() { return out }
+    for m in all {
+        if container(m) != own { continue }
+        let .Some(dev) = device_of(m.path) else { continue }
+        if scanned.contains(dev) { continue }
+        let attrs = attr_list(0, VOL_INFO | VOL_SPACEUSED, 0, 0, 0)
+        let b = Vec.filled<u8>(12, 0)
+        if (try DiskSys.attrs_of(c_path(m.path), mut attrs, mut b, 0)).is_ok() {
+            let name = std.path.file_name(m.path) ?? m.path.clone()
+            out.push(bloodisk.tree.Part { name: "$name${bloodisk.tree.HIDDEN_VOLUME_SUFFIX}", bytes: std.bytes.load_u64_le(b, 4) })
+        }
+    }
+    out
+}

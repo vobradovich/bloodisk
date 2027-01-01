@@ -7,6 +7,8 @@
 namespace bloodisk.app
 
 const ROW_H: f32 = 30.0
+/// Where the top bar begins.
+const LEFT: f32 = if std.os.macos() { 88.0 } else { 12.0 }
 
 const BODY: bloodisk.pen.Face = bloodisk.pen.Face { size: 13.0, weight: bloodisk.pen.REGULAR }
 const SMALL: bloodisk.pen.Face = bloodisk.pen.Face { size: 11.5, weight: bloodisk.pen.REGULAR }
@@ -91,7 +93,7 @@ fn home_page(s: App, th: bloodisk.theme.Theme, w: f32, mut v: ui.View<Msg>) {
     if s.volumes.is_empty() { text(mut v, "none", s.lang.tr("No disks found"), BODY, th.text_faint) }
     v.spacer("gap-2", .Fill, fixed(4.0))
     v.row("places", ui.Box { gap: 14.0 }) { mut v =>
-        place_card(th, PlaceCard { key: "folder", glyph: "📁", title: s.lang.tr("A folder"), sub: s.lang.tr("Choose a folder to scan"), msg: .PickFolder }, (w - 14.0) / 2.0, mut v)
+        place_card(th, PlaceCard { key: "folder", glyph: "📁", title: s.lang.tr("A folder"), sub: if s.no_picker { "Install zenity or kdialog to choose one" } else { s.lang.tr("Choose a folder to scan") }, msg: .PickFolder }, (w - 14.0) / 2.0, mut v)
         place_card(th, PlaceCard { key: "own", glyph: "🏠", title: s.lang.tr("Home"), sub: std.path.file_name(s.home) ?? "", msg: .OpenHome }, (w - 14.0) / 2.0, mut v)
     }
     v.spacer("gap-3", .Fill, fixed(4.0))
@@ -159,8 +161,8 @@ fn volume_card(s: App, th: bloodisk.theme.Theme, i: u64, w: f32, mut v: ui.View<
         v.row("top", ui.Box { justify: .SpaceBetween, align: .Center }) { mut v =>
             v.col("who", ui.Box { w: .Hug, gap: 4.0 }) { mut v =>
                 line(mut v, "name", s.volume_name(m), bloodisk.pen.Face { size: 15.0, weight: bloodisk.pen.BOLD }, th.text, w * 0.5)
-                let kind = if m.path == "/" { s.lang.tr("startup disk") } else { s.lang.tr("volume") }
-                line(mut v, "kind", "$kind · ${m.path} · ${m.fs}", SMALL, th.text_faint, w * 0.5)
+                let kind = if bloodisk.platform.is_startup(m.path) { s.lang.tr("startup disk") } else { s.lang.tr("volume") }
+                line(mut v, "kind", "$kind · ${bloodisk.platform.native(m.path)} · ${m.fs}", SMALL, th.text_faint, w * 0.5)
             }
             v.col("figures", ui.Box { w: .Hug, gap: 4.0, align: .End }) { mut v =>
                 text(mut v, "free", s.lang.fill("{size} free", [("size", bloodisk.tree.fmt_size(m.space.available))]), STRONG, th.text)
@@ -224,8 +226,8 @@ fn scan(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
 }
 
 fn top_bar(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
-    // the window's own buttons sit on the left
-    let bar = v.style(ui.Style { pad: ui.Insets { left: 88.0, top: 0.0, right: 16.0, bottom: 0.0 } })
+    // on a Mac the window's own buttons sit on the left
+    let bar = v.style(ui.Style { pad: ui.Insets { left: LEFT, top: 0.0, right: 16.0, bottom: 0.0 } })
     v.row("top", ui.Box { h: fixed(TOP), align: .Center, justify: .SpaceBetween, style: bar }) { mut v =>
         v.row("where", ui.Box { w: .Hug, h: fixed(28.0), align: .Center, gap: 2.0 }) { mut v =>
             symbol(mut v, th, "back", .Back, s.lang.tr("Back"), !s.back.is_empty(), .Back)
@@ -383,7 +385,7 @@ fn panel(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
                 text(mut v, "size", bloodisk.tree.fmt_size(s.free), small, th.text_dim)
             }
         } else {
-            let path = bloodisk.pen.fit(mut v, if s.panel.path.is_empty() { s.path } else { s.panel.path }, small, inner, true)
+            let path = bloodisk.pen.fit(mut v, bloodisk.platform.native(if s.panel.path.is_empty() { s.path } else { s.panel.path }), small, inner, true)
             text(mut v, "path", path, small, th.text_faint)
         }
     }
@@ -447,12 +449,14 @@ fn menu(s: App, th: bloodisk.theme.Theme, m: Menu, mut v: ui.View<Msg>) {
             let head = v.style(ui.Style { pad: ui.Insets.xy(10.0, 6.0), color: .Some(th.text_faint.ink(1.0)), font: SMALL.font() })
             v.text("what", bloodisk.pen.fit(mut v, m.name, SMALL, w - 34.0, true), head)
             menu_item(th, "open", s.lang.tr("Open"), .Open, mut v)
-            menu_item(th, "reveal", s.lang.tr("Reveal in Finder"), .Reveal, mut v)
+            menu_item(th, "reveal", reveal_label(s), .Reveal, mut v)
             menu_item(th, "copy", s.lang.tr("Copy path"), .CopyPath, mut v)
             if m.is_dir && !s.scanning { menu_item(th, "rescan", s.lang.tr("Rescan"), .RescanItem, mut v) }
         }
     }
 }
+
+fn reveal_label(s: App) -> str { if std.os.macos() { s.lang.tr("Reveal in Finder") } else { s.lang.tr("Show in file manager") } }
 
 fn menu_item(th: bloodisk.theme.Theme, key: str, label: str, msg: Msg, mut v: ui.View<Msg>) {
     let st = v.style(ui.Style { pad: ui.Insets.xy(10.0, 7.0), radius: 6.0, bg: .Some(ui.Color.clear()), hover_bg: .Some(th.accent.ink(0.9)), color: .Some(th.text.ink(1.0)), font: BODY.font() })

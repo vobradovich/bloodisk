@@ -1,14 +1,16 @@
 /// What programs make or download again: where it is, and how it comes back.
 ///
+/// What a system doesn't have isn't found there, so the rules are the same for all of them.
+///
 /// The places and most of the folder names are those of SquirrelDisk's `assets/cleanup`. Several
 /// folder names, and the idea to say what brings a folder back, come from Leech
 /// (https://github.com/cyriltovena/leech, MIT, © 2026 Cyril Tovena).
 namespace bloodisk.clean
 
 @derive(Copy, Eq, Show)
-pub enum What { Cache, Logs, Crash, Build, Trash }
+pub enum What { Cache, Temp, Logs, Crash, Build, Trash }
 
-pub const KINDS: [What; 5] = [.Cache, .Logs, .Crash, .Build, .Trash]
+pub const KINDS: [What; 6] = [.Cache, .Temp, .Logs, .Crash, .Build, .Trash]
 
 pub struct Rule {
     pub name: str
@@ -59,13 +61,37 @@ pub fn rules() -> Vec<Rule> {
         Rule { name: "CocoaPods", what: .Cache, back: "pod repo update", clones: true, places: ["~/.cocoapods/repos/*"] }
         Rule { name: "macOS", what: .Trash, review: true, places: ["~/.Trash/"] }
         Rule { name: "~/.cache", what: .Cache, places: ["~/.cache/*"] }
-        Rule { name: "npm", what: .Cache, back: "npm install", places: ["~/.npm/_cacache/"] }
-        Rule { name: "pnpm", what: .Cache, back: "pnpm install", places: ["~/Library/pnpm/store/", "~/.pnpm-store/", "~/.local/share/pnpm/store/"] }
+        Rule { name: "Flatpak", what: .Cache, places: ["~/.var/app/*/cache/"] }
+        Rule { name: "Linux", what: .Cache, places: ["~/.thumbnails/"] }
+        Rule { name: "Linux", what: .Crash, places: ["/var/crash/", "/var/lib/systemd/coredump/"] }
+        Rule { name: "Linux", what: .Trash, review: true, places: ["~/.local/share/Trash/"] }
+        Rule { name: "apt / dnf / pacman", what: .Cache, places: ["/var/cache/apt/archives/", "/var/cache/dnf/", "/var/cache/pacman/pkg/"] }
+        Rule { name: "Chromium / Electron", what: .Cache, places: [
+            "~/.config/*/Cache/", "~/.config/*/Code Cache/", "~/.config/*/GPUCache/", "~/.config/*/CachedData/", "~/.config/*/Service Worker/CacheStorage/"
+            "~/.config/*/*/Cache/", "~/.config/*/*/Code Cache/", "~/.config/*/*/GPUCache/"
+        ] }
+
+        Rule { name: "Windows", what: .Temp, places: ["~/AppData/Local/Temp/", "C:/Windows/Temp/"] }
+        Rule { name: "Windows", what: .Cache, places: ["~/AppData/Local/Microsoft/Windows/INetCache/", "C:/Windows/SoftwareDistribution/Download/"] }
+        Rule { name: "Windows", what: .Crash, places: ["~/AppData/Local/CrashDumps/", "~/AppData/Local/Microsoft/Windows/WER/", "C:/ProgramData/Microsoft/Windows/WER/"] }
+        Rule { name: "Windows", what: .Trash, review: true, places: ["C:/$$Recycle.Bin/"] }
+        Rule { name: "DirectX / NVIDIA / AMD", what: .Cache, places: ["~/AppData/Local/D3DSCache/", "~/AppData/Local/NVIDIA/DXCache/", "~/AppData/Local/NVIDIA/GLCache/", "~/AppData/Local/AMD/DxCache/", "~/AppData/Local/AMD/GLCache/"] }
+        Rule { name: "Chromium / Electron", what: .Cache, places: [
+            "~/AppData/Roaming/*/Cache/", "~/AppData/Roaming/*/Code Cache/", "~/AppData/Roaming/*/GPUCache/", "~/AppData/Roaming/*/CachedData/", "~/AppData/Roaming/*/Service Worker/CacheStorage/"
+            "~/AppData/Local/*/User Data/*/Cache/", "~/AppData/Local/*/User Data/*/Code Cache/", "~/AppData/Local/*/User Data/*/GPUCache/"
+            "~/AppData/Local/*/*/User Data/*/Cache/", "~/AppData/Local/*/*/User Data/*/Code Cache/", "~/AppData/Local/*/*/User Data/*/GPUCache/"
+        ] }
+        Rule { name: "Firefox", what: .Cache, places: ["~/AppData/Local/Mozilla/Firefox/Profiles/*/cache2/"] }
+        Rule { name: "pip", what: .Cache, back: "pip install", places: ["~/AppData/Local/pip/Cache/"] }
+        Rule { name: "NuGet", what: .Cache, back: "dotnet restore", places: ["~/.nuget/packages/"] }
+
+        Rule { name: "npm", what: .Cache, back: "npm install", places: ["~/.npm/_cacache/", "~/AppData/Local/npm-cache/_cacache/", "~/AppData/Roaming/npm-cache/_cacache/"] }
+        Rule { name: "pnpm", what: .Cache, back: "pnpm install", places: ["~/Library/pnpm/store/", "~/.pnpm-store/", "~/.local/share/pnpm/store/", "~/AppData/Local/pnpm/store/"] }
         Rule { name: "Cargo", what: .Cache, back: "cargo build", places: ["~/.cargo/registry/cache/*", "~/.cargo/registry/src/*"] }
         Rule { name: "Gradle", what: .Cache, back: "gradle build", places: ["~/.gradle/caches/*", "~/.gradle/wrapper/dists/*"] }
         Rule { name: "Go", what: .Cache, back: "go build", places: ["~/go/pkg/mod/cache/*"] }
         Rule { name: "Bun", what: .Cache, back: "bun install", places: ["~/.bun/install/cache/"] }
-        Rule { name: "Yarn", what: .Cache, back: "yarn install", places: ["~/.yarn/berry/cache/"] }
+        Rule { name: "Yarn", what: .Cache, back: "yarn install", places: ["~/.yarn/berry/cache/", "~/AppData/Local/Yarn/Cache/"] }
         Rule { name: "Conda", what: .Cache, back: "conda install", places: ["~/.conda/pkgs/", "~/anaconda3/pkgs/", "~/miniconda3/pkgs/"] }
         Rule { name: "Dart", what: .Cache, back: "dart pub get", places: ["~/.pub-cache/hosted/*"] }
         Rule { name: "Maven", what: .Cache, review: true, back: "mvn package", places: ["~/.m2/repository/*"] }

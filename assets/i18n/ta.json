@@ -381,5 +381,6 @@
   "Days unchanged": "மாறாத நாட்கள்",
   "unchanged for {n} days": "{n} நாட்களாக மாறவில்லை",
   "Nothing matches the filters": "வடிப்பான்களுடன் எதுவும் பொருந்தவில்லை",
-  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk எதையும் நீக்காது: உருப்படியை Finder இல் காட்டி நீங்களே அகற்றுங்கள்."
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk எதையும் நீக்காது: உருப்படியை Finder இல் காட்டி நீங்களே அகற்றுங்கள்.",
+  "Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.": "Bloodisk எதையும் நீக்காது: உருப்படியை கோப்பு மேலாளரில் காட்டி நீங்களே அகற்றுங்கள்."
 }
