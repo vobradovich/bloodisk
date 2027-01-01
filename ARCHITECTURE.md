@@ -2,25 +2,27 @@
 
 The core is the same program: scanning, the file tree and both charts use the same algorithms in both versions. The window code and the background work are built differently.
 
+The Rust numbers below are for SquirrelDisk 2.7.0 without its ads, its updater and the download of rclone. The 2.7.0 source with them has 18,204 lines instead of 16,390, 74 tests instead of 58, and 431 packages in the lock file instead of 377.
+
 ## Architecture
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/architecture-dark.svg">
-  <img src="assets/architecture-light.svg" alt="Rust: one App object draws, reads the mouse and changes state; it shares sessions and threads through locks, over local, SSH, cloud and demo sources. Blood: draw(state) only reads the state and update(state, message) is the one place that changes it; commands go down to one tree and three services over local files, and results come back on a timer.">
+  <img src="assets/architecture-light.svg" alt="Rust: one App object draws, reads the mouse and changes state; it shares sessions and threads through locks, over local, SSH, cloud and demo sources. Blood: draw(state) only reads the state and update(state, message) is the one place that changes it; commands go down to one tree and three services over local files on macOS, Windows and Linux, and results come back on a timer.">
 </picture>
 
 ## Modules by size
 
-Lines of code, without blank lines, comments and tests. Same: same algorithm. Close: same behaviour, written differently.
+Lines of code, without blank lines, comments, tests and translations. Same: same algorithm. Close: same behaviour, written differently. Changed: works differently.
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="assets/modules-dark.svg">
   <img src="assets/modules-light.svg" alt="Bar chart: lines of code per module in Rust and Blood, and how similar the two are">
 </picture>
 
-The chart leaves out “Free up space” and the Linux and Windows preview, which came later. In these areas Rust has 11,253 lines and Blood 5,015. Most of the gap is work Blood does not do: no SSH or cloud, one scan at a time, and no collecting or deleting of duplicates.
+In these areas Rust has 12,147 lines and Blood 6,285. Most of the gap is work Blood does not do: no SSH or cloud, one scan at a time, and no deleting of files or duplicates. The system calls are the exception: they take more lines in Blood, which declares those of all three systems by hand where Rust has libraries.
 
-Another 5,137 lines are for features only Rust has, such as cloud storage, SSH, cleanup, deleting and live watching.
+Another 4,243 lines are for features only Rust has, such as cloud storage, SSH, deleting and live watching.
 
 ## Where they really differ
 
@@ -33,7 +35,7 @@ Another 5,137 lines are for features only Rust has, such as cloud storage, SSH, 
 | **Chart drawing** | Custom shader | Plain triangles |
 | **Libraries** | 18 direct, 377 packages in the lock file | 5 direct, 13 in total, all Blood’s own |
 | **Tests** | 58 | 69 |
-| **App binary** | 8.5 MB | 3.9 MB |
+| **App binary** | 8.5 MB | 4.0 MB |
 
 ## Features missing in Blood
 
