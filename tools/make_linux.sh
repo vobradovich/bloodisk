@@ -13,18 +13,21 @@ NAME="bloodisk-$VERSION-linux-$(uname -m | sed 's/aarch64/arm64/')"
 # Blood takes headers only from beside its compiler, so Clang is called through this. The program
 # finds the library in `lib` beside itself.
 mkdir -p "$WGPU/bin" build
-cat > "$WGPU/bin/clang" <<WRAP
+compiler() {
+    cat > "$WGPU/bin/clang" <<WRAP
 #!/bin/sh
-exec "$CLANG" -DUI_LINUX_HAS_WGPU=1 -I"$WGPU/include" -L"$WGPU/lib" -Wl,-rpath,'\$ORIGIN/lib' "\$@"
+exec "$CLANG" -DUI_LINUX_HAS_WGPU=1 -I"$WGPU/include" -L"$WGPU/lib" -Wl,-rpath,'$1' "\$@"
 WRAP
-chmod +x "$WGPU/bin/clang"
+    chmod +x "$WGPU/bin/clang"
+}
 export BLOOD_CC="$WGPU/bin/clang"
-export LD_LIBRARY_PATH="$WGPU/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
 if [ "${1:-}" = --test ]; then
+    compiler "$WGPU/lib"
     blood check
     blood lint
     blood test
 fi
+compiler '$ORIGIN/lib'
 blood build bloodisk.main -o build/bloodisk
 OUT="build/$NAME"
 rm -rf "$OUT"
