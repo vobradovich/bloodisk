@@ -16,6 +16,13 @@ const PSEUDO: str = " tmpfs devtmpfs proc sysfs squashfs autofs cgroup cgroup2 e
 /// The number `stat` gives for a device, cut to 32 bits.
 fn device_number(major: u32, minor: u32) -> u32 { (minor & 0xff) | ((major & 0xfff) << 8) | ((minor & 0xfff00) << 12) }
 
+/// Is a name, up to its NUL byte, UTF-8?
+fn is_text(name: [u8]) -> bool {
+    let n: u64 = 0
+    while n < name.len() && name[n] != 0 { n += 1 }
+    (try std.text.from_utf8_slice(name[..n])).is_ok()
+}
+
 /// Asks for a few kilobytes of names at a time, then for each file.
 fn list_linux(path: str, mut scratch: Vec<u8>, visit: (move Entry) -> ()) -> u64 needs { DiskSys } fails { std.os.Errno } {
     if !(std.os.target() is .Linux) { return 0 }
@@ -33,8 +40,13 @@ fn list_linux(path: str, mut scratch: Vec<u8>, visit: (move Entry) -> ()) -> u64
             at = end
             let text = c_text(name)
             if text == "." || text == ".." { continue }
+            // a folder can't be found again by a name that isn't text, or another one is found
+            let odd = !is_text(name)
             match try DiskSys.statx(fd, name, STATX_FLAGS, STATX_BASIC, mut found) {
-                .Ok(_) => visit(statx_entry(move text, found))
+                .Ok(_) => {
+                    let e = statx_entry(move text, found)
+                    if odd && e.kind == .Dir { unread += 1 } else { visit(move e) }
+                }
                 // gone since the folder was read
                 .Err(e) => if e.code != std.os.ENOENT { unread += 1 }
             }
@@ -54,7 +66,7 @@ fn statx_entry(move name: str, b: [u8]) -> Entry {
     Entry {
         name
         kind
-        alloc: std.bytes.load_u64_le(b, 48) * 512
+        alloc: std.bytes.load_u64_le(b, 48).saturating_mul(512)
         dev: device_number(std.bytes.load_u32_le(b, 136), std.bytes.load_u32_le(b, 140))
         ino: std.bytes.load_u64_le(b, 32)
         nlink: std.bytes.load_u32_le(b, 16)
@@ -72,7 +84,7 @@ fn space_linux(path: str) -> Option<Space> needs { DiskSys } {
     if (try DiskSys.statfs(c_path(path), mut b)).is_err() { return .None }
     let fragment = std.bytes.load_u64_le(b, 72)
     let block = if fragment > 0 { fragment } else { std.bytes.load_u64_le(b, 8) }
-    .Some(Space { total: std.bytes.load_u64_le(b, 16) * block, available: std.bytes.load_u64_le(b, 32) * block })
+    .Some(Space { total: std.bytes.load_u64_le(b, 16).saturating_mul(block), available: std.bytes.load_u64_le(b, 32).saturating_mul(block) })
 }
 
 fn mounts_linux() -> Vec<Mount> needs { DiskSys, std.sys.Fs } {

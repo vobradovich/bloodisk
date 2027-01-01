@@ -86,11 +86,19 @@ fn made(attrs: u32, tag: u32, name: str) -> Option<Entry> {
     dir_entry(b, true, 67).0
 }
 
+test "names that are not text" {
+    assert is_text([104, 105, 0, 255]) && !is_text([255, 0]) && is_text([0])
+}
+
 test "what a folder on Windows holds, as the system writes it" {
     let .Some(f) = made(0x20, 0, "猫.jpg") else { assert false; return }
     assert f.name == "猫.jpg" && f.kind == .File && f.len == 5_000_000_000 && f.alloc == 4_096 && f.ino == 77 && f.dev == 67
     assert f.mtime == 1_577_836_800 && f.changed == 1_577_836_800_000_000_000
     assert made(0x10, 0, "..").is_none()
+    // a date of the year 2200 is no reason to stop
+    let b = Vec.filled<u8>(104, 0)
+    for i in 24..32u64 { b[i] = 0x7f }
+    assert dir_entry(b, true, 67).0.is_some()
     assert made(0x10, 0, "dir") is .Some(d) && d.kind == .Dir
     // a junction, a folder of OneDrive's that is here, one that is not, and a file that is not
     assert made(0x410, 0xa000_0003, "j") is .Some(j) && j.kind == .Link

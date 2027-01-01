@@ -57,20 +57,33 @@ fn drive_id(path: str) -> u32 {
     (std.hash.xxh64(share, 0) & 0x7fff_ffff).to_u32() | 0x8000_0000
 }
 
+fn keep(_w: Vec<u16>) {}
+
+fn online_windows(path: str) -> bool needs { DiskSys } {
+    if !(std.os.target() is .Windows) { return false }
+    let attrs = DiskSys.attributes(c_wide(long_path(path)))
+    attrs != 0xffff_ffff && attrs & (ATTR_OFFLINE | ATTR_RECALL_ON_OPEN | ATTR_RECALL_ON_READ) != 0
+}
+
 /// Hundreds of entries per call, with the space they take on the disk.
 fn list_windows(path: str, mut scratch: Vec<u8>, visit: (move Entry) -> ()) -> u64 needs { DiskSys } fails { std.os.Errno } {
     if !(std.os.target() is .Windows) { return 0 }
     // to list it, whoever else has it open, and as a folder
-    let handle = DiskSys.create_file(c_wide(long_path(path)), 1, 7, 0, 3, 0x0200_0000, 0)
-    if handle == NO_HANDLE { fail std.os.Errno { code: DiskSys.last_error().to_i32() } }
+    let wide = c_wide(long_path(path))
+    let handle = DiskSys.create_file(wide, 1, 7, 0, 3, 0x0200_0000, 0)
+    let problem = DiskSys.last_error()
+    // the text lives until the system has been asked what went wrong
+    keep(wide)
+    if handle == NO_HANDLE { fail std.os.Errno { code: problem.to_i32() } }
     defer { let _ = DiskSys.close_handle(handle) }
     let class = WITH_IDS
     let started = false
+    let unread: u64 = 0
     let dev = drive_id(path)
     loop {
         if DiskSys.handle_info(handle, class, mut scratch, BULK_BYTES.to_u32()) == 0 {
             let code = DiskSys.last_error()
-            if code == ERROR_NO_MORE_FILES { return 0 }
+            if code == ERROR_NO_MORE_FILES { return unread }
             if started || class == WITHOUT_IDS { fail std.os.Errno { code: code.to_i32() } }
             class = WITHOUT_IDS
             continue
@@ -79,7 +92,8 @@ fn list_windows(path: str, mut scratch: Vec<u8>, visit: (move Entry) -> ()) -> u
         let at: u64 = 0
         loop {
             let b = scratch.view_of()[at..]
-            let (found, attrs) = dir_entry(b, class == WITH_IDS, dev)
+            let (found, attrs, odd) = dir_entry(b, class == WITH_IDS, dev)
+            if odd { unread += 1 }
             if move found is .Some(e) {
                 // these take less than their length
                 if e.kind == .File && !e.dataless && attrs & (ATTR_SPARSE | ATTR_COMPRESSED) != 0 {
@@ -98,36 +112,43 @@ fn list_windows(path: str, mut scratch: Vec<u8>, visit: (move Entry) -> ()) -> u
 
 fn since_1970(ticks: u64) -> u64 { ticks.saturating_sub(TO_1970) }
 
-/// One FILE_ID_BOTH_DIR_INFO, or FILE_FULL_DIR_INFO without `ids`, and its attributes.
-fn dir_entry(b: [u8], ids: bool, dev: u32) -> (Option<Entry>, u32) {
+/// From this size on, files are looked up by their ids, in case they have several names.
+const MAYBE_LINKED: u64 = 65_536
+
+/// One FILE_ID_BOTH_DIR_INFO, or FILE_FULL_DIR_INFO without `ids`, and its attributes. Last, whether
+/// it is a folder that can't be found again, as its name isn't text.
+fn dir_entry(b: [u8], ids: bool, dev: u32) -> (Option<Entry>, u32, bool) {
     let attrs = std.bytes.load_u32_le(b, 56)
     let name_at: u64 = if ids { 104 } else { 68 }
     let units: Vec<u16> = []
     for i in 0..std.bytes.load_u32_le(b, 60).to_u64() / 2 { units.push(std.bytes.load_u16_le(b, name_at + i * 2)) }
     let name = std.utf16.utf16_to_utf8_lossy(units)
-    if name == "." || name == ".." { return (.None, attrs) }
+    if name == "." || name == ".." { return (.None, attrs, false) }
     // in the field for extended attributes, when it is a link of some kind
     let elsewhere = attrs & ATTR_LINK != 0 && std.bytes.load_u32_le(b, 64) & TAG_ELSEWHERE != 0
     let dir = attrs & ATTR_DIR != 0
     // opening such a folder downloads it
     let online = attrs & ATTR_RECALL_ON_OPEN != 0 || (!dir && attrs & (ATTR_OFFLINE | ATTR_RECALL_ON_READ) != 0)
     let kind: EntryKind = if elsewhere { .Link } else if dir && online { .Other } else if dir { .Dir } else { .File }
+    if kind == .Dir && (try std.utf16.utf16_to_utf8_strict(units)).is_err() { return (.None, attrs, true) }
     let ino = if ids { std.bytes.load_u64_le(b, 96) } else { 0 }
+    let alloc = if online { 0 } else { std.bytes.load_u64_le(b, 48) }
     let written = since_1970(std.bytes.load_u64_le(b, 24))
     (.Some(Entry {
         name
         kind
-        alloc: if online { 0 } else { std.bytes.load_u64_le(b, 48) }
+        alloc
         dev
         ino
         // a listing doesn't tell, and asking means to open every file
-        nlink: if ino != 0 { 2 } else { 1 }
+        nlink: if ino != 0 && alloc >= MAYBE_LINKED { 2 } else { 1 }
         len: std.bytes.load_u64_le(b, 40)
         mtime: (written / 10_000_000).to_i64()
-        changed: (written * 100).to_i64()
+        // dates can be anything, and so large that they go round, as they do for the system
+        changed: written.to_i64().wrapping_mul(100)
         dataless: online
         clone_id: 0
-    }), attrs)
+    }), attrs, false)
 }
 
 fn space_windows(path: str) -> Option<Space> needs { DiskSys } {
@@ -143,7 +164,7 @@ fn mounts_windows() -> Vec<Mount> needs { DiskSys } {
     let out: Vec<Mount> = []
     if !(std.os.target() is .Windows) { return out }
     // an empty card reader is no reason to ask for a card
-    let _ = DiskSys.error_mode(1)
+    let _ = DiskSys.error_mode(DiskSys.error_mode(1) | 1)
     let there = DiskSys.drives()
     for i in 0..26u32 {
         if (there >> i) & 1 == 0 { continue }

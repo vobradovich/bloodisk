@@ -37,7 +37,7 @@ const LARGE: u32 = 480
 const SMALL: u32 = 72
 
 /// Answers until the channel closes. `temp` is a folder of its own, removed at the end.
-pub fn serve_previews(out: Mutex<Vec<Preview>>, asks: std.sync.Channel<Ask>, temp: str) needs { std.tasks.Tasks, std.sys.Fs, std.sys.Process } {
+pub fn serve_previews(out: Mutex<Vec<Preview>>, asks: std.sync.Channel<Ask>, temp: str) needs { std.tasks.Tasks, std.sys.Fs, std.sys.Process, bloodisk.platform.DiskSys } {
     let _ = std.tasks.for_n_bounded(2, 2) { _ =>
         loop {
             let a = asks.recv() catch { std.sync.ChannelClosed { .. } => break }
@@ -78,8 +78,8 @@ fn quick_look(a: Ask, temp: str) -> Option<Pixels> needs { std.sys.Fs, std.sys.P
 const LARGEST_READ: u64 = 67_108_864
 
 /// A picture out of the file itself: JPEG, PNG, WebP, GIF, BMP, TIFF.
-fn read_picture(a: Ask, mut facts: Facts) -> Option<Pixels> needs { std.sys.Fs } {
-    if Media.of(file_name(a.path)) != .Photo { return .None }
+fn read_picture(a: Ask, mut facts: Facts) -> Option<Pixels> needs { std.sys.Fs, bloodisk.platform.DiskSys } {
+    if Media.of(file_name(a.path)) != .Photo || bloodisk.platform.is_online_only(a.path) { return .None }
     let .Ok(st) = try std.sys.Fs.lstat(a.path) else { return .None }
     if bloodisk.platform.changed_of(st) != a.changed || st.len > LARGEST_READ { return .None }
     let .Ok(bytes) = try std.sys.Fs.read(a.path) else { return .None }

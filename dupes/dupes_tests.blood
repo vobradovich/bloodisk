@@ -121,8 +121,6 @@ test "patterns see characters, and odd ones take no longer than others" {
 }
 
 test "a changed file is read again even when its date says otherwise" {
-    // the date is all there is to compare there
-    if std.os.windows() { return }
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-again")?
         defer std.r#test.TempDir.close_quiet(move dir)
@@ -141,8 +139,15 @@ test "a changed file is read again even when its date says otherwise" {
     }
 }
 
+fn nameless(path: str, place: u64) -> File { File { path: path.clone(), place, size: 100_000, mtime: 0, changed: 0, dev: 1, ino: 0, clone_id: 0 } }
+
+test "a file without an id is no copy of itself" {
+    assert buckets([nameless("/a/b/c", 0), nameless("/a/b/c", 1)]).is_empty()
+    assert buckets([nameless("/a/b/c", 0), nameless("/a/d", 0)]).len() == 1
+}
+
 test "a file replaced after it was listed isn't fingerprinted" {
-    provide { std.sys.Host } {
+    provide { std.sys.Host, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-swap")?
         defer std.r#test.TempDir.close_quiet(move dir)
         let path = "${bloodisk.platform.inside(dir.path())}/f"

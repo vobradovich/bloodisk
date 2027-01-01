@@ -10,5 +10,5 @@ Package {
         Dep { name: "motion", source: .Blood }
         Dep { name: "image", source: .Blood }
     ]
-    ffi: Ffi { symbols: ["open", "close", "getattrlistbulk", "getattrlist", "statfs", "getfsstat", "_NSGetExecutablePath", "getdents64", "statx", "unsetenv", "CreateFileW", "GetFileInformationByHandleEx", "CloseHandle", "GetLastError", "GetCompressedFileSizeW", "GetDiskFreeSpaceExW", "GetLogicalDrives", "GetDriveTypeW", "GetVolumeInformationW", "GetModuleFileNameW", "GetUserDefaultLocaleName", "SetErrorMode"] }
+    ffi: Ffi { symbols: ["open", "close", "getattrlistbulk", "getattrlist", "statfs", "getfsstat", "_NSGetExecutablePath", "getdents64", "statx", "unsetenv", "CreateFileW", "GetFileInformationByHandleEx", "CloseHandle", "GetLastError", "GetFileAttributesW", "GetCompressedFileSizeW", "GetDiskFreeSpaceExW", "GetLogicalDrives", "GetDriveTypeW", "GetVolumeInformationW", "GetModuleFileNameW", "GetUserDefaultLocaleName", "SetErrorMode"] }
 }

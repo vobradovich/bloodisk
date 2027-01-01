@@ -22,6 +22,7 @@ shareable extern service DiskSys {
     @target(os: "windows") fn handle_info(handle: u64, class: i32, @ptr mut out: [u8], size: u32) -> i32 = "GetFileInformationByHandleEx"
     @target(os: "windows") fn close_handle(handle: u64) -> i32 = "CloseHandle"
     @target(os: "windows") fn last_error() -> u32 = "GetLastError"
+    @target(os: "windows") fn attributes(@ptr path: [u16]) -> u32 = "GetFileAttributesW"
     @target(os: "windows") fn compressed_size(@ptr path: [u16], mut high: u32) -> u32 = "GetCompressedFileSizeW"
     @target(os: "windows") fn free_space(@ptr path: [u16], mut available: u64, mut total: u64, mut free: u64) -> i32 = "GetDiskFreeSpaceExW"
     @target(os: "windows") fn drives() -> u32 = "GetLogicalDrives"
@@ -105,6 +106,9 @@ pub fn device_of(path: str) -> Option<u32> needs { std.sys.Fs } {
 
 /// What `Entry.changed` is for an open file.
 pub fn changed_of(s: std.sys.Stat) -> i64 { if std.os.windows() { s.modified.ns } else { s.changed.ns } }
+
+/// Would reading the file download it? A Mac changes `Entry.changed` when it takes the data away.
+pub fn is_online_only(path: str) -> bool needs { DiskSys } { std.os.windows() && online_windows(path) }
 
 /// Size of the volume a path is on.
 pub fn volume_space(path: str) -> Option<Space> needs { DiskSys } {
@@ -209,8 +213,7 @@ pub fn home() -> str needs { std.sys.Env } {
 
 /// Where temporary files go.
 pub fn temp_dir() -> str needs { std.sys.Env } {
-    if std.os.windows() { return inside(std.sys.Env.var_non_empty("TEMP") ?? "C:/Windows/Temp") }
-    std.sys.Env.var_non_empty("TMPDIR") ?? "/tmp"
+    inside(std.sys.temp_dir_for(std.path.host_flavor()))
 }
 
 /// The folder for the app's preferences.

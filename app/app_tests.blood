@@ -257,6 +257,7 @@ test "free up space: a scan started there stays there, and an item opens in the 
 }
 
 test "a folder chosen in the dialog of another program" {
-    assert chosen("/home/me/a b\n") == ["/home/me/a b"] && chosen("/a\n/b") == ["/a", "/b"]
-    assert chosen("").is_empty() && chosen("?").is_empty()
+    assert chosen("/home/me/a b\n", false) == ["/home/me/a b"] && chosen("/a\n/b\n", true) == ["/a", "/b"]
+    assert chosen("/tmp/a\nb\n", false) == ["/tmp/a\nb"] && chosen("/tmp/a\nb\n/c\n", true) == ["/tmp/a\nb", "/c"]
+    assert chosen("", false).is_empty() && chosen("?", true).is_empty()
 }

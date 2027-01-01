@@ -50,6 +50,7 @@ fn at_places(t: bloodisk.tree.Tree, home: str, rules: [Rule]) -> Vec<Hit> {
     let seen: Set<u32> = Set.new()
     let root = names(t.root_path)
     for r in 0..rules.len() {
+        if !rules[r].applies() { continue }
         for key in rules[r].places {
             let want = names(if key.starts_with("~") { "$home${key[1..]}" } else { key.clone() })
             if want.len() <= root.len() || !starts_with(want, root) { continue }
@@ -87,7 +88,7 @@ fn start_of_projects(t: bloodisk.tree.Tree, home: str) -> Option<Place> {
         }
         return .Some(Place { node: at, top: true })
     }
-    let base: u64 = if starts_with(root, own) { own.len() } else { other_disk(root, own) }
+    let base: u64 = if starts_with(root, own) { own.len() } else { other_disk(std.os.target(), root, own) }
     if base == 0 || base > root.len() { return .None }
     for k in base..root.len() { if closed(root[k], k == base) { return .None } }
     .Some(Place { node: 0, top: root.len() == base })
@@ -95,23 +96,28 @@ fn start_of_projects(t: bloodisk.tree.Tree, home: str) -> Option<Place> {
 
 /// How many names lead to the disk a path is on, when it isn't the one of the home folder. 0 when
 /// it is, or when it can't be told.
-fn other_disk(root: [str], own: [str]) -> u64 {
-    // `D:/`
-    if root[0].ends_with(":") { return if same(root[0], own[0]) { 0 } else { 1 } }
-    match root[0] {
-        "Volumes" | "mnt" => 2
-        "media" => 3
-        "run" if root.len() > 1 && root[1] == "media" => 4
-        _ => 0
+fn other_disk(os: std.os.Os, root: [str], own: [str]) -> u64 {
+    match os {
+        // `D:/`
+        .Windows => if same(root[0], own[0]) { 0 } else { 1 }
+        .MacOs => if root[0] == "Volumes" { 2 } else { 0 }
+        .Linux => match root[0] {
+            "mnt" => 2
+            "media" => 3
+            "run" if root.len() > 1 && root[1] == "media" => 4
+            _ => 0
+        }
+        .Wasm => 0
     }
 }
 
 /// Folders that only hold programs and their data, at the top of a home folder or another disk.
-const NO_PROJECTS: [str; 9] = ["Library", "Applications", "AppData", "snap", "Windows", "Program Files", "Program Files (x86)", "ProgramData", "$$Recycle.Bin"]
-
 fn no_projects(name: str) -> bool {
-    for n in NO_PROJECTS { if name == n { return true } }
-    false
+    match std.os.target() {
+        .MacOs => name == "Library" || name == "Applications"
+        .Windows => name == "AppData" || name == "Windows" || name == "ProgramData" || name.starts_with("Program Files") || name.starts_with("$$")
+        _ => name == "snap"
+    }
 }
 
 /// Folders that hold programs and their data, not projects. What is in them can't be built again.
@@ -131,6 +137,7 @@ fn fits(path: str, r: Rule) -> bool needs { std.sys.Fs } {
 fn in_projects(tree: Mutex<bloodisk.tree.Tree>, home: str, rules: [Rule], mut hits: Vec<Hit>, stop: () -> bool) needs { std.sys.Fs } {
     let by_name: Map<str, Vec<u64>> = Map.new()
     for r in 0..rules.len() {
+        if !rules[r].applies() { continue }
         for f in rules[r].folders {
             let all = by_name.get_cloned(f) ?? []
             all.push(r)
