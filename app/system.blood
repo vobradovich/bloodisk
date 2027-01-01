@@ -81,16 +81,30 @@ fn App.pick_folders(mut s: App, title: str, several: bool) -> Vec<str> needs { N
 /// The folders chosen in a dialog beside the app, and whether several were asked for.
 fn App.picked(mut s: App) -> Option<(Vec<str>, bool)> needs { Needs } {
     let .Some(p) = s.picking.clone() else { return .None }
-    let read: Option<str> = try std.sys.Fs.read_text(p.file)
-    let .Some(text) = read else { return .None }
+    // it is there once it is whole
+    let .Ok(bytes) = try std.sys.Fs.read(p.file) else { return .None }
     std.sys.Fs.remove(p.file) ?? ()
     s.picking = .None
+    // a name that isn't text can't be opened
+    let text = std.text.from_utf8_slice(bytes) ?? ""
     s.no_picker = text == "?"
-    .Some((chosen(text), p.several))
+    .Some((chosen(text, p.several), p.several))
 }
 
-/// One folder on each line.
-fn chosen(text: str) -> Vec<str> { [line.clone() for line in text.split("\n") if line.starts_with("/")] }
+/// One folder on each line. Names can have line breaks as well, but every folder begins with `/`.
+fn chosen(text: str, several: bool) -> Vec<str> {
+    let out: Vec<str> = []
+    let whole = if text.ends_with("\n") { text[..text.len() - 1].clone() } else { text.clone() }
+    for line in whole.split("\n") {
+        if line.starts_with("/") && (several || out.is_empty()) {
+            out.push(line.clone())
+        } else if !out.is_empty() {
+            let last = out.len() - 1
+            out[last].push("\n$line")
+        }
+    }
+    out
+}
 
 fn problem(e: ui.desktop.Error) -> str {
     match e {

@@ -140,11 +140,28 @@ test "every rule says where to look" {
     for r in rules() { assert r.places.is_empty() != r.folders.is_empty() && !r.name.is_empty() }
 }
 
-fn at(root: str, own: str) -> u64 { other_disk(names(root), names(own)) }
+fn at(os: std.os.Os, root: str, own: str) -> u64 { other_disk(os, names(root), names(own)) }
 
 test "projects on another disk, by the way each system names it" {
-    assert at("D:/", "C:/Users/me") == 1 && at("C:/Work", "C:/Users/me") == 0
-    assert at("/Volumes/T7", "/Users/me") == 2 && at("/media/me/T7/x", "/home/me") == 3
-    assert at("/run/media/me/T7", "/home/me") == 4 && at("/mnt/data", "/home/me") == 2 && at("/opt/x", "/home/me") == 0
-    assert closed("AppData", true) && !closed("AppData", false) && closed("Some.app", false)
+    assert at(.Windows, "D:/", "C:/Users/me") == 1 && at(.Windows, "C:/Work", "C:/Users/me") == 0
+    assert at(.MacOs, "/Volumes/T7", "/Users/me") == 2 && at(.MacOs, "/mnt/x", "/Users/me") == 0
+    assert at(.Linux, "/media/me/T7/x", "/home/me") == 3 && at(.Linux, "/run/media/me/T7", "/home/me") == 4
+    assert at(.Linux, "/mnt/data", "/home/me") == 2 && at(.Linux, "/opt/x", "/home/me") == 0
+}
+
+test "the places of one system are somebody's own folders on another" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-clean")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = bloodisk.platform.inside(std.path.resolve(dir.path())?)
+        sh("cd '$home' && $BUILD
+            file AppData/Local/Temp/a; file .local/share/Trash/files/b; file Library/Caches/c/d
+            file Windows/app/target/x; note Windows/app/Cargo.toml")?
+        let want: Vec<str> = match std.os.target() {
+            .MacOs => ["Library/Caches/c: macOS", "Windows/app/target: Cargo"]
+            .Windows => ["AppData/Local/Temp: Windows"]
+            _ => [".local/share/Trash: Linux", "Windows/app/target: Cargo"]
+        }
+        assert found(home, home) == want
+    }
 }

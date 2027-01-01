@@ -3,6 +3,7 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 D="${1:?a folder to make}"
+if [ -e "$D" ]; then echo "$D is there already" >&2; exit 1; fi
 put() { mkdir -p "$D/$(dirname "$1")" && head -c "$2" /dev/urandom > "$D/$1"; }
 put Movies/holiday.mp4 9000000
 put Movies/birthday.mp4 5000000

@@ -79,8 +79,9 @@ jobs:
           mkdir "$RUNNER_TEMP/try" && tar xzf build/bloodisk-*.tar.gz -C "$RUNNER_TEMP/try"
           cd "$RUNNER_TEMP"/try/bloodisk-* && ldd ./bloodisk
           ldd ./bloodisk | grep 'libwgpu_native.so => .*/try/'
-          ./bloodisk scan /usr --depth 2 --top 5
-          du -s --block-size=1 /usr
+          # the second time from memory; the sizes are to be those of `du`
+          for i in 1 2; do ./bloodisk scan /usr/share --top 3; done
+          time du -s --block-size=1 /usr/share
       - name: Draw the screens
         run: |
           export BLOOD_CC="$WGPU/bin/clang" LD_LIBRARY_PATH="$WGPU/lib"
@@ -125,7 +126,9 @@ jobs:
         run: |
           Expand-Archive (Get-Item build/bloodisk-*.zip) "$env:RUNNER_TEMP/try"
           Set-Location (Get-Item "$env:RUNNER_TEMP/try/bloodisk-*")
-          ./bloodisk-cli.exe scan 'C:\Program Files\Git' --depth 2 --top 5
+          foreach ($i in 1, 2) { ./bloodisk-cli.exe scan 'C:\Program Files\Git' --top 3 }
+          $null = Measure-Command { $all = Get-ChildItem 'C:\Program Files\Git' -Recurse -Force -File } -OutVariable took
+          "PowerShell: $(($all | Measure-Object Length -Sum).Sum) bytes, $($all.Count) files, $($took.TotalSeconds) s"
           $app = Start-Process ./Bloodisk.exe -PassThru
           Start-Sleep 5
           if ($app.HasExited) { throw "Bloodisk.exe ended with $($app.ExitCode)" }
