@@ -2,7 +2,7 @@
 
 # Bloodisk
 
-The disk analyzer and duplicate finder, ported from the Rust app [SquirrelDisk](https://github.com/adileo/squirreldisk) by Adileo Barone to [Blood](https://github.com/anomalyco/blood) 0.0.28. macOS 15 or later on Apple silicon. It only reads: nothing in here deletes or changes your files.
+The disk analyzer and duplicate finder, ported from the Rust app [SquirrelDisk](https://github.com/adileo/squirreldisk) by Adileo Barone to [Blood](https://github.com/anomalyco/blood) 0.0.30. macOS 15 or later on Apple silicon. It only reads: nothing in here deletes or changes your files.
 
 ![A folder as a sunburst: each ring is one level deeper](screenshots/sunburst.png)
 
