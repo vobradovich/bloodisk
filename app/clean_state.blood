@@ -1,0 +1,181 @@
+/// State of "Free up space", and what changes it. It only shows what can go: nothing is deleted.
+namespace bloodisk.app
+
+const CLEAN_HEAD_H: f32 = 52.0
+const CLEAN_ROW_H: f32 = 42.0
+const CLEAN_GAP: f32 = 10.0
+
+/// Smallest size shown, in bytes, and fewest days without a change.
+const LEAST_BYTES: [u64; 4] = [0, 10_000_000, 100_000_000, 1_000_000_000]
+const LEAST_DAYS: [u64; 5] = [0, 30, 90, 180, 365]
+
+@derive(Copy)
+pub enum CleanMsg {
+    /// Back to the list of disks.
+    Change
+    /// Scans the same place again.
+    Again
+    Size { ix: u64 }
+    Age { ix: u64 }
+    /// Opens or closes a kind.
+    Fold { kind: u64 }
+    Show { item: u64 }
+    Reveal { item: u64 }
+    Copy { item: u64 }
+    Scroll { to: f32 }
+}
+
+pub struct Cleanable {
+    pub node: u32
+    /// With the project it is in, for a folder of one: `app/target`.
+    pub name: str
+    pub folder: str
+    pub path: str
+    pub is_dir: bool
+    pub size: u64
+    pub what: bloodisk.clean.What
+    /// What makes it, and the command that brings it back.
+    pub rule: str
+    pub back: str
+    /// Look at it before deleting it.
+    pub review: bool
+    /// Days since the last change, `.None` when unknown.
+    pub days: Option<u64>
+}
+
+/// A line of the list: a kind, or one of its items.
+@derive(Copy)
+pub struct CleanLine { pub kind: u64, pub item: Option<u64>, pub y: f32 }
+
+@derive(Copy)
+pub struct CleanSum { pub size: u64 = 0, pub count: u64 = 0 }
+
+pub struct Clean {
+    pub items: Vec<Cleanable> = []
+    /// The scan the items are of.
+    pub seen: u64 = 0
+    /// Choosing another place, with one scanned already.
+    pub choosing: bool = false
+    pub size: u64 = 0
+    pub age: u64 = 0
+    pub closed: Set<u64> = Set.new()
+    pub scroll: f32 = 0.0
+    /// The item whose path was copied last.
+    pub copied: Option<u64> = .None
+    // what the list shows, worked out by `refresh`
+    pub lines: Vec<CleanLine> = []
+    pub sums: [CleanSum; 5] = [CleanSum {}; 5]
+    pub total: CleanSum = CleanSum {}
+    /// Of everything, whatever the filters.
+    pub all: u64 = 0
+    pub content_h: f32 = 0.0
+}
+
+fn Clean.accepts(c: Clean, i: u64) -> bool {
+    if c.items[i].size < LEAST_BYTES[c.size] { return false }
+    // an unknown age is not an old one
+    c.age == 0 || (c.items[i].days ?? 0) >= LEAST_DAYS[c.age]
+}
+
+pub fn Clean.refresh(mut c: Clean) {
+    c.lines = []
+    c.sums = [CleanSum {}; 5]
+    c.total = CleanSum {}
+    c.all = 0
+    for i in c.items { c.all += i.size }
+    let y: f32 = 0.0
+    for k in 0..5u64 {
+        let shown: Vec<u64> = []
+        for i in 0..c.items.len() {
+            if c.items[i].what != bloodisk.clean.KINDS[k] || !c.accepts(i) { continue }
+            shown.push(i)
+            c.sums[k].size += c.items[i].size
+        }
+        if shown.is_empty() { continue }
+        c.sums[k].count = shown.len()
+        c.total.size += c.sums[k].size
+        c.total.count += shown.len()
+        c.lines.push(CleanLine { kind: k, item: .None, y })
+        y += CLEAN_HEAD_H
+        if !c.closed.contains(k) {
+            for i in shown {
+                c.lines.push(CleanLine { kind: k, item: .Some(i), y })
+                y += CLEAN_ROW_H
+            }
+        }
+        y += CLEAN_GAP
+    }
+    c.content_h = y
+}
+
+/// Is a scan running, or what it found still being looked through?
+pub fn App.is_busy(s: App) -> bool { s.scanning || s.clean.seen != s.scan_id }
+
+/// Takes over what was found once the search after the latest scan is done.
+fn App.take_cleanable(mut s: App, tree: Mutex<bloodisk.tree.Tree>, link: bloodisk.hub.Link) needs { std.sys.Clock } {
+    if s.scanning || s.clean.seen == s.scan_id || !link.has_searched(s.scan_id) { return }
+    let rules = bloodisk.clean.rules()
+    let now = (std.sys.Clock.wall().ns / 1_000_000_000).to_u64()
+    let items = tree.with { mut t =>
+        let out: Vec<Cleanable> = []
+        for h in t.hits {
+            let size = t.nodes[h.node].size
+            if size == 0 { continue }
+            let folder = t.path(t.nodes[h.node].parent)
+            let name = t.nodes[h.node].name.clone()
+            out.push(Cleanable {
+                node: h.node
+                path: bloodisk.scan.join(folder, name)
+                name: if rules[h.rule].in_projects() { "${std.path.file_name(folder) ?? ""}/$name" } else { name }
+                folder
+                is_dir: t.nodes[h.node].kind == .Dir
+                size
+                what: rules[h.rule].what
+                rule: rules[h.rule].name.clone()
+                back: rules[h.rule].back.clone()
+                review: h.review || (h.repo && !rules[h.rule].clones)
+                days: if h.changed == 0 { .None } else { .Some(now.saturating_sub(h.changed.to_u64()) / 86_400) }
+            })
+        }
+        out
+    }
+    items.sort_by { a, b => b.size.cmp(a.size) }
+    s.clean.items = move items
+    s.clean.seen = s.scan_id
+    s.clean.copied = .None
+    s.clean.refresh()
+}
+
+fn App.update_clean(mut s: App, msg: CleanMsg, tree: Mutex<bloodisk.tree.Tree>, link: bloodisk.hub.Link) needs { Needs } {
+    s.clean.copied = .None
+    match msg {
+        .Change => {
+            s.clean.choosing = true
+            s.volumes = bloodisk.platform.volumes()
+        }
+        .Again => {
+            if s.scanning { link.cancel() } else if !s.path.is_empty() { s.start(link, s.goal_for(s.path)) }
+        }
+        .Size { ix } => s.clean.size = ix
+        .Age { ix } => s.clean.age = ix
+        .Fold { kind } => { if !s.clean.closed.insert(kind) { let _ = s.clean.closed.remove(kind) } }
+        .Show { item } => {
+            if s.is_busy() || item >= s.clean.items.len() { return }
+            let node = s.clean.items[item].node
+            // a file is shown in its folder
+            let view = tree.with { mut t => if !t.is_alive(node) { 0 } else if t.can_enter(node) { node } else { t.nodes[node].parent } }
+            s.screen = .Scan
+            s.go(bloodisk.chart.View { node: view })
+        }
+        .Reveal { item } => { if item < s.clean.items.len() { s.reveal(s.clean.items[item].path) } }
+        .Copy { item } => {
+            if item < s.clean.items.len() {
+                s.clip = .Some(s.clean.items[item].path.clone())
+                s.clean.copied = .Some(item)
+            }
+        }
+        .Scroll { to } => s.clean.scroll = to
+    }
+    if msg is .Size { .. } | .Age { .. } | .Fold { .. } { s.clean.refresh() }
+    s.clean.scroll = std.num.clamp(s.clean.scroll, 0.0f32, (s.clean.content_h - clean_list_place(s).h).max(0.0))
+}

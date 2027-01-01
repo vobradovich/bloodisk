@@ -4,7 +4,8 @@
 ///
 /// `-` for no folder, `guide` for the guide to Full Disk Access. Steps: `treemap`, `settings`, `menu`, `home`, `hover X Y`, `click X Y` (chart points),
 /// `dupes`, `place FOLDER`, `compare`, `exact`, `down`, `open`, `add`, `search TEXT`, `newrule`,
-/// `theme N`, `rings N`, `up`, `back`, `lang N`.
+/// `window W H` as the first step gives the window another size than the app was told, as while its
+/// edge is dragged. `clean`, `size N`, `age N`, `change`, `theme N`, `rings N`, `up`, `back`, `lang N`.
 namespace bloodisk.shot
 
 fn number(args: [str], i: u64) -> f32 {
@@ -23,6 +24,10 @@ fn messages(steps: [str]) -> Vec<bloodisk.app.Msg> {
             "languages" => out.push(.LanguagePicker)
             "settings" => out.push(.ToggleSettings)
             "dupes" => out.push(.OpenDupes)
+            "clean" => out.push(.OpenClean)
+            "size" => out.push(.Clean { msg: .Size { ix: x.to_u64() } })
+            "age" => out.push(.Clean { msg: .Age { ix: x.to_u64() } })
+            "change" => out.push(.Clean { msg: .Change })
             "add" => out.push(.Dupe { msg: .AddMenu })
             "place" => if i + 1 < steps.len() { out.push(.DupePlace { path: steps[i + 1].clone() }) }
             "compare" => out.push(.Dupe { msg: .Start })
@@ -61,6 +66,8 @@ pub fn main() -> u8 {
 }
 
 fn shoot(mut s: bloodisk.app.App, args: [str], tree: Mutex<bloodisk.tree.Tree>, link: bloodisk.hub.Link, commands: std.sync.Channel<bloodisk.hub.Command>, dupes: bloodisk.dupes.Link, found: Mutex<Vec<bloodisk.dupes.Group>>, compare: std.sync.Channel<bloodisk.dupes.Command>, previews: Mutex<Vec<bloodisk.dupes.Preview>>, asks: std.sync.Channel<bloodisk.dupes.Ask>) -> u8 needs { bloodisk.app.Needs, std.sys.Stdio, ui.WindowHost } {
+    let dragged = args.len() > 4 && args[2] == "window"
+    let (w, h) = if dragged { (number(args, 3), number(args, 4)) } else { (1180.0f32, 760.0f32) }
     let r = ui.app.Runner.open_headless<ui.app.Main, bloodisk.app.Msg>(.Retina2x)
     defer r.close()
     bloodisk.pen.load_fonts(mut r, bloodisk.pen.font_dir())
@@ -71,7 +78,7 @@ fn shoot(mut s: bloodisk.app.App, args: [str], tree: Mutex<bloodisk.tree.Tree>, 
     while r.next(
         mut s,
         { _s, mut sh =>
-            sh.window(ui.app.MAIN, "Bloodisk", 1180.0, 760.0)
+            sh.window(ui.app.MAIN, "Bloodisk", w, h)
             sh.every("frame", std.time.millis(16), .Frame)
             sh.every("scan", std.time.millis(50), .Tick)
         },
@@ -81,7 +88,7 @@ fn shoot(mut s: bloodisk.app.App, args: [str], tree: Mutex<bloodisk.tree.Tree>, 
         if !r.is_open(ui.app.MAIN) { return 2 }
         if std.perf.now_ns() > deadline { return 3 }
         bloodisk.app.take_previews(mut r, mut s, previews)
-        if s.scanning || s.moving || s.dupes.running || s.dupes.waiting > 0 { quiet = 0; continue }
+        if s.is_busy() || s.moving || s.dupes.running || s.dupes.waiting > 0 { quiet = 0; continue }
         quiet += 1
         if quiet < 6 { continue }
         if next < steps.len() {
@@ -94,10 +101,10 @@ fn shoot(mut s: bloodisk.app.App, args: [str], tree: Mutex<bloodisk.tree.Tree>, 
         break
     }
     let host = r.window_handle(ui.app.MAIN)
-    let pixels = Vec.filled<u8>(2360 * 1520 * 4, 0)
+    let pixels = Vec.filled<u8>((w * h).to_u64() * 16, 0)
     let n = ui.WindowHost.read_pixels(host, mut pixels)
     std.sys.Stdio.eprintln("read $n; ${s.triangles.len()} triangles, ${s.tiles.len()} tiles; ${s.dupes.groups.len()} sets, ${s.dupes.extra} extra bytes, ${s.dupes.files} files, ${s.dupes.errors} errors, ${s.dupes.elapsed_ns / 1_000_000} ms")
-    let out = std.bytes.of_str("P6\n2360 1520\n255\n")
+    let out = std.bytes.of_str("P6\n${(w * 2.0).to_u64()} ${(h * 2.0).to_u64()}\n255\n")
     for i in 0..pixels.len() / 4 {
         out.push(pixels[i * 4 + 2])
         out.push(pixels[i * 4 + 1])

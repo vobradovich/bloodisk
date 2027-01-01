@@ -160,3 +160,31 @@ test "the guide to Full Disk Access: its buttons, and what is behind it" {
     assert clicked(s, 300.0 + 100.0, 165.0 + 200.0) is .Some(.Nothing) | .None
     assert clicked(s, 100.0, 700.0) is .Some(.AccessClose)
 }
+
+fn cleaned() -> App {
+    let s = plain_app()
+    s.screen = .Clean
+    s.path = "/h"
+    for i in 0..40u64 { s.clean.items.push(cleanable("c$i", .Cache, 1_000_000 * (100 - i), .Some(i))) }
+    s.clean.refresh()
+    s
+}
+
+test "free up space: a line opens in the chart, its buttons don't" {
+    let s = cleaned()
+    let list = clean_list_place(s)
+    // the page is in the middle of the window
+    list.x += (s.w - list.w) / 2.0
+    // the kind comes first, then its items
+    let second = list.y + CLEAN_HEAD_H + CLEAN_ROW_H * 1.5
+    assert clicked(s, list.x + 200.0, list.y + 20.0) is .Some(.Clean { msg: .Fold { kind: 0 } })
+    assert clicked(s, list.x + 200.0, second) is .Some(.Clean { msg: .Show { item: 1 } })
+    // scrolled, the lines move along, and none is reached above the list
+    s.clean.scroll = CLEAN_ROW_H
+    assert clicked(s, list.x + 200.0, second) is .Some(.Clean { msg: .Show { item: 2 } })
+    assert clicked(s, list.x + 250.0, list.y - 5.0) is .None
+    // the filters: "10 MB+", and "365+" at the right edge
+    assert clicked(s, list.x + 80.0, PAGE_Y + 113.0) is .Some(.Clean { msg: .Size { ix: 1 } })
+    assert clicked(s, list.x + list.w - 15.0, PAGE_Y + 113.0) is .Some(.Clean { msg: .Age { ix: 4 } })
+    assert clicked(s, list.x + list.w - 60.0, PAGE_Y + 42.0) is .Some(.Clean { msg: .Change })
+}

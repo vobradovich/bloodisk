@@ -18,10 +18,12 @@ pub struct Link {
     stopped: Atomic<u64>
     current: Atomic<u64>
     finished: Atomic<u64>
+    /// The last one after which the tree was searched for what can be cleaned.
+    searched: Atomic<u64>
 }
 
 pub fn Link.new() -> Link {
-    Link { progress: bloodisk.scan.Progress.new(), wanted: Atomic.new(0), stopped: Atomic.new(0), current: Atomic.new(0), finished: Atomic.new(0) }
+    Link { progress: bloodisk.scan.Progress.new(), wanted: Atomic.new(0), stopped: Atomic.new(0), current: Atomic.new(0), finished: Atomic.new(0), searched: Atomic.new(0) }
 }
 
 /// The id for a new command, which every command before it gives way to.
@@ -42,8 +44,11 @@ pub fn Link.has_started(l: Link, id: u64) -> bool { l.current.load(.Acquire) >= 
 
 pub fn Link.has_finished(l: Link, id: u64) -> bool { l.finished.load(.Acquire) >= id }
 
-/// Runs the commands until the channel closes.
-pub fn serve(tree: Mutex<bloodisk.tree.Tree>, link: Link, commands: std.sync.Channel<Command>)
+/// Are the tree's `hits` the ones after command `id`?
+pub fn Link.has_searched(l: Link, id: u64) -> bool { l.searched.load(.Acquire) >= id }
+
+/// Runs the commands until the channel closes, and after each one looks for what can be cleaned.
+pub fn serve(tree: Mutex<bloodisk.tree.Tree>, link: Link, commands: std.sync.Channel<Command>, home: str)
     needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
     loop {
         let command = commands.recv() catch { std.sync.ChannelClosed { .. } => return }
@@ -66,5 +71,8 @@ pub fn serve(tree: Mutex<bloodisk.tree.Tree>, link: Link, commands: std.sync.Cha
         }
         link.current.store(id, .Release)
         link.finished.store(id, .Release)
+        // after a stopped scan as well; only the next command is not kept waiting
+        bloodisk.clean.find(tree, home) { => link.wanted.load(.Acquire) > id }
+        link.searched.store(id, .Release)
     }
 }

@@ -377,5 +377,9 @@
   "{size} selected": "Вибрано {size}",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "Вільне ПЗ за ліцензією GNU AGPL 3.0, поширюється без гарантій. Перед видаленням важливих файлів зробіть їх копію.",
   "Read the license": "Прочитати ліцензію",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "Видалені файли неможливо відновити, навіть із кошика. Збережіть копію всього, що може знадобитися."
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "Видалені файли неможливо відновити, навіть із кошика. Збережіть копію всього, що може знадобитися.",
+  "Days unchanged": "Днів без змін",
+  "unchanged for {n} days": "без змін {n} дн.",
+  "Nothing matches the filters": "Ніщо не відповідає фільтрам",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk нічого не видаляє: покажіть об’єкт у Finder і видаліть його самостійно."
 }

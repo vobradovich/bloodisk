@@ -377,5 +377,9 @@
   "{size} selected": "{size} dipilih",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "Perangkat lunak bebas di bawah GNU AGPL 3.0, didistribusikan tanpa jaminan. Cadangkan file penting sebelum menghapusnya.",
   "Read the license": "Baca lisensi",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "File yang dihapus tidak dapat dipulihkan, bahkan dari Tempat Sampah. Simpan cadangan apa pun yang mungkin Anda perlukan."
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "File yang dihapus tidak dapat dipulihkan, bahkan dari Tempat Sampah. Simpan cadangan apa pun yang mungkin Anda perlukan.",
+  "Days unchanged": "Hari tanpa perubahan",
+  "unchanged for {n} days": "tidak berubah selama {n} hari",
+  "Nothing matches the filters": "Tidak ada yang cocok dengan filter",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk tidak menghapus apa pun: tampilkan item di Finder untuk menghapusnya sendiri."
 }

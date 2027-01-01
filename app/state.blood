@@ -9,7 +9,7 @@ const MAX_ROWS: u64 = 400
 const LIVE_LAYOUT_NS: u64 = 150_000_000
 
 @derive(Copy, Eq)
-pub enum Screen { Home, Scan, Dupes }
+pub enum Screen { Home, Scan, Dupes, Clean }
 
 pub enum Msg {
     /// For places that only take the click.
@@ -39,6 +39,7 @@ pub enum Msg {
     CloseMenu
     Reveal
     Open
+    CopyPath
     RescanItem
     ToggleSettings
     Theme { ix: u64 }
@@ -49,6 +50,8 @@ pub enum Msg {
     SettingsScroll { to: f32 }
     License
     OpenDupes
+    OpenClean
+    Clean { msg: CleanMsg }
     // the guide to Full Disk Access
     AccessCheck
     AccessSettings
@@ -155,6 +158,9 @@ pub struct App {
     pub centre_size: u64 = 0
     pub menu: Option<Menu> = .None
     pub dupes: Dupes = Dupes {}
+    pub clean: Clean = Clean {}
+    /// Text for the clipboard: the window's loop takes it there.
+    pub clip: Option<str> = .None
     /// This year, for the copyright line.
     pub year: i64 = 2026
     /// Ask for Full Disk Access before scans. Off in tests and screenshots, which must not depend
@@ -210,7 +216,12 @@ pub fn App.open(mut s: App, link: bloodisk.hub.Link, path: str, title: str) need
     s.path = path.clone()
     s.title = title.clone()
     s.is_volume = bloodisk.platform.is_volume_root(path)
-    s.screen = .Scan
+    // "Free up space" waits for the scan where it is
+    if s.screen != .Clean { s.screen = .Scan }
+    s.clean.choosing = false
+    s.clean.items = []
+    s.clean.scroll = 0.0
+    s.clean.refresh()
     s.scanning = true
     s.stale = true
     s.files = 0
@@ -472,7 +483,10 @@ pub fn update(mut s: App, move msg: Msg, tree: Mutex<bloodisk.tree.Tree>, link: 
     let now = std.perf.now_ns()
     match msg {
         .Nothing => {}
-        .Tick => s.follow(link)
+        .Tick => {
+            s.follow(link)
+            s.take_cleanable(tree, link)
+        }
         .Frame => s.advance(now)
         .Resize { w, h } => {
             s.w = w
@@ -552,6 +566,10 @@ pub fn update(mut s: App, move msg: Msg, tree: Mutex<bloodisk.tree.Tree>, link: 
             }
             s.menu = .None
         }
+        .CopyPath => {
+            if s.menu is .Some(m) { s.clip = .Some(m.path.clone()) }
+            s.menu = .None
+        }
         .RescanItem => {
             let node: Option<u32> = if s.menu is .Some(m) { .Some(m.node) } else { .None }
             s.menu = .None
@@ -573,6 +591,12 @@ pub fn update(mut s: App, move msg: Msg, tree: Mutex<bloodisk.tree.Tree>, link: 
             s.screen = .Dupes
             s.volumes = bloodisk.platform.volumes()
         }
+        .OpenClean => {
+            s.screen = .Clean
+            s.clean.choosing = false
+            s.volumes = bloodisk.platform.volumes()
+        }
+        .Clean { msg: inner } => s.update_clean(inner, tree, link)
         .DupePlace { path } => s.dupes.add_place(bloodisk.dupes.Place { label: bloodisk.dupes.file_name(path), path: path.clone() }, dupes)
         .Dupe { msg: inner } => s.update_dupes(inner.clone(), dupes)
         .License => open_with_system("https://github.com/adileo/squirreldisk/blob/main/LICENSE")
@@ -612,6 +636,8 @@ pub fn update(mut s: App, move msg: Msg, tree: Mutex<bloodisk.tree.Tree>, link: 
                 } else {
                     s.screen = .Home
                 }
+            } else if s.screen == .Clean {
+                if s.clean.choosing { s.clean.choosing = false } else { s.screen = .Home }
             } else if s.screen == .Scan {
                 if s.view.node == 0 && s.view.skip == 0 { s.screen = .Home } else { s.go_up(tree) }
             }

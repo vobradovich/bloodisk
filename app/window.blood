@@ -18,7 +18,7 @@ fn shell(s: App, mut sh: ui.app.Shell<ui.app.Main, Msg>) {
     sh.window_with(ui.app.MAIN, "Bloodisk", spec)
     sh.on_change { info => Msg.Resize { w: info.w, h: info.h } }
     // timers only while there is something to follow or move: an idle window uses no CPU
-    if s.scanning || s.dupes.running || s.dupes.waiting > 0 { sh.every("scan", std.time.millis(if s.dupes.walking { 33 } else { 100 }), .Tick) }
+    if s.is_busy() || s.dupes.running || s.dupes.waiting > 0 { sh.every("scan", std.time.millis(if s.dupes.walking { 33 } else { 100 }), .Tick) }
     if s.waiting.is_some() { sh.every("access", std.time.millis(1000), .AccessCheck) }
     if s.moving && s.screen == .Scan { sh.every("frame", std.time.millis(16), .Frame) }
 }
@@ -41,6 +41,8 @@ pub fn run(folder: str) -> u8 needs { Needs, ui.WindowHost, std.tasks.Tasks } {
             if !opened && !r.is_open(ui.app.MAIN) { return 2 }
             opened = true
             take_previews(mut r, mut s, previews)
+            let clip = std.mem.replace(mut s.clip, Option<str>.None)
+            if clip is .Some(words) { let _ = r.with_window(ui.app.MAIN) { mut w => { let _ = w.clipboard_write(words) } } }
         }
         0
     }
@@ -51,6 +53,7 @@ pub fn run(folder: str) -> u8 needs { Needs, ui.WindowHost, std.tasks.Tasks } {
 @inline
 pub fn beside(start: App, folder: str, body: (mut App, Mutex<bloodisk.tree.Tree>, bloodisk.hub.Link, std.sync.Channel<bloodisk.hub.Command>, bloodisk.dupes.Link, Mutex<Vec<bloodisk.dupes.Group>>, std.sync.Channel<bloodisk.dupes.Command>, Mutex<Vec<bloodisk.dupes.Preview>>, std.sync.Channel<bloodisk.dupes.Ask>) -> u8) -> u8 needs { Needs, std.tasks.Tasks } {
     let s = start.clone()
+    let home = s.home.clone()
     let tree = Mutex.new(bloodisk.tree.Tree.new("/", ""))
     let link = bloodisk.hub.Link.new()
     let commands = std.sync.Channel.new<bloodisk.hub.Command>(0)
@@ -64,7 +67,7 @@ pub fn beside(start: App, folder: str, body: (mut App, Mutex<bloodisk.tree.Tree>
     s.send(commands, compare, asks)
     let status: u8 = 0
     scope {
-        let a = fork { bloodisk.hub.serve(tree, link, commands) }
+        let a = fork { bloodisk.hub.serve(tree, link, commands, home) }
         let b = fork { bloodisk.dupes.serve(found, dupes, compare) }
         let c = fork { bloodisk.dupes.serve_previews(previews, asks, temp) }
         status = body(mut s, tree, link, commands, dupes, found, compare, previews, asks)

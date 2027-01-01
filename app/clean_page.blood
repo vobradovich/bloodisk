@@ -1,0 +1,250 @@
+/// Draws "Free up space": what can go, by kind.
+namespace bloodisk.app
+
+/// The page in the column along the middle of the window that it is in.
+fn clean_body(s: App) -> ui.Rect { bloodisk.pen.at(0.0, PAGE_Y, (s.w - 32.0).min(900.0), s.h - PAGE_Y - 16.0) }
+
+fn clean_list_place(s: App) -> ui.Rect {
+    let b = clean_body(s)
+    bloodisk.pen.at(b.x, b.y + 146.0, b.w, b.h - 146.0 - 28.0)
+}
+
+fn what_label(s: App, w: bloodisk.clean.What) -> str {
+    match w {
+        .Cache => s.lang.tr("Caches")
+        .Logs => s.lang.tr("Logs")
+        .Crash => s.lang.tr("Crash reports")
+        .Build => s.lang.tr("Build output and dependencies")
+        .Trash => s.lang.tr("Trash")
+    }
+}
+
+fn what_note(s: App, w: bloodisk.clean.What) -> str {
+    match w {
+        .Cache => s.lang.tr("Apps download or make these again when they need them")
+        .Logs => s.lang.tr("Records apps keep of what they did")
+        .Crash => s.lang.tr("Saved when an app quit unexpectedly")
+        .Build => s.lang.tr("Made again when you build or install the project")
+        .Trash => s.lang.tr("Already in the Trash, waiting to be emptied")
+    }
+}
+
+fn clean_hot(mut hots: Vec<bloodisk.pen.Hot<Msg>>, name: str, ix: u64, rect: ui.Rect, label: str, move msg: CleanMsg) {
+    hot(mut hots, name, ix, rect, label, .Clean { msg })
+}
+
+fn clean_page(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
+    v.stack("clean", ui.Box { h: .Fill }) { mut v =>
+        v.row("middle", ui.Box { h: .Fill, justify: .Center }) { mut v =>
+            v.stack("page", ui.Box { w: fixed(clean_body(s).w), h: fixed(s.h) }) { mut v =>
+                let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+                let choosing = s.path.is_empty() || s.clean.choosing
+                if choosing { clean_places(s, th, mut hots, mut v) } else { clean_head(s, th, mut hots, mut v) }
+                bloodisk.pen.buttons(mut v, move hots)
+                if !choosing { clean_list(s, th, clean_list_place(s), mut v) }
+            }
+        }
+        page_top(s, th, s.lang.tr("Free up space"), mut v)
+    }
+}
+
+/// Nothing scanned yet, or something else wanted: the disks, and a folder.
+fn clean_places(s: App, th: bloodisk.theme.Theme, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) {
+    let b = clean_body(s)
+    bloodisk.pen.line(mut v, b.x, b.y + 36.0, .Left, s.lang.tr("Free up space"), bloodisk.pen.Face { size: 24.0, weight: bloodisk.pen.BRAND }, th.text.ink(1.0))
+    bloodisk.pen.line(mut v, b.x, b.y + 66.0, .Left, bloodisk.pen.fit(mut v, s.lang.tr("Caches, logs and leftovers that apps make again"), BODY, b.w, false), BODY, th.text_dim.ink(1.0))
+    let y = b.y + 92.0
+    for i in 0..s.volumes.len() {
+        if y + 64.0 > b.y + b.h - 44.0 { break }
+        let m = s.volumes[i].clone()
+        let r = bloodisk.pen.at(b.x, y, b.w, 64.0)
+        let over = bloodisk.pen.hovering(mut v, "clean-disk", i)
+        bloodisk.pen.framed(mut v, r, 10.0, if over { th.surface_hi.ink(0.8) } else { th.surface.ink(0.8) }, 1.0, if over { th.stroke.mix(th.accent, 0.5).ink(1.0) } else { th.stroke.ink(0.6) })
+        bloodisk.pen.icon(mut v, if m.path == "/" { .Disk } else { .External }, r.x + 32.0, y + 32.0, 22.0, th.accent.ink(1.0))
+        bloodisk.pen.line(mut v, r.x + 64.0, y + 22.0, .Left, s.volume_name(m), bloodisk.pen.bold(14.0), th.text.ink(1.0))
+        let free = s.lang.fill("{size} free", [("size", bloodisk.tree.fmt_size(m.space.available))])
+        let sub = bloodisk.pen.fit(mut v, "$free · ${bloodisk.tree.fmt_size(m.space.total)} · ${m.path}", SMALL, r.w - 200.0, false)
+        bloodisk.pen.line(mut v, r.x + 64.0, y + 42.0, .Left, sub, SMALL, th.text_dim.ink(1.0))
+        action_button(mut v, th, "clean-disk-scan", bloodisk.pen.at(r.x + r.w - 124.0, y + 16.0, 110.0, 32.0), s.lang.tr("Scan"), .Some(.Search), false)
+        hot(mut hots, "clean-disk", i, r, s.volume_name(m), .OpenVolume { ix: i })
+        y += 74.0
+    }
+    let label = s.lang.tr("Choose a folder…")
+    let r = bloodisk.pen.at(b.x, y + 4.0, (bloodisk.pen.width(mut v, label, bloodisk.pen.bold(13.0)) + 54.0).max(180.0), 34.0)
+    action_button(mut v, th, "clean-folder", r, label, .Some(.Folder), false)
+    hot(mut hots, "clean-folder", 0, r, label, .PickFolder)
+}
+
+/// What was scanned, how much can go, and the filters.
+fn clean_head(s: App, th: bloodisk.theme.Theme, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) {
+    let b = clean_body(s)
+    let head = bloodisk.pen.at(b.x, b.y, b.w, 84.0)
+    card(mut v, th, head)
+    let mid = head.y + 42.0
+    bloodisk.pen.icon(mut v, if s.is_volume { .Disk } else { .Folder }, head.x + 38.0, mid, 24.0, th.accent.ink(1.0))
+    let change = bloodisk.pen.at(head.x + head.w - 134.0, mid - 16.0, 118.0, 32.0)
+    let room = change.x - head.x - 74.0 - 56.0
+    bloodisk.pen.line(mut v, head.x + 74.0, mid - 11.0, .Left, bloodisk.pen.fit(mut v, s.title, bloodisk.pen.bold(15.0), room, false), bloodisk.pen.bold(15.0), th.text.ink(1.0))
+    let status = if s.scanning {
+        s.lang.fill("scanning · {files} files", [("files", bloodisk.tree.fmt_count(s.files))])
+    } else if s.is_busy() {
+        s.lang.tr("Looking for what can be cleaned…")
+    } else {
+        s.lang.fill("{size} can be freed · {count} items", [("size", bloodisk.tree.fmt_size(s.clean.total.size)), ("count", bloodisk.tree.fmt_count(s.clean.total.count))])
+    }
+    bloodisk.pen.line(mut v, head.x + 74.0, mid + 11.0, .Left, bloodisk.pen.fit(mut v, status, bloodisk.pen.regular(12.5), room, false), bloodisk.pen.regular(12.5), th.text_dim.ink(1.0))
+    action_button(mut v, th, "clean-change", change, s.lang.tr("Change"), .None, false)
+    clean_hot(mut hots, "clean-change", 0, change, s.lang.tr("Change"), .Change)
+    icon_button(mut v, th, mut hots, "clean-again", if s.scanning { .Close } else { .Refresh }, change.x - 24.0, mid, 30.0, if s.scanning { s.lang.tr("Stop") } else { s.lang.tr("Scan again") }, .Clean { msg: .Again })
+
+    let all = s.lang.tr("All")
+    let y = head.y + head.h + 12.0
+    let sizes: [str; 4] = [all.clone(), "10 MB+", "100 MB+", "1 GB+"]
+    choices(mut v, th, mut hots, "clean-size", b.x, y, sizes, s.clean.size) { ix => .Clean { msg: .Size { ix } } }
+    // the ages on the right, with their label as far as it fits
+    let ages: [str; 5] = [all, "30+", "90+", "180+", "365+"]
+    let ages_w = choices_width(mut v, ages)
+    let x = b.x + b.w - ages_w
+    let label = s.lang.tr("Days unchanged")
+    let label_room = x - b.x - choices_width(mut v, sizes) - 24.0
+    if label_room > 40.0 { bloodisk.pen.line(mut v, x - 10.0, y + 17.0, .Right, bloodisk.pen.fit(mut v, label, SMALL, label_room, false), SMALL, th.text_dim.ink(1.0)) }
+    choices(mut v, th, mut hots, "clean-age", x, y, ages, s.clean.age) { ix => .Clean { msg: .Age { ix } } }
+
+    let note = bloodisk.pen.fit(mut v, s.lang.tr("Bloodisk doesn't delete anything: show an item in Finder to remove it yourself."), SMALL, b.w, false)
+    bloodisk.pen.line(mut v, b.x + b.w / 2.0, b.y + b.h - 9.0, .Center, note, SMALL, th.text_faint.ink(1.0))
+}
+
+const CHOICE: bloodisk.pen.Face = bloodisk.pen.Face { size: 12.0, weight: bloodisk.pen.BOLD }
+
+fn choices_width(mut v: ui.View<Msg>, words: [str]) -> f32 {
+    let w: f32 = 6.0
+    for word in words { w += bloodisk.pen.width(mut v, word, CHOICE) + 22.0 }
+    w
+}
+
+/// One of several, side by side.
+fn choices(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, mut hots: Vec<bloodisk.pen.Hot<Msg>>, name: str, x: f32, y: f32, words: [str], chosen: u64, msg: (u64) -> Msg) {
+    bloodisk.pen.framed(mut v, bloodisk.pen.at(x, y, choices_width(mut v, words), 34.0), 8.0, th.bg_bottom.ink(0.55), 1.0, th.stroke.ink(0.9))
+    let at = x + 3.0
+    for i in 0..words.len {
+        let r = bloodisk.pen.at(at, y + 3.0, bloodisk.pen.width(mut v, words[i], CHOICE) + 22.0, 28.0)
+        let on = i == chosen
+        let over = bloodisk.pen.hovering(mut v, name, i)
+        if on || over { bloodisk.pen.fill(mut v, r, 6.0, th.surface_hi.ink(if on { 1.0 } else { 0.6 })) }
+        bloodisk.pen.line(mut v, r.x + r.w / 2.0, y + 17.0, .Center, words[i], CHOICE, if on || over { th.text.ink(1.0) } else { th.text_dim.ink(1.0) })
+        hot(mut hots, name, i, r, words[i], msg(i))
+        at += r.w
+    }
+}
+
+/// The kinds and what is in them. Only the lines in view are drawn.
+fn clean_list(s: App, th: bloodisk.theme.Theme, r: ui.Rect, mut v: ui.View<Msg>) {
+    let busy = s.is_busy()
+    let most = (s.clean.content_h - r.h).max(0.0)
+    let scroll = std.num.clamp(s.clean.scroll, 0.0f32, most)
+    let clipped = v.style(ui.Style { clip_children: true })
+    v.stack("list-place", bloodisk.pen.placed(r)) { mut v =>
+        v.stack("list", ui.Box { w: fixed(r.w), h: fixed(r.h), style: clipped }) { mut v =>
+            v.stack("lines", ui.Box { w: fixed(r.w), h: fixed(r.h) }) { mut v =>
+                let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+                if busy || s.clean.lines.is_empty() {
+                    let (words, more) = if s.scanning {
+                        (s.lang.tr("Scanning…"), s.lang.tr("What can be cleaned shows up here when the scan is done."))
+                    } else if busy {
+                        (s.lang.tr("Looking for what can be cleaned…"), "")
+                    } else if s.clean.items.is_empty() {
+                        (s.lang.tr("Nothing to clean here"), s.lang.tr("No caches, logs or leftovers that Bloodisk knows of."))
+                    } else {
+                        (s.lang.tr("Nothing matches the filters"), "")
+                    }
+                    bloodisk.pen.line(mut v, r.w / 2.0, r.h / 2.0 - 14.0, .Center, words, bloodisk.pen.bold(15.0), th.text_dim.ink(1.0))
+                    bloodisk.pen.line(mut v, r.w / 2.0, r.h / 2.0 + 10.0, .Center, more, bloodisk.pen.regular(12.5), th.text_faint.ink(1.0))
+                } else {
+                    let first = std.slice.partition_point(s.clean.lines) { l => l.y - scroll + CLEAN_HEAD_H < 0.0 }
+                    for l in s.clean.lines.view_of()[first..] {
+                        let y = l.y - scroll
+                        if y > r.h { break }
+                        match l.item {
+                            .None => clean_kind(s, th, l.kind, y, r.w - 12.0, mut hots, mut v)
+                            .Some(i) => clean_row(s, th, i, y, r.w - 12.0, mut hots, mut v)
+                        }
+                    }
+                }
+                let seen = bloodisk.pen.at(0.0, 0.0, r.w, r.h)
+                for h in mut hots { h.rect = bloodisk.pen.clip(h.rect, seen) }
+                bloodisk.pen.buttons(mut v, move hots)
+            }
+        }
+        v.on_input { move e =>
+            match e.kind {
+                .Wheel { dy, .. } => .Send(.Clean { msg: .Scroll { to: std.num.clamp(scroll + dy, 0.0f32, most) } })
+                _ => .Pass
+            }
+        }
+    }
+    if busy || most <= 0.0 { return }
+    v.stack("list-bar-place", bloodisk.pen.placed(bloodisk.pen.at(r.x + r.w - 9.0, r.y, 13.0, r.h))) { mut v =>
+        v.stack("list-bar", ui.Box { w: fixed(13.0), h: fixed(r.h) }) { mut v =>
+            let h = (r.h * r.h / s.clean.content_h).max(28.0)
+            bloodisk.pen.fill(mut v, bloodisk.pen.at(4.0, (r.h - h) * scroll / most, 5.0, h), 2.5, th.text_faint.ink(0.6))
+        }
+        v.on_drag { e => .Some(.Clean { msg: .Scroll { to: std.num.clamp(ui.DragEvent.ratio_y(e), 0.0f32, 1.0f32) * most } }) }
+    }
+}
+
+fn clean_kind(s: App, th: bloodisk.theme.Theme, kind: u64, y: f32, w: f32, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) {
+    let r = bloodisk.pen.at(0.0, y, w, CLEAN_HEAD_H - 6.0)
+    let mid = r.y + r.h / 2.0
+    let sum = s.clean.sums[kind]
+    let what = bloodisk.clean.KINDS[kind]
+    let label = what_label(s, what)
+    bloodisk.pen.fill(mut v, r, 9.0, if bloodisk.pen.hovering(mut v, "clean-kind", kind) { th.surface_hi.ink(1.0) } else { th.surface.ink(0.8) })
+    bloodisk.pen.icon(mut v, if s.clean.closed.contains(kind) { .Forward } else { .Expand }, 22.0, mid, 12.0, th.text_dim.ink(1.0))
+    bloodisk.pen.line(mut v, 40.0, mid - 8.0, .Left, label, bloodisk.pen.bold(14.0), th.text.ink(1.0))
+    bloodisk.pen.line(mut v, 40.0, mid + 10.0, .Left, bloodisk.pen.fit(mut v, what_note(s, what), SMALL, w - 200.0, false), SMALL, th.text_dim.ink(1.0))
+    bloodisk.pen.line(mut v, w - 14.0, mid - 8.0, .Right, bloodisk.tree.fmt_size(sum.size), bloodisk.pen.bold(14.0), th.text.ink(1.0))
+    bloodisk.pen.line(mut v, w - 14.0, mid + 10.0, .Right, s.lang.fill("{count} items", [("count", bloodisk.tree.fmt_count(sum.count))]), SMALL, th.text_faint.ink(1.0))
+    clean_hot(mut hots, "clean-kind", kind, r, label, .Fold { kind })
+}
+
+fn clean_row(s: App, th: bloodisk.theme.Theme, i: u64, y: f32, w: f32, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) {
+    let r = bloodisk.pen.at(12.0, y, w - 12.0, CLEAN_ROW_H - 2.0)
+    let mid = r.y + r.h / 2.0
+    let copied = s.clean.copied == .Some(i)
+    // the buttons lie on the line, which stays lit under them
+    let over = bloodisk.pen.hovering(mut v, "clean-row", i) || bloodisk.pen.hovering(mut v, "clean-reveal", i) || bloodisk.pen.hovering(mut v, "clean-copy", i)
+    if over { bloodisk.pen.fill(mut v, r, 8.0, th.surface_hi.ink(0.6)) }
+    let view: view Cleanable = s.clean.items[i]
+    bloodisk.pen.line(mut v, r.x + r.w - 12.0, mid, .Right, bloodisk.tree.fmt_size(view.size), bloodisk.pen.bold(13.0), th.text.ink(1.0))
+    clean_hot(mut hots, "clean-row", i, r, "${view.name}, ${s.lang.tr("Show in the chart")}", .Show { item: i })
+
+    // from the right: what makes it, a warning, the buttons
+    let right = r.x + r.w - 92.0
+    for (word, color) in [(view.rule.clone(), th.text_dim), (if view.review { s.lang.tr("check first") } else { "" }, th.warn)] {
+        if word.is_empty() { continue }
+        right -= bloodisk.pen.width(mut v, word, bloodisk.pen.bold(10.0)) + 14.0
+        let _ = tag(mut v, th, right, mid, word, color)
+        right -= 6.0
+    }
+    if over || copied {
+        row_button(mut v, th, "clean-reveal", i, .Folder, right - 16.0, mid)
+        clean_hot(mut hots, "clean-reveal", i, bloodisk.pen.at(right - 29.0, mid - 13.0, 26.0, 26.0), s.lang.tr("Reveal in Finder"), .Reveal { item: i })
+        row_button(mut v, th, "clean-copy", i, if copied { .Check } else { .Copies }, right - 44.0, mid)
+        clean_hot(mut hots, "clean-copy", i, bloodisk.pen.at(right - 57.0, mid - 13.0, 26.0, 26.0), if copied { s.lang.tr("Path copied") } else { s.lang.tr("Copy path") }, .Copy { item: i })
+    }
+    let room = (right - 60.0 - r.x - 44.0).max(40.0)
+    bloodisk.pen.icon(mut v, if view.is_dir { .Folder } else { .Copies }, r.x + 20.0, mid, 15.0, th.text_dim.ink(1.0))
+    bloodisk.pen.line(mut v, r.x + 40.0, mid - 8.0, .Left, bloodisk.pen.fit(mut v, view.name, bloodisk.pen.bold(13.0), room, false), bloodisk.pen.bold(13.0), th.text.ink(1.0))
+    let facts = ""
+    if !view.back.is_empty() { facts.push(" · ↻ ${view.back}") }
+    if view.days is .Some(d) { if d >= 30 { facts.push(" · ${s.lang.fill("unchanged for {n} days", [("n", bloodisk.tree.fmt_count(d))])}") } }
+    let facts_w = if facts.is_empty() { 0.0 } else { bloodisk.pen.width(mut v, facts, bloodisk.pen.regular(11.0)) }
+    let folder = bloodisk.pen.fit(mut v, view.folder, bloodisk.pen.regular(11.0), (room - facts_w).max(60.0), true)
+    bloodisk.pen.line(mut v, r.x + 40.0, mid + 9.0, .Left, "$folder$facts", bloodisk.pen.regular(11.0), th.text_faint.ink(1.0))
+}
+
+fn row_button(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, name: str, ix: u64, which: bloodisk.pen.Icon, x: f32, y: f32) {
+    let over = bloodisk.pen.hovering(mut v, name, ix)
+    if over { bloodisk.pen.fill(mut v, bloodisk.pen.at(x - 13.0, y - 13.0, 26.0, 26.0), 7.0, th.surface_hi.ink(1.0)) }
+    bloodisk.pen.icon(mut v, which, x, y, 13.0, if over { th.text.ink(1.0) } else { th.text_dim.ink(1.0) })
+}

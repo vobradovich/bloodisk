@@ -7,10 +7,9 @@ namespace bloodisk.app
 fn dialog(s: App, th: bloodisk.theme.Theme, name: str, size: ui.Size, move close: Msg, mut v: ui.View<Msg>, paint: (bloodisk.theme.Rgb, mut ui.View<Msg>) -> ()) {
     let layer = v.style(ui.Style { overlay: true, bg: .Some(bloodisk.theme.rgb(0x08050e).ink(0.55)) })
     v.stack(name, ui.Box { h: .Fill, style: layer }) { mut v =>
-        let behind: Vec<bloodisk.pen.Hot<Msg>> = []
-        hot(mut behind, "behind", 0, bloodisk.pen.at(0.0, 0.0, s.w, s.h), s.lang.tr("Close"), move close)
-        bloodisk.pen.buttons(mut v, move behind)
-        v.stack("place", bloodisk.pen.placed(bloodisk.pen.at((s.w - size.w) / 2.0, (s.h - size.h) / 2.0, size.w, size.h))) { mut v =>
+        let clear = v.style(ui.Style { bg: .Some(ui.Color.clear()), color: .Some(ui.Color.clear()) })
+        v.button_box("behind", s.lang.tr("Close"), .Fill, .Fill, clear, move close)
+        v.col("place", ui.Box { h: .Fill, align: .Center, justify: .Center }) { mut v =>
             let bg = th.surface.mix(th.bg_top, 0.3)
             let card = v.style(ui.Style {
                 bg: .Some(bg.ink(1.0))

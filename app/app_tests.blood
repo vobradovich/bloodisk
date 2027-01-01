@@ -6,6 +6,7 @@ fn played(root: str, msgs: [Msg], settle: bool) -> App needs { Needs, std.tasks.
     let start = App.new()
     start.settings = bloodisk.settings.Settings { language: "en" }
     start.lang = bloodisk.i18n.load("en")
+    start.home = root.clone()
     let out = start.clone()
     let _ = beside(start, root) { mut s, tree, link, commands, dupes, found, compare, _previews, asks =>
         let play = msgs.len() + 1
@@ -13,7 +14,7 @@ fn played(root: str, msgs: [Msg], settle: bool) -> App needs { Needs, std.tasks.
             if i > 0 { turn(mut s, msgs[i - 1].clone(), tree, link, commands, dupes, found, compare, asks) }
             if i == 0 && !settle { continue }
             let tries: u64 = 0
-            while (s.scanning || s.dupes.running) && tries < 2000 {
+            while (s.is_busy() || s.dupes.running) && tries < 2000 {
                 std.tasks.sleep(std.time.millis(5)) ?? ()
                 turn(mut s, .Tick, tree, link, commands, dupes, found, compare, asks)
                 tries += 1
@@ -201,4 +202,54 @@ test "a volume is known by its name, however it is opened" {
     let disk = s.goal_for("/")
     assert disk.title == "Macintosh HD" && disk.free == 4
     assert s.goal_for("/a/b").title == "b" && s.goal_for("/a/b").free == 0
+}
+
+fn cleanable(name: str, what: bloodisk.clean.What, size: u64, days: Option<u64>) -> Cleanable {
+    Cleanable { node: 0, name: name.clone(), folder: "/h", path: "/h/$name", is_dir: true, size, what, rule: "Tool", back: "", review: false, days }
+}
+
+test "free up space: filters, folded kinds and totals" {
+    let c = Clean { items: [cleanable("big", .Build, 2_000_000_000, .Some(400)), cleanable("mid", .Cache, 50_000_000, .Some(10)), cleanable("odd", .Cache, 20_000_000, .None), cleanable("small", .Cache, 1000, .Some(100))] }
+    c.refresh()
+    // a line for each kind, and one for each item
+    assert c.lines.len() == 6 && c.total.count == 4 && c.total.size == 2_070_001_000
+    let _ = c.closed.insert(0)
+    c.refresh()
+    assert c.lines.len() == 3 && c.total.count == 4
+    c.size = 1
+    c.refresh()
+    assert c.total.count == 3
+    // an unknown age is never shown as old
+    c.size = 0
+    c.age = 2
+    c.refresh()
+    assert c.total.count == 2 && c.total.size == 2_000_001_000 && c.all == 2_070_001_000
+    c.size = 3
+    c.age = 0
+    c.refresh()
+    assert c.lines.len() == 2 && c.sums[3].count == 1
+}
+
+test "free up space: a scan started there stays there, and an item opens in the chart" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.desktop.Host.Memory } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-free")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = std.path.resolve(dir.path())?
+        std.sys.Fs.make_dir_all("$root/p/target") ?? ()
+        std.sys.Fs.write("$root/p/target/bin", Vec.filled<u8>(400_000, 1)) ?? ()
+        std.sys.Fs.write("$root/p/Cargo.toml", Vec.filled<u8>(10, 1)) ?? ()
+        let s = played(root, [.OpenClean, .Clean { msg: .Again }], true)
+        assert s.screen == .Clean && s.clean.items.len() == 1 && s.clean.items[0].path == "$root/p/target" && s.clean.items[0].name == "p/target"
+        assert s.clean.items[0].back == "cargo build" && s.clean.items[0].review && s.clean.items[0].days == .Some(0)
+
+        let shown = played(root, [.OpenClean, .Clean { msg: .Show { item: 0 } }], true)
+        assert shown.screen == .Scan && shown.crumbs.len() == 3 && shown.panel.title == "target"
+
+        let copied = played(root, [.OpenClean, .Clean { msg: .Copy { item: 0 } }], true)
+        assert copied.clip == .Some("$root/p/target") && copied.clean.copied == .Some(0)
+        assert std.sys.Fs.exists("$root/p/target/bin") ?? false
+
+        let gone = played(root, [.OpenClean, .Escape], true)
+        assert gone.screen == .Home
+    }
 }

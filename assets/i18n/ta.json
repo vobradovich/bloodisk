@@ -377,5 +377,9 @@
   "{size} selected": "{size} தேர்ந்தெடுக்கப்பட்டது",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "GNU AGPL 3.0 உரிமத்தின் கீழ் உள்ள கட்டற்ற மென்பொருள், உத்தரவாதமின்றி விநியோகிக்கப்படுகிறது. முக்கியமான கோப்புகளை நீக்கும் முன் அவற்றுக்குக் காப்புப்பிரதி எடுக்கவும்.",
   "Read the license": "உரிமத்தைப் படிக்கவும்",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "நீக்கிய கோப்புகளை மீட்டெடுக்க முடியாது, குப்பைத்தொட்டியிலிருந்தும் கூட. உங்களுக்குத் தேவைப்படக்கூடியவற்றுக்கு காப்புப்பிரதி வைத்திருங்கள்."
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "நீக்கிய கோப்புகளை மீட்டெடுக்க முடியாது, குப்பைத்தொட்டியிலிருந்தும் கூட. உங்களுக்குத் தேவைப்படக்கூடியவற்றுக்கு காப்புப்பிரதி வைத்திருங்கள்.",
+  "Days unchanged": "மாறாத நாட்கள்",
+  "unchanged for {n} days": "{n} நாட்களாக மாறவில்லை",
+  "Nothing matches the filters": "வடிப்பான்களுடன் எதுவும் பொருந்தவில்லை",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk எதையும் நீக்காது: உருப்படியை Finder இல் காட்டி நீங்களே அகற்றுங்கள்."
 }

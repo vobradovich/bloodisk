@@ -377,5 +377,9 @@
   "{size} selected": "{size} geselecteerd",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "Vrije software onder de GNU AGPL 3.0, verspreid zonder garantie. Maak een back-up van belangrijke bestanden voordat je ze verwijdert.",
   "Read the license": "Licentie lezen",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "Verwijderde bestanden zijn niet terug te halen, ook niet uit de Prullenbak. Bewaar een kopie van alles wat je nog nodig kunt hebben."
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "Verwijderde bestanden zijn niet terug te halen, ook niet uit de Prullenbak. Bewaar een kopie van alles wat je nog nodig kunt hebben.",
+  "Days unchanged": "Dagen ongewijzigd",
+  "unchanged for {n} days": "{n} dagen ongewijzigd",
+  "Nothing matches the filters": "Niets komt overeen met de filters",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk verwijdert niets: toon een onderdeel in de Finder om het zelf te verwijderen."
 }

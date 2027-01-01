@@ -377,5 +377,9 @@
   "{size} selected": "{size} चुने गए",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "GNU AGPL 3.0 के तहत मुक्त सॉफ़्टवेयर, बिना वारंटी के वितरित। ज़रूरी फ़ाइलें हटाने से पहले उनका बैकअप लें।",
   "Read the license": "लाइसेंस पढ़ें",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "हटाई गई फ़ाइलें वापस नहीं लाई जा सकतीं, ट्रैश से भी नहीं। जिसकी आपको ज़रूरत पड़ सकती है उसका बैकअप रखें।"
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "हटाई गई फ़ाइलें वापस नहीं लाई जा सकतीं, ट्रैश से भी नहीं। जिसकी आपको ज़रूरत पड़ सकती है उसका बैकअप रखें।",
+  "Days unchanged": "बिना बदलाव के दिन",
+  "unchanged for {n} days": "{n} दिनों से नहीं बदला",
+  "Nothing matches the filters": "फ़िल्टर से कुछ मेल नहीं खाता",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk कुछ भी नहीं हटाता: आइटम को Finder में दिखाएँ और उसे ख़ुद हटाएँ।"
 }

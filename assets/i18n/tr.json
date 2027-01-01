@@ -377,5 +377,9 @@
   "{size} selected": "{size} seçildi",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "GNU AGPL 3.0 lisanslı özgür yazılımdır ve garantisiz dağıtılır. Önemli dosyaları silmeden önce yedekleyin.",
   "Read the license": "Lisansı oku",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "Silinen dosyalar geri getirilemez, Çöp Kutusu'ndan bile. İhtiyaç duyabileceğiniz her şeyin bir yedeğini alın."
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "Silinen dosyalar geri getirilemez, Çöp Kutusu'ndan bile. İhtiyaç duyabileceğiniz her şeyin bir yedeğini alın.",
+  "Days unchanged": "Değişmeden geçen gün",
+  "unchanged for {n} days": "{n} gündür değişmedi",
+  "Nothing matches the filters": "Filtrelerle eşleşen bir şey yok",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk hiçbir şeyi silmez: bir öğeyi kendiniz kaldırmak için Finder'da gösterin."
 }

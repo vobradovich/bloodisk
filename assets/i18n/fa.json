@@ -377,5 +377,9 @@
   "{size} selected": "{size} انتخاب شد",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "نرم‌افزار آزاد تحت مجوز GNU AGPL 3.0 که بدون ضمانت منتشر می‌شود. پیش از حذف فایل‌های مهم، از آن‌ها نسخهٔ پشتیبان بگیرید.",
   "Read the license": "خواندن مجوز",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "فایل‌های حذف‌شده قابل بازیابی نیستند، حتی از سطل زباله. از هر چیزی که ممکن است لازم داشته باشید نسخهٔ پشتیبان نگه دارید."
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "فایل‌های حذف‌شده قابل بازیابی نیستند، حتی از سطل زباله. از هر چیزی که ممکن است لازم داشته باشید نسخهٔ پشتیبان نگه دارید.",
+  "Days unchanged": "روزهای بدون تغییر",
+  "unchanged for {n} days": "{n} روز بدون تغییر",
+  "Nothing matches the filters": "چیزی با فیلترها مطابقت ندارد",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk چیزی را حذف نمی‌کند: مورد را در Finder نشان دهید و خودتان حذف کنید."
 }

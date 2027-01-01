@@ -1,0 +1,88 @@
+/// What programs make or download again: where it is, and how it comes back.
+///
+/// The places and most of the folder names are those of SquirrelDisk's `assets/cleanup`. Several
+/// folder names, and the idea to say what brings a folder back, come from Leech
+/// (https://github.com/cyriltovena/leech, MIT, © 2026 Cyril Tovena).
+namespace bloodisk.clean
+
+@derive(Copy, Eq, Show)
+pub enum What { Cache, Logs, Crash, Build, Trash }
+
+pub const KINDS: [What; 5] = [.Cache, .Logs, .Crash, .Build, .Trash]
+
+pub struct Rule {
+    pub name: str
+    pub what: What
+    /// It may hold something wanted.
+    pub review: bool = false
+    /// The command that brings it back.
+    pub back: str = ""
+    /// Paths from `/` or `~`. `*` is any one name; one that ends in `/` finds folders only.
+    /// Where many loose files can lie, name the folder: the tree has only the largest files by name.
+    places: Vec<str> = []
+    /// Names of folders to look for in projects.
+    folders: Vec<str> = []
+    /// Such a folder needs one of these files next to it, or one of `inside` in it.
+    beside: Vec<str> = []
+    inside: Vec<str> = []
+    /// Git checkouts in it are downloads as well, not somebody's work.
+    clones: bool = false
+}
+
+/// Does it look for folders of projects, rather than at fixed places?
+pub fn Rule.in_projects(r: Rule) -> bool { !r.folders.is_empty() }
+
+/// The first rule that fits wins.
+pub fn rules() -> Vec<Rule> {
+    let gradle: Vec<str> = ["settings.gradle", "settings.gradle.kts", "build.gradle", "build.gradle.kts"]
+    [
+        Rule { name: "Hugging Face", what: .Cache, review: true, places: ["~/.cache/huggingface/"] }
+        Rule { name: "PyTorch", what: .Cache, review: true, places: ["~/.cache/torch/"] }
+        Rule { name: "Whisper", what: .Cache, review: true, places: ["~/.cache/whisper/"] }
+        Rule { name: "Ollama", what: .Cache, review: true, back: "ollama pull", places: ["~/.ollama/models/"] }
+        Rule { name: "LM Studio", what: .Cache, review: true, places: ["~/.lmstudio/models/", "~/.cache/lm-studio/models/"] }
+        Rule { name: "macOS", what: .Cache, places: ["~/Library/Caches/*", "~/Library/Containers/*/Data/Library/Caches/*", "~/Library/Group Containers/*/Library/Caches/*"] }
+        Rule { name: "macOS", what: .Crash, places: ["~/Library/Logs/DiagnosticReports/", "/Library/Logs/DiagnosticReports/"] }
+        Rule { name: "macOS", what: .Logs, places: ["~/Library/Logs/*", "~/Library/Containers/*/Data/Library/Logs/*"] }
+        Rule { name: "Chromium / Electron", what: .Cache, places: [
+            "~/Library/Application Support/*/Cache/", "~/Library/Application Support/*/Code Cache/", "~/Library/Application Support/*/GPUCache/"
+            "~/Library/Application Support/*/CachedData/", "~/Library/Application Support/*/Service Worker/CacheStorage/"
+            "~/Library/Application Support/*/*/Cache/", "~/Library/Application Support/*/*/Code Cache/", "~/Library/Application Support/*/*/GPUCache/"
+            "~/Library/Application Support/*/*/Service Worker/CacheStorage/", "~/Library/Application Support/Code/CachedExtensionVSIXs/"
+        ] }
+        Rule { name: "Mail", what: .Cache, places: ["~/Library/Containers/com.apple.mail/Data/Library/Mail Downloads/*"] }
+        Rule { name: "Xcode", what: .Cache, clones: true, places: [
+            "~/Library/Developer/Xcode/DerivedData/*", "~/Library/Developer/Xcode/iOS DeviceSupport/*", "~/Library/Developer/Xcode/watchOS DeviceSupport/*"
+            "~/Library/Developer/Xcode/tvOS DeviceSupport/*", "~/Library/Developer/CoreSimulator/Caches/*", "~/Library/Developer/Xcode/Products/*"
+        ] }
+        Rule { name: "Xcode", what: .Build, review: true, places: ["~/Library/Developer/Xcode/Archives/*"] }
+        Rule { name: "CocoaPods", what: .Cache, back: "pod repo update", clones: true, places: ["~/.cocoapods/repos/*"] }
+        Rule { name: "macOS", what: .Trash, review: true, places: ["~/.Trash/"] }
+        Rule { name: "~/.cache", what: .Cache, places: ["~/.cache/*"] }
+        Rule { name: "npm", what: .Cache, back: "npm install", places: ["~/.npm/_cacache/"] }
+        Rule { name: "pnpm", what: .Cache, back: "pnpm install", places: ["~/Library/pnpm/store/", "~/.pnpm-store/", "~/.local/share/pnpm/store/"] }
+        Rule { name: "Cargo", what: .Cache, back: "cargo build", places: ["~/.cargo/registry/cache/*", "~/.cargo/registry/src/*"] }
+        Rule { name: "Gradle", what: .Cache, back: "gradle build", places: ["~/.gradle/caches/*", "~/.gradle/wrapper/dists/*"] }
+        Rule { name: "Go", what: .Cache, back: "go build", places: ["~/go/pkg/mod/cache/*"] }
+        Rule { name: "Bun", what: .Cache, back: "bun install", places: ["~/.bun/install/cache/"] }
+        Rule { name: "Yarn", what: .Cache, back: "yarn install", places: ["~/.yarn/berry/cache/"] }
+        Rule { name: "Conda", what: .Cache, back: "conda install", places: ["~/.conda/pkgs/", "~/anaconda3/pkgs/", "~/miniconda3/pkgs/"] }
+        Rule { name: "Dart", what: .Cache, back: "dart pub get", places: ["~/.pub-cache/hosted/*"] }
+        Rule { name: "Maven", what: .Cache, review: true, back: "mvn package", places: ["~/.m2/repository/*"] }
+
+        Rule { name: "npm", what: .Build, review: true, back: "npm install", folders: ["node_modules"], beside: ["package.json"] }
+        Rule { name: "Cargo", what: .Build, review: true, back: "cargo build", folders: ["target"], beside: ["Cargo.toml"], inside: ["CACHEDIR.TAG"] }
+        Rule { name: "Maven", what: .Build, review: true, back: "mvn package", folders: ["target"], beside: ["pom.xml"] }
+        Rule { name: "Gradle", what: .Build, review: true, back: "gradle build", folders: ["build"], beside: gradle.clone() }
+        Rule { name: "Gradle", what: .Cache, back: "gradle build", folders: [".gradle"], beside: gradle }
+        Rule { name: "Flutter", what: .Build, review: true, back: "flutter build", folders: ["build"], beside: ["pubspec.yaml"] }
+        Rule { name: "Dart", what: .Cache, back: "dart pub get", folders: [".dart_tool"], beside: ["pubspec.yaml"] }
+        Rule { name: "Swift", what: .Build, review: true, back: "swift build", folders: [".build"], beside: ["Package.swift"] }
+        Rule { name: "CocoaPods", what: .Build, review: true, back: "pod install", folders: ["Pods"], beside: ["Podfile"] }
+        Rule { name: "Python", what: .Build, review: true, back: "python -m venv", folders: [".venv", "venv"], inside: ["pyvenv.cfg"] }
+        Rule { name: "Python", what: .Cache, folders: ["__pycache__", ".mypy_cache", ".pytest_cache", ".ruff_cache"] }
+        Rule { name: "Next.js", what: .Cache, back: "next build", folders: [".next"], beside: ["package.json"] }
+        Rule { name: "Web", what: .Cache, back: "npm run build", folders: [".nuxt", ".svelte-kit", ".turbo", ".parcel-cache", ".angular"], beside: ["package.json"] }
+        Rule { name: "Terraform", what: .Build, review: true, back: "terraform init", folders: [".terraform"], beside: ["main.tf", ".terraform.lock.hcl"] }
+    ]
+}

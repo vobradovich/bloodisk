@@ -41,8 +41,10 @@ Add rule	添加规则
 Add the places to compare.	添加要比较的位置。
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	在访达中右键点按文件夹时，在“快速操作”中添加“用 Bloodisk 扫描”
 All	全部
+Already in the Trash, waiting to be emptied	已在废纸篓中，等待清空
 Always keep	始终保留
 Appearance, sounds and behaviour.	外观、声音和行为。
+Apps download or make these again when they need them	应用在需要时会重新下载或生成
 Audio	音频
 Auto-select	自动选择
 Automatic	自动
@@ -50,16 +52,21 @@ Automatic ({language})	自动（{language}）
 Automatic follows your system language	“自动”将跟随系统语言
 Back	返回
 Biggest first	最大优先
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk 不会删除任何内容：请在访达中显示项目后自行删除。
+Build output and dependencies	构建产物和依赖
 By name	按名称
 CAN BE FREED	可释放
 CLONE	克隆
 COMPARING	比较范围
 COPIES	副本
+Caches	缓存
 Caches, logs and leftovers that apps make again	应用会自行重建的缓存、日志和残留文件
+Change	更换
 Chart depth	图表深度
 Chart style	图表样式
 Check the copies you want to remove	勾选要移除的副本
 Choose a folder to scan	选择要扫描的文件夹
+Choose a folder…	选择文件夹…
 Choose folders to compare	选择要比较的文件夹
 Clear	清空
 Click Open System Settings below.	点按下方的“打开系统设置”。
@@ -68,8 +75,11 @@ Command-line tool	命令行工具
 Compare again	重新比较
 Comparing {n} files of the same size · {read} of {total}	正在比较 {n} 个大小相同的文件 · {read} / {total}
 Comparing…	正在比较…
+Copy path	拷贝路径
+Crash reports	崩溃报告
 Created	创建时间
 DISKS	磁盘
+Days unchanged	未更改天数
 Device	设备
 Dimensions	尺寸
 Disks	磁盘
@@ -86,6 +96,7 @@ Folder menu	文件夹菜单
 Folders…	文件夹…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	自由软件，采用 GNU AGPL 3.0 许可证，不附带任何担保。删除重要文件前，请先备份。
 Free space	可用空间
+Free up space	释放空间
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	GPU 渲染、抗锯齿的扇区（在很旧的 GPU 上请关闭）
 Give Bloodisk Full Disk Access	为 Bloodisk 开启完全磁盘访问权限
 Hidden space	隐藏空间
@@ -97,17 +108,24 @@ Keep	保留
 Language	语言
 Library	资料库
 Listing files · {files} files · {size}	正在列出文件 · {files} 个文件 · {size}
+Logs	日志
 Looking for files with the same content…	正在查找内容相同的文件…
+Looking for what can be cleaned…	正在查找可清理的内容…
+Made again when you build or install the project	构建或安装项目时会重新生成
 Most copies first	副本最多优先
 Move to Trash	移到回收站
+No caches, logs or leftovers that Bloodisk knows of.	没有 Bloodisk 已知的缓存、日志或残留文件。
 No disks found	未找到磁盘
 No duplicates found	未找到重复文件
 Not available in development builds	开发版本中不可用
+Nothing matches the filters	没有符合筛选条件的项目
 Nothing matches the search	没有匹配的结果
+Nothing to clean here	这里没有需要清理的内容
 Open	打开
 Open System Settings	打开系统设置
 Other	其他
 Otherwise keep	否则保留
+Path copied	路径已拷贝
 Photo	照片
 Photos	照片
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	照片、RAW 文件和视频会显示预览。每个副本都会列出其所在位置。
@@ -118,10 +136,14 @@ Plops, crunches and a little fanfare	噗通、咔嚓，还有一小段欢呼
 RAW photo	RAW 照片
 Read the license	阅读许可证
 Ready when you are.	随时可以开始。
+Records apps keep of what they did	应用运行情况的记录
 Remove	移除
 Rescan	重新扫描
 Reveal in Finder	在 Finder 中显示
 Rings (sunburst) or nested boxes (treemap)	环形（旭日图）或嵌套方块（树状图）
+Saved when an app quit unexpectedly	应用意外退出时保存的文件
+Scan	扫描
+Scan again	重新扫描
 Scan without it	不开启直接扫描
 Scanning	正在扫描
 Scanning…	正在扫描…
@@ -129,6 +151,7 @@ Search names and folders	搜索名称和文件夹
 See what's using your disk space, and clean it up safely.	查看磁盘空间被什么占用，并安全地清理。
 Settings	设置
 Shader effects	着色器效果
+Show in the chart	在图表中显示
 Sound effects	音效
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	磁盘上已使用、但不在扫描可读取文件中的空间。无法从这里打开或删除。
 Stop	停止
@@ -139,6 +162,7 @@ TOOLS	工具
 Taken	拍摄时间
 The places changed: compare again to update the results.	位置已更改：请重新比较以更新结果。
 This reminder shows before every scan until Full Disk Access is on.	在开启完全磁盘访问权限之前，每次扫描前都会显示此提醒。
+Trash	废纸篓
 Treemap	树状图
 Unreadable folders and file system data	无法读取的文件夹和文件系统数据
 Update the chart when files change on disk	磁盘上的文件变化时更新图表
@@ -146,17 +170,22 @@ Video	视频
 Videos	视频
 View	查看
 Watch for changes	监视更改
+What can be cleaned shows up here when the scan is done.	扫描完成后，可清理的内容会显示在这里。
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	如果不开启，扫描每遇到一个受保护的文件夹（如桌面、文稿、下载或其他应用的数据），macOS 都会再次询问。开启后，Bloodisk 可以一次看到整个磁盘。
+check first	需检查
 clone: frees no space	克隆：不会释放空间
 no access	无权访问
 no copy kept	未保留任何副本
 of {size} in extra copies	多余副本共 {size}
 protected by a rule	受规则保护
+scanning · {files} files	正在扫描 · {files} 个文件
 startup disk	启动磁盘
 the newest copy	最新的副本
 the oldest copy	最早的副本
 the shortest path	路径最短的副本
+unchanged for {n} days	{n} 天未更改
 volume	宗卷
+{count} items	{count} 项
 {count} more items…	还有 {count} 个项目…
 {count} smaller files	{count} 个较小的文件
 {count} smaller items	{count} 个较小的项目
@@ -168,6 +197,8 @@ volume	宗卷
 {n} copies selected	已选择 {n} 个副本
 {n} files would lose every copy	{n} 个文件将失去所有副本
 {rings} rings — fewer is faster on old machines	{rings} 环 — 越少在旧电脑上越快
+{size} can be freed on {place}	{place} 上可释放 {size}
+{size} can be freed · {count} items	可释放 {size} · {count} 项
 {size} each	每个 {size}
 {size} free	可用 {size}
 {size} used	已用 {size}
@@ -183,8 +214,10 @@ Add rule	नियम जोड़ें
 Add the places to compare.	तुलना करने के लिए जगहें जोड़ें।
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder में फ़ोल्डर पर राइट-क्लिक करने पर त्वरित क्रियाओं में “Bloodisk से स्कैन करें” जोड़ता है
 All	सभी
+Already in the Trash, waiting to be emptied	पहले से ट्रैश में है, खाली होने की प्रतीक्षा में
 Always keep	हमेशा रखें
 Appearance, sounds and behaviour.	रूप, ध्वनियाँ और व्यवहार।
+Apps download or make these again when they need them	ज़रूरत पड़ने पर ऐप्स इन्हें फिर से डाउनलोड या तैयार कर लेते हैं
 Audio	ऑडियो
 Auto-select	स्वतः चुनें
 Automatic	स्वचालित
@@ -192,16 +225,21 @@ Automatic ({language})	स्वचालित ({language})
 Automatic follows your system language	स्वचालित आपकी सिस्टम भाषा का पालन करता है
 Back	वापस
 Biggest first	सबसे बड़े पहले
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk कुछ भी नहीं हटाता: आइटम को Finder में दिखाएँ और उसे ख़ुद हटाएँ।
+Build output and dependencies	बिल्ड आउटपुट और डिपेंडेंसी
 By name	नाम से
 CAN BE FREED	खाली हो सकती है
 CLONE	क्लोन
 COMPARING	तुलना
 COPIES	कॉपियाँ
+Caches	कैश
 Caches, logs and leftovers that apps make again	कैश, लॉग और बचा-खुचा जिसे ऐप्स फिर से बना लेते हैं
+Change	बदलें
 Chart depth	चार्ट की गहराई
 Chart style	चार्ट शैली
 Check the copies you want to remove	जिन कॉपियों को हटाना है उन्हें चुनें
 Choose a folder to scan	स्कैन करने के लिए फ़ोल्डर चुनें
+Choose a folder…	फ़ोल्डर चुनें…
 Choose folders to compare	तुलना करने के लिए फ़ोल्डर चुनें
 Clear	साफ़ करें
 Click Open System Settings below.	नीचे सिस्टम सेटिंग्ज़ खोलें पर क्लिक करें।
@@ -210,8 +248,11 @@ Command-line tool	कमांड-लाइन टूल
 Compare again	फिर से तुलना करें
 Comparing {n} files of the same size · {read} of {total}	एक ही आकार की {n} फ़ाइलों की तुलना · {total} में से {read}
 Comparing…	तुलना हो रही है…
+Copy path	पाथ कॉपी करें
+Crash reports	क्रैश रिपोर्ट
 Created	बनाया गया
 DISKS	डिस्क
+Days unchanged	बिना बदलाव के दिन
 Device	डिवाइस
 Dimensions	आयाम
 Disks	डिस्क
@@ -228,6 +269,7 @@ Folder menu	फ़ोल्डर मेनू
 Folders…	फ़ोल्डर…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	GNU AGPL 3.0 के तहत मुक्त सॉफ़्टवेयर, बिना वारंटी के वितरित। ज़रूरी फ़ाइलें हटाने से पहले उनका बैकअप लें।
 Free space	खाली जगह
+Free up space	जगह खाली करें
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	GPU-रेंडर्ड, एंटी-एलियास्ड सेगमेंट (बहुत पुराने GPU पर बंद करें)
 Give Bloodisk Full Disk Access	Bloodisk को फ़ुल डिस्क ऐक्सेस दें
 Hidden space	छिपी हुई जगह
@@ -239,17 +281,24 @@ Keep	रखें
 Language	भाषा
 Library	लाइब्रेरी
 Listing files · {files} files · {size}	फ़ाइलें सूचीबद्ध हो रही हैं · {files} फ़ाइलें · {size}
+Logs	लॉग
 Looking for files with the same content…	एक जैसी सामग्री वाली फ़ाइलें खोजी जा रही हैं…
+Looking for what can be cleaned…	साफ़ करने लायक चीज़ें खोजी जा रही हैं…
+Made again when you build or install the project	प्रोजेक्ट बिल्ड या इंस्टॉल करने पर फिर से बनता है
 Most copies first	सबसे ज़्यादा कॉपियाँ पहले
 Move to Trash	ट्रैश में ले जाएँ
+No caches, logs or leftovers that Bloodisk knows of.	कोई कैश, लॉग या बचा-खुचा नहीं जिसे Bloodisk जानता हो।
 No disks found	कोई डिस्क नहीं मिली
 No duplicates found	कोई डुप्लिकेट नहीं मिला
 Not available in development builds	डेवलपमेंट बिल्ड में उपलब्ध नहीं
+Nothing matches the filters	फ़िल्टर से कुछ मेल नहीं खाता
 Nothing matches the search	खोज से कुछ मेल नहीं खाता
+Nothing to clean here	यहाँ साफ़ करने को कुछ नहीं
 Open	खोलें
 Open System Settings	सिस्टम सेटिंग्ज़ खोलें
 Other	अन्य
 Otherwise keep	वरना रखें
+Path copied	पाथ कॉपी हो गया
 Photo	फ़ोटो
 Photos	फ़ोटो
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	फ़ोटो, RAW फ़ाइलें और वीडियो का पूर्वावलोकन दिखता है। हर कॉपी उसके स्थान के साथ सूचीबद्ध है।
@@ -260,10 +309,14 @@ Plops, crunches and a little fanfare	प्लॉप, क्रंच और थ
 RAW photo	RAW फ़ोटो
 Read the license	लाइसेंस पढ़ें
 Ready when you are.	जब आप तैयार हों।
+Records apps keep of what they did	ऐप्स ने जो किया उसका रिकॉर्ड
 Remove	हटाएँ
 Rescan	फिर से स्कैन करें
 Reveal in Finder	Finder में दिखाएँ
 Rings (sunburst) or nested boxes (treemap)	रिंग (सनबर्स्ट) या नेस्टेड बॉक्स (ट्रीमैप)
+Saved when an app quit unexpectedly	जब कोई ऐप अचानक बंद हुआ तब सहेजी गईं
+Scan	स्कैन करें
+Scan again	फिर से स्कैन करें
 Scan without it	इसके बिना स्कैन करें
 Scanning	स्कैन हो रहा है
 Scanning…	स्कैन हो रहा है…
@@ -271,6 +324,7 @@ Search names and folders	नाम और फ़ोल्डर खोजें
 See what's using your disk space, and clean it up safely.	देखें कि आपकी डिस्क की जगह किसमें लगी है, और उसे सुरक्षित रूप से साफ़ करें।
 Settings	सेटिंग्स
 Shader effects	शेडर प्रभाव
+Show in the chart	चार्ट में दिखाएँ
 Sound effects	ध्वनि प्रभाव
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	डिस्क पर इस्तेमाल हो रही वह जगह जो स्कैन द्वारा पढ़ी गई फ़ाइलों में नहीं है। इसे यहाँ से खोला या हटाया नहीं जा सकता।
 Stop	रोकें
@@ -281,6 +335,7 @@ TOOLS	टूल
 Taken	लिया गया
 The places changed: compare again to update the results.	जगहें बदल गई हैं: परिणाम अपडेट करने के लिए फिर से तुलना करें।
 This reminder shows before every scan until Full Disk Access is on.	फ़ुल डिस्क ऐक्सेस चालू होने तक यह रिमाइंडर हर स्कैन से पहले दिखेगा।
+Trash	ट्रैश
 Treemap	ट्रीमैप
 Unreadable folders and file system data	न पढ़े जा सकने वाले फ़ोल्डर और फ़ाइल सिस्टम डेटा
 Update the chart when files change on disk	डिस्क पर फ़ाइलें बदलने पर चार्ट अपडेट करें
@@ -288,17 +343,22 @@ Video	वीडियो
 Videos	वीडियो
 View	देखें
 Watch for changes	बदलावों पर नज़र रखें
+What can be cleaned shows up here when the scan is done.	स्कैन पूरा होने पर साफ़ करने लायक चीज़ें यहाँ दिखेंगी।
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	इसके बिना, स्कैन जिस भी सुरक्षित फ़ोल्डर तक पहुँचता है, जैसे डेस्कटॉप, दस्तावेज़, डाउनलोड या दूसरे ऐप्स का डेटा, उसके लिए macOS फिर से अनुमति माँगता है। इसके साथ, Bloodisk पूरी डिस्क एक बार में देख लेता है।
+check first	जाँचें
 clone: frees no space	क्लोन: कोई जगह खाली नहीं होती
 no access	कोई एक्सेस नहीं
 no copy kept	कोई कॉपी नहीं रखी गई
 of {size} in extra copies	अतिरिक्त कॉपियों के {size} में से
 protected by a rule	नियम द्वारा सुरक्षित
+scanning · {files} files	स्कैन हो रहा है · {files} फ़ाइलें
 startup disk	स्टार्टअप डिस्क
 the newest copy	सबसे नई कॉपी
 the oldest copy	सबसे पुरानी कॉपी
 the shortest path	सबसे छोटा पाथ
+unchanged for {n} days	{n} दिनों से नहीं बदला
 volume	वॉल्यूम
+{count} items	{count} आइटम
 {count} more items…	{count} और आइटम…
 {count} smaller files	{count} छोटी फ़ाइलें
 {count} smaller items	{count} छोटे आइटम
@@ -310,6 +370,8 @@ volume	वॉल्यूम
 {n} copies selected	{n} कॉपियाँ चुनी गईं
 {n} files would lose every copy	{n} फ़ाइलों की हर कॉपी चली जाएगी
 {rings} rings — fewer is faster on old machines	{rings} रिंग — पुरानी मशीनों पर कम रिंग ज़्यादा तेज़ हैं
+{size} can be freed on {place}	{place} पर {size} खाली हो सकते हैं
+{size} can be freed · {count} items	{size} खाली हो सकते हैं · {count} आइटम
 {size} each	{size} प्रति कॉपी
 {size} free	{size} खाली
 {size} used	{size} उपयोग में
@@ -325,8 +387,10 @@ Add rule	Añadir regla
 Add the places to compare.	Añade los lugares que quieras comparar.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Añade “Analizar con Bloodisk” a Acciones rápidas al hacer clic derecho en una carpeta en el Finder
 All	Todo
+Already in the Trash, waiting to be emptied	Ya en la Papelera, esperando a vaciarse
 Always keep	Mantener siempre
 Appearance, sounds and behaviour.	Apariencia, sonidos y comportamiento.
+Apps download or make these again when they need them	Las apps los descargan o los rehacen cuando los necesitan
 Audio	Audio
 Auto-select	Selección auto
 Automatic	Automático
@@ -334,16 +398,21 @@ Automatic ({language})	Automático ({language})
 Automatic follows your system language	Automático sigue el idioma del sistema
 Back	Atrás
 Biggest first	Más grandes primero
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk no elimina nada: muestra un elemento en el Finder para quitarlo tú mismo.
+Build output and dependencies	Compilaciones y dependencias
 By name	Por nombre
 CAN BE FREED	RECUPERABLE
 CLONE	CLON
 COMPARING	COMPARACIÓN
 COPIES	COPIAS
+Caches	Cachés
 Caches, logs and leftovers that apps make again	Cachés, registros y restos que las apps vuelven a crear
+Change	Cambiar
 Chart depth	Profundidad del gráfico
 Chart style	Estilo del gráfico
 Check the copies you want to remove	Marca las copias que quieras eliminar
 Choose a folder to scan	Elige una carpeta para analizar
+Choose a folder…	Elegir una carpeta…
 Choose folders to compare	Elige carpetas para comparar
 Clear	Vaciar
 Click Open System Settings below.	Haz clic en Abrir Ajustes del Sistema aquí abajo.
@@ -352,8 +421,11 @@ Command-line tool	Herramienta de línea de comandos
 Compare again	Comparar de nuevo
 Comparing {n} files of the same size · {read} of {total}	Comparando {n} archivos del mismo tamaño · {read} de {total}
 Comparing…	Comparando…
+Copy path	Copiar ruta
+Crash reports	Informes de fallos
 Created	Creado
 DISKS	DISCOS
+Days unchanged	Días sin cambios
 Device	Dispositivo
 Dimensions	Dimensiones
 Disks	Discos
@@ -370,6 +442,7 @@ Folder menu	Menú de carpetas
 Folders…	Carpetas…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	Software libre bajo la GNU AGPL 3.0, distribuido sin garantía. Haz una copia de los archivos importantes antes de eliminarlos.
 Free space	Espacio libre
+Free up space	Liberar espacio
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	Segmentos renderizados por la GPU con antialiasing (desactívalo en GPU muy antiguas)
 Give Bloodisk Full Disk Access	Da a Bloodisk acceso total al disco
 Hidden space	Espacio oculto
@@ -381,17 +454,24 @@ Keep	Mantener
 Language	Idioma
 Library	Biblioteca
 Listing files · {files} files · {size}	Listando archivos · {files} archivos · {size}
+Logs	Registros
 Looking for files with the same content…	Buscando archivos con el mismo contenido…
+Looking for what can be cleaned…	Buscando qué se puede limpiar…
+Made again when you build or install the project	Se rehacen al compilar o instalar el proyecto
 Most copies first	Más copias primero
 Move to Trash	Mover a la papelera
+No caches, logs or leftovers that Bloodisk knows of.	Ningún caché, registro o resto de los que Bloodisk conoce.
 No disks found	No se encontraron discos
 No duplicates found	No se encontraron duplicados
 Not available in development builds	No disponible en las compilaciones de desarrollo
+Nothing matches the filters	Nada coincide con los filtros
 Nothing matches the search	Sin resultados
+Nothing to clean here	Nada que limpiar aquí
 Open	Abrir
 Open System Settings	Abrir Ajustes del Sistema
 Other	Otros
 Otherwise keep	Si no, mantener
+Path copied	Ruta copiada
 Photo	Foto
 Photos	Fotos
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Las fotos, los archivos RAW y los vídeos muestran una vista previa. Cada copia aparece con su ubicación.
@@ -402,10 +482,14 @@ Plops, crunches and a little fanfare	Plops, crujidos y una pequeña fanfarria
 RAW photo	Foto RAW
 Read the license	Leer la licencia
 Ready when you are.	Listo cuando quieras.
+Records apps keep of what they did	Registros de lo que hicieron las apps
 Remove	Quitar
 Rescan	Analizar de nuevo
 Reveal in Finder	Mostrar en el Finder
 Rings (sunburst) or nested boxes (treemap)	Anillos (sunburst) o cajas anidadas (treemap)
+Saved when an app quit unexpectedly	Guardados cuando una app se cerró de forma inesperada
+Scan	Analizar
+Scan again	Analizar de nuevo
 Scan without it	Analizar sin él
 Scanning	Analizando
 Scanning…	Analizando…
@@ -413,6 +497,7 @@ Search names and folders	Buscar nombres y carpetas
 See what's using your disk space, and clean it up safely.	Descubre qué ocupa espacio en tu disco y límpialo de forma segura.
 Settings	Ajustes
 Shader effects	Efectos de shader
+Show in the chart	Mostrar en el gráfico
 Sound effects	Efectos de sonido
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Espacio en uso en el disco que no está en archivos que el análisis haya podido leer. No se puede abrir ni eliminar desde aquí.
 Stop	Detener
@@ -423,6 +508,7 @@ TOOLS	HERRAMIENTAS
 Taken	Tomada
 The places changed: compare again to update the results.	Los lugares han cambiado: compara de nuevo para actualizar los resultados.
 This reminder shows before every scan until Full Disk Access is on.	Este recordatorio aparece antes de cada análisis hasta que actives el acceso total al disco.
+Trash	Papelera
 Treemap	Treemap
 Unreadable folders and file system data	Carpetas ilegibles y datos del sistema de archivos
 Update the chart when files change on disk	Actualiza el gráfico cuando cambian los archivos en el disco
@@ -430,17 +516,22 @@ Video	Vídeo
 Videos	Vídeos
 View	Ver
 Watch for changes	Vigilar cambios
+What can be cleaned shows up here when the scan is done.	Lo que se puede limpiar aparece aquí al terminar el análisis.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Sin él, macOS vuelve a pedir permiso para cada carpeta protegida que encuentra el análisis, como Escritorio, Documentos, Descargas o los datos de otras apps. Con él, Bloodisk ve todo el disco de una vez.
+check first	revisar
 clone: frees no space	clon: no libera espacio
 no access	sin acceso
 no copy kept	no se mantiene ninguna copia
 of {size} in extra copies	de {size} en copias de más
 protected by a rule	protegida por una regla
+scanning · {files} files	analizando · {files} archivos
 startup disk	disco de arranque
 the newest copy	la copia más reciente
 the oldest copy	la copia más antigua
 the shortest path	la ruta más corta
+unchanged for {n} days	sin cambios desde hace {n} días
 volume	volumen
+{count} items	{count} elementos
 {count} more items…	{count} elementos más…
 {count} smaller files	{count} archivos más pequeños
 {count} smaller items	{count} elementos más pequeños
@@ -452,6 +543,8 @@ volume	volumen
 {n} copies selected	{n} copias seleccionadas
 {n} files would lose every copy	{n} archivos perderían todas sus copias
 {rings} rings — fewer is faster on old machines	{rings} anillos — menos es más rápido en equipos antiguos
+{size} can be freed on {place}	{size} por liberar en {place}
+{size} can be freed · {count} items	{size} por liberar · {count} elementos
 {size} each	{size} cada una
 {size} free	{size} libres
 {size} used	{size} usados
@@ -467,8 +560,10 @@ Add rule	Ajouter une règle
 Add the places to compare.	Ajoutez les emplacements à comparer.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Ajoute « Analyser avec Bloodisk » aux Actions rapides quand vous faites un clic droit sur un dossier dans le Finder
 All	Tout
+Already in the Trash, waiting to be emptied	Déjà dans la Corbeille, en attente d'être vidé
 Always keep	Toujours garder
 Appearance, sounds and behaviour.	Apparence, sons et comportement.
+Apps download or make these again when they need them	Les apps les téléchargent ou les refont quand elles en ont besoin
 Audio	Audio
 Auto-select	Sélection auto
 Automatic	Automatique
@@ -476,16 +571,21 @@ Automatic ({language})	Automatique ({language})
 Automatic follows your system language	Automatique suit la langue du système
 Back	Retour
 Biggest first	Les plus gros d'abord
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk ne supprime rien : affichez un élément dans le Finder pour le supprimer vous-même.
+Build output and dependencies	Compilations et dépendances
 By name	Par nom
 CAN BE FREED	RÉCUPÉRABLE
 CLONE	CLONE
 COMPARING	COMPARAISON
 COPIES	COPIES
+Caches	Caches
 Caches, logs and leftovers that apps make again	Caches, journaux et restes que les apps recréent
+Change	Changer
 Chart depth	Profondeur du graphique
 Chart style	Style du graphique
 Check the copies you want to remove	Cochez les copies à supprimer
 Choose a folder to scan	Choisissez un dossier à analyser
+Choose a folder…	Choisir un dossier…
 Choose folders to compare	Choisissez les dossiers à comparer
 Clear	Vider
 Click Open System Settings below.	Cliquez sur Ouvrir Réglages Système ci-dessous.
@@ -494,8 +594,11 @@ Command-line tool	Outil en ligne de commande
 Compare again	Comparer à nouveau
 Comparing {n} files of the same size · {read} of {total}	Comparaison de {n} fichiers de même taille · {read} sur {total}
 Comparing…	Comparaison…
+Copy path	Copier le chemin
+Crash reports	Rapports de plantage
 Created	Créé
 DISKS	DISQUES
+Days unchanged	Jours sans modification
 Device	Appareil
 Dimensions	Dimensions
 Disks	Disques
@@ -512,6 +615,7 @@ Folder menu	Menu des dossiers
 Folders…	Dossiers…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	Logiciel libre sous licence GNU AGPL 3.0, distribué sans garantie. Sauvegardez vos fichiers importants avant de les supprimer.
 Free space	Espace libre
+Free up space	Libérer de l'espace
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	Segments rendus par le GPU avec anticrénelage (à désactiver sur les GPU très anciens)
 Give Bloodisk Full Disk Access	Donnez à Bloodisk l'accès complet au disque
 Hidden space	Espace caché
@@ -523,17 +627,24 @@ Keep	Garder
 Language	Langue
 Library	Bibliothèque
 Listing files · {files} files · {size}	Liste des fichiers · {files} fichiers · {size}
+Logs	Journaux
 Looking for files with the same content…	Recherche de fichiers au contenu identique…
+Looking for what can be cleaned…	Recherche de ce qui peut être nettoyé…
+Made again when you build or install the project	Refait quand vous compilez ou installez le projet
 Most copies first	Le plus de copies d'abord
 Move to Trash	Placer dans la corbeille
+No caches, logs or leftovers that Bloodisk knows of.	Aucun cache, journal ou reste connu de Bloodisk.
 No disks found	Aucun disque trouvé
 No duplicates found	Aucun doublon trouvé
 Not available in development builds	Indisponible dans les versions de développement
+Nothing matches the filters	Rien ne correspond aux filtres
 Nothing matches the search	Aucun résultat
+Nothing to clean here	Rien à nettoyer ici
 Open	Ouvrir
 Open System Settings	Ouvrir Réglages Système
 Other	Autres
 Otherwise keep	Sinon garder
+Path copied	Chemin copié
 Photo	Photo
 Photos	Photos
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Les photos, fichiers RAW et vidéos affichent un aperçu. Chaque copie est listée avec son emplacement.
@@ -544,10 +655,14 @@ Plops, crunches and a little fanfare	Plops, craquements et une petite fanfare
 RAW photo	Photo RAW
 Read the license	Lire la licence
 Ready when you are.	Prêt quand vous l'êtes.
+Records apps keep of what they did	Traces de ce que les apps ont fait
 Remove	Retirer
 Rescan	Analyser à nouveau
 Reveal in Finder	Afficher dans le Finder
 Rings (sunburst) or nested boxes (treemap)	Anneaux (sunburst) ou boîtes imbriquées (treemap)
+Saved when an app quit unexpectedly	Enregistrés quand une app s'est fermée brusquement
+Scan	Analyser
+Scan again	Analyser à nouveau
 Scan without it	Analyser sans
 Scanning	Analyse
 Scanning…	Analyse…
@@ -555,6 +670,7 @@ Search names and folders	Rechercher noms et dossiers
 See what's using your disk space, and clean it up safely.	Découvrez ce qui occupe votre disque et faites le ménage en toute sécurité.
 Settings	Réglages
 Shader effects	Effets de shader
+Show in the chart	Afficher dans le graphique
 Sound effects	Effets sonores
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Espace utilisé sur le disque qui ne se trouve pas dans des fichiers que l’analyse a pu lire. Il ne peut être ni ouvert ni supprimé d’ici.
 Stop	Arrêter
@@ -565,6 +681,7 @@ TOOLS	OUTILS
 Taken	Prise le
 The places changed: compare again to update the results.	Les emplacements ont changé : comparez à nouveau pour mettre à jour les résultats.
 This reminder shows before every scan until Full Disk Access is on.	Ce rappel s'affiche avant chaque analyse tant que l'accès complet au disque n'est pas activé.
+Trash	Corbeille
 Treemap	Treemap
 Unreadable folders and file system data	Dossiers illisibles et données du système de fichiers
 Update the chart when files change on disk	Mettre à jour le graphique quand des fichiers changent sur le disque
@@ -572,17 +689,22 @@ Video	Vidéo
 Videos	Vidéos
 View	Voir
 Watch for changes	Surveiller les modifications
+What can be cleaned shows up here when the scan is done.	Ce qui peut être nettoyé apparaît ici à la fin de l'analyse.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Sans lui, macOS redemande l'autorisation pour chaque dossier protégé que l'analyse rencontre, comme Bureau, Documents, Téléchargements ou les données d'autres apps. Avec lui, Bloodisk voit tout le disque d'un coup.
+check first	à vérifier
 clone: frees no space	clone : ne libère pas d'espace
 no access	accès refusé
 no copy kept	aucune copie conservée
 of {size} in extra copies	sur {size} de copies en trop
 protected by a rule	protégée par une règle
+scanning · {files} files	analyse · {files} fichiers
 startup disk	disque de démarrage
 the newest copy	la copie la plus récente
 the oldest copy	la copie la plus ancienne
 the shortest path	le chemin le plus court
+unchanged for {n} days	inchangé depuis {n} jours
 volume	volume
+{count} items	{count} éléments
 {count} more items…	{count} autres éléments…
 {count} smaller files	{count} fichiers plus petits
 {count} smaller items	{count} éléments plus petits
@@ -594,6 +716,8 @@ volume	volume
 {n} copies selected	{n} copies sélectionnées
 {n} files would lose every copy	{n} fichiers perdraient toutes leurs copies
 {rings} rings — fewer is faster on old machines	{rings} anneaux — moins, c'est plus rapide sur les anciennes machines
+{size} can be freed on {place}	{size} à libérer sur {place}
+{size} can be freed · {count} items	{size} à libérer · {count} éléments
 {size} each	{size} chacune
 {size} free	{size} libres
 {size} used	{size} utilisés
@@ -609,8 +733,10 @@ Add rule	إضافة قاعدة
 Add the places to compare.	أضف المواقع المراد مقارنتها.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	يضيف ”الفحص باستخدام Bloodisk“ إلى الإجراءات السريعة عند النقر بزر الماوس الأيمن على مجلد في Finder
 All	الكل
+Already in the Trash, waiting to be emptied	موجودة في سلة المهملات وتنتظر الإفراغ
 Always keep	احتفظ دائمًا
 Appearance, sounds and behaviour.	المظهر والأصوات والسلوك.
+Apps download or make these again when they need them	تنزّلها التطبيقات أو تنشئها من جديد عند الحاجة
 Audio	صوت
 Auto-select	تحديد تلقائي
 Automatic	تلقائي
@@ -618,16 +744,21 @@ Automatic ({language})	تلقائي ({language})
 Automatic follows your system language	«تلقائي» يتبع لغة النظام
 Back	رجوع
 Biggest first	الأكبر أولًا
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	لا يحذف Bloodisk أي شيء: اعرض العنصر في Finder لإزالته بنفسك.
+Build output and dependencies	مخرجات البناء والاعتماديات
 By name	حسب الاسم
 CAN BE FREED	مساحة قابلة للتحرير
 CLONE	مستنسخ
 COMPARING	قيد المقارنة
 COPIES	النسخ
+Caches	ذاكرات التخزين المؤقت
 Caches, logs and leftovers that apps make again	ذاكرات مؤقتة وسجلات وبقايا تعيد التطبيقات إنشاءها
+Change	تغيير
 Chart depth	عمق المخطط
 Chart style	نمط المخطط
 Check the copies you want to remove	حدّد النسخ التي تريد إزالتها
 Choose a folder to scan	اختر مجلدًا لفحصه
+Choose a folder…	اختر مجلدًا…
 Choose folders to compare	اختر المجلدات المراد مقارنتها
 Clear	مسح
 Click Open System Settings below.	انقر على فتح إعدادات النظام في الأسفل.
@@ -636,8 +767,11 @@ Command-line tool	أداة سطر الأوامر
 Compare again	إعادة المقارنة
 Comparing {n} files of the same size · {read} of {total}	جارٍ مقارنة {n} ملف بالحجم نفسه · {read} من {total}
 Comparing…	جارٍ المقارنة…
+Copy path	نسخ المسار
+Crash reports	تقارير الأعطال
 Created	تاريخ الإنشاء
 DISKS	الأقراص
+Days unchanged	أيام دون تغيير
 Device	الجهاز
 Dimensions	الأبعاد
 Disks	الأقراص
@@ -654,6 +788,7 @@ Folder menu	قائمة المجلدات
 Folders…	مجلدات…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	برنامج حر بموجب رخصة GNU AGPL 3.0، يُوزَّع دون ضمان. احتفظ بنسخة احتياطية من الملفات المهمة قبل حذفها.
 Free space	المساحة المتاحة
+Free up space	توفير مساحة
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	شرائح ناعمة الحواف تُعرض عبر GPU (أوقفها على وحدات GPU القديمة جدًا)
 Give Bloodisk Full Disk Access	امنح Bloodisk الوصول الكامل إلى القرص
 Hidden space	مساحة مخفية
@@ -665,17 +800,24 @@ Keep	إبقاء
 Language	اللغة
 Library	مكتبة
 Listing files · {files} files · {size}	جارٍ سرد الملفات · {files} ملف · {size}
+Logs	السجلات
 Looking for files with the same content…	جارٍ البحث عن ملفات بالمحتوى نفسه…
+Looking for what can be cleaned…	جارٍ البحث عمّا يمكن تنظيفه…
+Made again when you build or install the project	يُنشأ من جديد عند بناء المشروع أو تثبيته
 Most copies first	الأكثر نسخًا أولًا
 Move to Trash	نقل إلى سلة المهملات
+No caches, logs or leftovers that Bloodisk knows of.	لا توجد ذاكرات مؤقتة أو سجلات أو بقايا يعرفها Bloodisk.
 No disks found	لم يتم العثور على أقراص
 No duplicates found	لم يُعثر على مكررات
 Not available in development builds	غير متاح في إصدارات التطوير
+Nothing matches the filters	لا شيء يطابق عوامل التصفية
 Nothing matches the search	لا شيء يطابق البحث
+Nothing to clean here	لا شيء لتنظيفه هنا
 Open	فتح
 Open System Settings	فتح إعدادات النظام
 Other	أخرى
 Otherwise keep	وإلا فاحتفظ
+Path copied	تم نسخ المسار
 Photo	صورة
 Photos	الصور
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	تُعرض معاينة للصور وملفات RAW والفيديو. تُدرج كل نسخة مع موقعها.
@@ -686,10 +828,14 @@ Plops, crunches and a little fanfare	فرقعات وقرمشة ومقطوعة ا
 RAW photo	صورة RAW
 Read the license	اقرأ الرخصة
 Ready when you are.	جاهز متى شئت.
+Records apps keep of what they did	سجلات بما فعلته التطبيقات
 Remove	إزالة
 Rescan	إعادة الفحص
 Reveal in Finder	إظهار في Finder
 Rings (sunburst) or nested boxes (treemap)	حلقات (مخطط شمسي) أو مربعات متداخلة (خريطة شجرية)
+Saved when an app quit unexpectedly	حُفظت عندما أُغلق تطبيق بشكل غير متوقع
+Scan	فحص
+Scan again	افحص مجددًا
 Scan without it	الفحص بدونه
 Scanning	جارٍ الفحص
 Scanning…	جارٍ الفحص…
@@ -697,6 +843,7 @@ Search names and folders	البحث في الأسماء والمجلدات
 See what's using your disk space, and clean it up safely.	اعرف ما الذي يشغل مساحة القرص، ونظّفه بأمان.
 Settings	الإعدادات
 Shader effects	تأثيرات التظليل
+Show in the chart	اعرض في المخطط
 Sound effects	المؤثرات الصوتية
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	مساحة مستخدمة على القرص ليست ضمن ملفات استطاع الفحص قراءتها. لا يمكن فتحها أو حذفها من هنا.
 Stop	إيقاف
@@ -707,6 +854,7 @@ TOOLS	الأدوات
 Taken	تاريخ الالتقاط
 The places changed: compare again to update the results.	تغيّرت المواقع: قارن مجددًا لتحديث النتائج.
 This reminder shows before every scan until Full Disk Access is on.	يظهر هذا التذكير قبل كل فحص إلى أن يتم تشغيل الوصول الكامل إلى القرص.
+Trash	سلة المهملات
 Treemap	خريطة شجرية
 Unreadable folders and file system data	مجلدات غير قابلة للقراءة وبيانات نظام الملفات
 Update the chart when files change on disk	تحديث المخطط عند تغيّر الملفات على القرص
@@ -714,17 +862,22 @@ Video	فيديو
 Videos	الفيديو
 View	عرض
 Watch for changes	مراقبة التغييرات
+What can be cleaned shows up here when the scan is done.	يظهر هنا ما يمكن تنظيفه بعد انتهاء الفحص.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	بدونه، يطلب macOS الإذن من جديد لكل مجلد محمي يصل إليه الفحص، مثل سطح المكتب والمستندات والتنزيلات أو بيانات التطبيقات الأخرى. ومعه، يرى Bloodisk القرص كله دفعة واحدة.
+check first	للتحقق
 clone: frees no space	مستنسخ: لا يحرر مساحة
 no access	لا يوجد وصول
 no copy kept	لا نسخة محتفظ بها
 of {size} in extra copies	من {size} في النسخ الزائدة
 protected by a rule	محمية بقاعدة
+scanning · {files} files	جارٍ الفحص · {files} ملف
 startup disk	قرص بدء التشغيل
 the newest copy	أحدث نسخة
 the oldest copy	أقدم نسخة
 the shortest path	أقصر مسار
+unchanged for {n} days	دون تغيير منذ {n} يومًا
 volume	وحدة تخزين
+{count} items	{count} عنصر
 {count} more items…	{count} عنصر آخر…
 {count} smaller files	{count} ملف أصغر
 {count} smaller items	{count} عنصر أصغر
@@ -736,6 +889,8 @@ volume	وحدة تخزين
 {n} copies selected	تم تحديد {n} نسخ
 {n} files would lose every copy	سيفقد {n} ملف كل نسخه
 {rings} rings — fewer is faster on old machines	{rings} حلقات — الأقل أسرع على الأجهزة القديمة
+{size} can be freed on {place}	يمكن توفير {size} على {place}
+{size} can be freed · {count} items	يمكن توفير {size} · {count} عنصر
 {size} each	{size} لكل نسخة
 {size} free	{size} متاحة
 {size} used	{size} مستخدمة
@@ -751,8 +906,10 @@ Add rule	নিয়ম যোগ করুন
 Add the places to compare.	তুলনা করার জায়গাগুলো যোগ করুন।
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder-এ ফোল্ডারে রাইট-ক্লিক করলে Quick Actions-এ “Bloodisk দিয়ে স্ক্যান করুন” যোগ করে
 All	সব
+Already in the Trash, waiting to be emptied	ইতিমধ্যে ট্র্যাশে আছে, খালি হওয়ার অপেক্ষায়
 Always keep	সবসময় রাখুন
 Appearance, sounds and behaviour.	চেহারা, শব্দ এবং আচরণ।
+Apps download or make these again when they need them	প্রয়োজনে অ্যাপগুলো এগুলো আবার ডাউনলোড বা তৈরি করে
 Audio	অডিও
 Auto-select	স্বয়ংক্রিয় নির্বাচন
 Automatic	স্বয়ংক্রিয়
@@ -760,16 +917,21 @@ Automatic ({language})	স্বয়ংক্রিয় ({language})
 Automatic follows your system language	স্বয়ংক্রিয় আপনার সিস্টেমের ভাষা অনুসরণ করে
 Back	পিছনে
 Biggest first	বড়গুলো আগে
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk কিছুই মোছে না: কোনো আইটেম নিজে সরাতে সেটি Finder-এ দেখান।
+Build output and dependencies	বিল্ড আউটপুট ও নির্ভরতা
 By name	নাম অনুযায়ী
 CAN BE FREED	খালি করা যাবে
 CLONE	ক্লোন
 COMPARING	তুলনা
 COPIES	কপি
+Caches	ক্যাশ
 Caches, logs and leftovers that apps make again	ক্যাশ, লগ ও অবশিষ্ট যা অ্যাপগুলো নিজেই আবার তৈরি করে
+Change	পরিবর্তন
 Chart depth	চার্টের গভীরতা
 Chart style	চার্টের ধরন
 Check the copies you want to remove	যে কপিগুলো সরাতে চান সেগুলোতে টিক দিন
 Choose a folder to scan	স্ক্যান করার জন্য একটি ফোল্ডার বেছে নিন
+Choose a folder…	ফোল্ডার বাছুন…
 Choose folders to compare	তুলনা করার জন্য ফোল্ডার বেছে নিন
 Clear	খালি করুন
 Click Open System Settings below.	নিচে সিস্টেম সেটিংস খুলুন-এ ক্লিক করুন।
@@ -778,8 +940,11 @@ Command-line tool	কমান্ড-লাইন টুল
 Compare again	আবার তুলনা করুন
 Comparing {n} files of the same size · {read} of {total}	একই আকারের {n}টি ফাইলের তুলনা · {total}-এর মধ্যে {read}
 Comparing…	তুলনা হচ্ছে…
+Copy path	পাথ কপি করুন
+Crash reports	ক্র্যাশ রিপোর্ট
 Created	তৈরি
 DISKS	ডিস্ক
+Days unchanged	অপরিবর্তিত দিন
 Device	ডিভাইস
 Dimensions	মাপ
 Disks	ডিস্ক
@@ -796,6 +961,7 @@ Folder menu	ফোল্ডার মেনু
 Folders…	ফোল্ডার…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	GNU AGPL 3.0-এর অধীনে মুক্ত সফটওয়্যার, কোনো ওয়ারেন্টি ছাড়াই বিতরণ করা হয়। গুরুত্বপূর্ণ ফাইল মোছার আগে সেগুলোর ব্যাকআপ নিন।
 Free space	খালি জায়গা
+Free up space	জায়গা খালি করুন
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	GPU-রেন্ডার করা, অ্যান্টি-অ্যালিয়াসড অংশ (খুব পুরোনো GPU-তে বন্ধ করুন)
 Give Bloodisk Full Disk Access	Bloodisk-কে ফুল ডিস্ক অ্যাক্সেস দিন
 Hidden space	লুকানো জায়গা
@@ -807,17 +973,24 @@ Keep	রাখুন
 Language	ভাষা
 Library	লাইব্রেরি
 Listing files · {files} files · {size}	ফাইলের তালিকা তৈরি হচ্ছে · {files}টি ফাইল · {size}
+Logs	লগ
 Looking for files with the same content…	একই বিষয়বস্তুর ফাইল খোঁজা হচ্ছে…
+Looking for what can be cleaned…	কী পরিষ্কার করা যায় খোঁজা হচ্ছে…
+Made again when you build or install the project	প্রকল্প বিল্ড বা ইনস্টল করলে আবার তৈরি হয়
 Most copies first	বেশি কপি আগে
 Move to Trash	ট্র্যাশে সরান
+No caches, logs or leftovers that Bloodisk knows of.	Bloodisk জানে এমন কোনো ক্যাশ, লগ বা অবশিষ্ট নেই।
 No disks found	কোনো ডিস্ক পাওয়া যায়নি
 No duplicates found	কোনো ডুপ্লিকেট পাওয়া যায়নি
 Not available in development builds	ডেভেলপমেন্ট বিল্ডে উপলব্ধ নয়
+Nothing matches the filters	ফিল্টারের সাথে কিছুই মেলে না
 Nothing matches the search	অনুসন্ধানের সাথে কিছু মেলেনি
+Nothing to clean here	এখানে পরিষ্কার করার কিছু নেই
 Open	খুলুন
 Open System Settings	সিস্টেম সেটিংস খুলুন
 Other	অন্যান্য
 Otherwise keep	অন্যথায় রাখুন
+Path copied	পাথ কপি হয়েছে
 Photo	ছবি
 Photos	ছবি
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	ছবি, RAW ফাইল ও ভিডিওর প্রিভিউ দেখা যায়। প্রতিটি কপি তার অবস্থানসহ তালিকায় থাকে।
@@ -828,10 +1001,14 @@ Plops, crunches and a little fanfare	প্লপ, ক্রাঞ্চ আর 
 RAW photo	RAW ছবি
 Read the license	লাইসেন্স পড়ুন
 Ready when you are.	আপনি প্রস্তুত হলেই শুরু।
+Records apps keep of what they did	অ্যাপগুলো কী করেছে তার রেকর্ড
 Remove	সরান
 Rescan	আবার স্ক্যান করুন
 Reveal in Finder	Finder-এ দেখান
 Rings (sunburst) or nested boxes (treemap)	রিং (সানবার্স্ট) বা নেস্টেড বক্স (ট্রিম্যাপ)
+Saved when an app quit unexpectedly	কোনো অ্যাপ হঠাৎ বন্ধ হলে সংরক্ষিত
+Scan	স্ক্যান
+Scan again	আবার স্ক্যান করুন
 Scan without it	এটি ছাড়াই স্ক্যান করুন
 Scanning	স্ক্যান হচ্ছে
 Scanning…	স্ক্যান হচ্ছে…
@@ -839,6 +1016,7 @@ Search names and folders	নাম ও ফোল্ডার খুঁজুন
 See what's using your disk space, and clean it up safely.	দেখুন আপনার ডিস্কের জায়গা কীসে ব্যবহৃত হচ্ছে, এবং নিরাপদে তা পরিষ্কার করুন।
 Settings	সেটিংস
 Shader effects	শেডার প্রভাব
+Show in the chart	চার্টে দেখান
 Sound effects	শব্দ প্রভাব
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	ডিস্কে ব্যবহৃত এমন জায়গা যা স্ক্যানে পড়া ফাইলগুলোর মধ্যে নেই। এখান থেকে এটি খোলা বা মুছে ফেলা যায় না।
 Stop	থামান
@@ -849,6 +1027,7 @@ TOOLS	টুল
 Taken	তোলা হয়েছে
 The places changed: compare again to update the results.	জায়গাগুলো বদলেছে: ফলাফল আপডেট করতে আবার তুলনা করুন।
 This reminder shows before every scan until Full Disk Access is on.	ফুল ডিস্ক অ্যাক্সেস চালু না হওয়া পর্যন্ত প্রতিটি স্ক্যানের আগে এই অনুস্মারক দেখাবে।
+Trash	ট্র্যাশ
 Treemap	ট্রিম্যাপ
 Unreadable folders and file system data	অপঠনযোগ্য ফোল্ডার ও ফাইল সিস্টেমের ডেটা
 Update the chart when files change on disk	ডিস্কে ফাইল বদলালে চার্ট আপডেট করুন
@@ -856,17 +1035,22 @@ Video	ভিডিও
 Videos	ভিডিও
 View	দেখুন
 Watch for changes	পরিবর্তনের দিকে নজর রাখুন
+What can be cleaned shows up here when the scan is done.	স্ক্যান শেষ হলে পরিষ্কারযোগ্য জিনিস এখানে দেখা যাবে।
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	এটি ছাড়া, স্ক্যান যে সুরক্ষিত ফোল্ডারে পৌঁছায়, যেমন Desktop, Documents, Downloads বা অন্য অ্যাপের ডেটা, তার প্রতিটির জন্য macOS আবার অনুমতি চায়। এটি থাকলে Bloodisk পুরো ডিস্ক একবারে দেখে।
+check first	যাচাই করুন
 clone: frees no space	ক্লোন: কোনো জায়গা খালি হয় না
 no access	অ্যাক্সেস নেই
 no copy kept	কোনো কপি রাখা হয়নি
 of {size} in extra copies	অতিরিক্ত কপির {size}-এর মধ্যে
 protected by a rule	নিয়ম দ্বারা সুরক্ষিত
+scanning · {files} files	স্ক্যান হচ্ছে · {files}টি ফাইল
 startup disk	স্টার্টআপ ডিস্ক
 the newest copy	সবচেয়ে নতুন কপি
 the oldest copy	সবচেয়ে পুরোনো কপি
 the shortest path	সবচেয়ে ছোট পাথ
+unchanged for {n} days	{n} দিন ধরে অপরিবর্তিত
 volume	ভলিউম
+{count} items	{count}টি আইটেম
 {count} more items…	আরও {count}টি আইটেম…
 {count} smaller files	{count}টি ছোট ফাইল
 {count} smaller items	{count}টি ছোট আইটেম
@@ -878,6 +1062,8 @@ volume	ভলিউম
 {n} copies selected	{n}টি কপি নির্বাচিত
 {n} files would lose every copy	{n}টি ফাইলের সব কপি চলে যাবে
 {rings} rings — fewer is faster on old machines	{rings}টি রিং — পুরোনো মেশিনে কম রিং মানে বেশি গতি
+{size} can be freed on {place}	{place}-এ {size} খালি করা যায়
+{size} can be freed · {count} items	{size} খালি করা যায় · {count}টি আইটেম
 {size} each	প্রতিটি {size}
 {size} free	{size} খালি
 {size} used	{size} ব্যবহৃত
@@ -893,8 +1079,10 @@ Add rule	Adicionar regra
 Add the places to compare.	Adicione os locais a comparar.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Adiciona “Analisar com o Bloodisk” às Ações Rápidas ao clicar com o botão direito numa pasta no Finder
 All	Todos
+Already in the Trash, waiting to be emptied	Já na Lixeira, à espera de ser esvaziado
 Always keep	Sempre manter
 Appearance, sounds and behaviour.	Aparência, sons e comportamento.
+Apps download or make these again when they need them	Os apps baixam ou refazem isto quando precisam
 Audio	Áudio
 Auto-select	Seleção auto
 Automatic	Automático
@@ -902,16 +1090,21 @@ Automatic ({language})	Automático ({language})
 Automatic follows your system language	Automático segue o idioma do sistema
 Back	Voltar
 Biggest first	Maiores primeiro
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	O Bloodisk não apaga nada: mostre um item no Finder para removê-lo você mesmo.
+Build output and dependencies	Compilações e dependências
 By name	Por nome
 CAN BE FREED	RECUPERÁVEL
 CLONE	CLONE
 COMPARING	COMPARAÇÃO
 COPIES	CÓPIAS
+Caches	Caches
 Caches, logs and leftovers that apps make again	Caches, logs e sobras que os apps refazem sozinhos
+Change	Trocar
 Chart depth	Profundidade do gráfico
 Chart style	Estilo do gráfico
 Check the copies you want to remove	Marque as cópias que deseja apagar
 Choose a folder to scan	Escolha uma pasta para analisar
+Choose a folder…	Escolher uma pasta…
 Choose folders to compare	Escolha pastas para comparar
 Clear	Limpar
 Click Open System Settings below.	Clique em Abrir Ajustes do Sistema abaixo.
@@ -920,8 +1113,11 @@ Command-line tool	Ferramenta de linha de comando
 Compare again	Comparar novamente
 Comparing {n} files of the same size · {read} of {total}	Comparando {n} arquivos do mesmo tamanho · {read} de {total}
 Comparing…	Comparando…
+Copy path	Copiar caminho
+Crash reports	Relatórios de falhas
 Created	Criado
 DISKS	DISCOS
+Days unchanged	Dias sem alterações
 Device	Dispositivo
 Dimensions	Dimensões
 Disks	Discos
@@ -938,6 +1134,7 @@ Folder menu	Menu de pastas
 Folders…	Pastas…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	Software livre sob a GNU AGPL 3.0, distribuído sem garantia. Faça uma cópia dos arquivos importantes antes de excluí-los.
 Free space	Espaço livre
+Free up space	Liberar espaço
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	Segmentos renderizados pela GPU com antisserrilhamento (desative em GPUs muito antigas)
 Give Bloodisk Full Disk Access	Dê ao Bloodisk Acesso Total ao Disco
 Hidden space	Espaço oculto
@@ -949,17 +1146,24 @@ Keep	Manter
 Language	Idioma
 Library	Biblioteca
 Listing files · {files} files · {size}	Listando arquivos · {files} arquivos · {size}
+Logs	Logs
 Looking for files with the same content…	Procurando arquivos com o mesmo conteúdo…
+Looking for what can be cleaned…	Procurando o que pode ser limpo…
+Made again when you build or install the project	Refeito quando você compila ou instala o projeto
 Most copies first	Mais cópias primeiro
 Move to Trash	Mover para a Lixeira
+No caches, logs or leftovers that Bloodisk knows of.	Nenhum cache, log ou sobra que o Bloodisk conheça.
 No disks found	Nenhum disco encontrado
 No duplicates found	Nenhum duplicado encontrado
 Not available in development builds	Indisponível em compilações de desenvolvimento
+Nothing matches the filters	Nada corresponde aos filtros
 Nothing matches the search	Nenhum resultado
+Nothing to clean here	Nada para limpar aqui
 Open	Abrir
 Open System Settings	Abrir Ajustes do Sistema
 Other	Outros
 Otherwise keep	Caso contrário, manter
+Path copied	Caminho copiado
 Photo	Foto
 Photos	Fotos
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Fotos, arquivos RAW e vídeos mostram uma prévia. Cada cópia é listada com sua localização.
@@ -970,10 +1174,14 @@ Plops, crunches and a little fanfare	Plops, estalos e uma pequena fanfarra
 RAW photo	Foto RAW
 Read the license	Ler a licença
 Ready when you are.	Pronto quando você quiser.
+Records apps keep of what they did	Registros do que os apps fizeram
 Remove	Remover
 Rescan	Analisar novamente
 Reveal in Finder	Mostrar no Finder
 Rings (sunburst) or nested boxes (treemap)	Anéis (sunburst) ou caixas aninhadas (treemap)
+Saved when an app quit unexpectedly	Salvos quando um app fechou de repente
+Scan	Analisar
+Scan again	Analisar de novo
 Scan without it	Analisar sem ele
 Scanning	Analisando
 Scanning…	Analisando…
@@ -981,6 +1189,7 @@ Search names and folders	Pesquisar nomes e pastas
 See what's using your disk space, and clean it up safely.	Veja o que está ocupando seu disco e faça a limpeza com segurança.
 Settings	Configurações
 Shader effects	Efeitos de shader
+Show in the chart	Mostrar no gráfico
 Sound effects	Efeitos sonoros
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Espaço em uso no disco que não está em arquivos que a análise conseguiu ler. Não pode ser aberto nem excluído daqui.
 Stop	Parar
@@ -991,6 +1200,7 @@ TOOLS	FERRAMENTAS
 Taken	Capturada
 The places changed: compare again to update the results.	Os locais mudaram: compare novamente para atualizar os resultados.
 This reminder shows before every scan until Full Disk Access is on.	Este lembrete aparece antes de cada análise até que o Acesso Total ao Disco esteja ativado.
+Trash	Lixeira
 Treemap	Treemap
 Unreadable folders and file system data	Pastas ilegíveis e dados do sistema de arquivos
 Update the chart when files change on disk	Atualiza o gráfico quando arquivos mudam no disco
@@ -998,17 +1208,22 @@ Video	Vídeo
 Videos	Vídeos
 View	Ver
 Watch for changes	Monitorar alterações
+What can be cleaned shows up here when the scan is done.	O que pode ser limpo aparece aqui ao fim da análise.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Sem ele, o macOS pede permissão de novo para cada pasta protegida que a análise encontra, como Mesa, Documentos, Downloads ou dados de outros apps. Com ele, o Bloodisk vê o disco inteiro de uma vez.
+check first	conferir
 clone: frees no space	clone: não libera espaço
 no access	sem acesso
 no copy kept	nenhuma cópia mantida
 of {size} in extra copies	de {size} em cópias extras
 protected by a rule	protegida por uma regra
+scanning · {files} files	analisando · {files} arquivos
 startup disk	disco de inicialização
 the newest copy	a cópia mais recente
 the oldest copy	a cópia mais antiga
 the shortest path	o caminho mais curto
+unchanged for {n} days	sem alterações há {n} dias
 volume	volume
+{count} items	{count} itens
 {count} more items…	Mais {count} itens…
 {count} smaller files	{count} arquivos menores
 {count} smaller items	{count} itens menores
@@ -1020,6 +1235,8 @@ volume	volume
 {n} copies selected	{n} cópias selecionadas
 {n} files would lose every copy	{n} arquivos perderiam todas as cópias
 {rings} rings — fewer is faster on old machines	{rings} anéis — menos é mais rápido em máquinas antigas
+{size} can be freed on {place}	{size} a liberar em {place}
+{size} can be freed · {count} items	{size} a liberar · {count} itens
 {size} each	{size} cada
 {size} free	{size} livres
 {size} used	{size} usados
@@ -1035,8 +1252,10 @@ Add rule	Добавить правило
 Add the places to compare.	Добавьте места для сравнения.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Добавляет «Сканировать в Bloodisk» в «Быстрые действия» при щелчке правой кнопкой по папке в Finder
 All	Все
+Already in the Trash, waiting to be emptied	Уже в Корзине, ждёт очистки
 Always keep	Всегда оставлять
 Appearance, sounds and behaviour.	Внешний вид, звуки и поведение приложения.
+Apps download or make these again when they need them	Приложения скачивают или создают их заново, когда нужно
 Audio	Аудио
 Auto-select	Автовыбор
 Automatic	Автоматически
@@ -1044,16 +1263,21 @@ Automatic ({language})	Автоматически ({language})
 Automatic follows your system language	«Автоматически» — язык системы
 Back	Назад
 Biggest first	Сначала большие
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk ничего не удаляет: покажите объект в Finder и удалите его сами.
+Build output and dependencies	Результаты сборки и зависимости
 By name	По имени
 CAN BE FREED	МОЖНО ОСВОБОДИТЬ
 CLONE	КЛОН
 COMPARING	СРАВНЕНИЕ
 COPIES	КОПИИ
+Caches	Кэши
 Caches, logs and leftovers that apps make again	Кэши, журналы и остатки, которые приложения создают заново
+Change	Сменить
 Chart depth	Глубина диаграммы
 Chart style	Вид диаграммы
 Check the copies you want to remove	Отметьте копии, которые нужно удалить
 Choose a folder to scan	Выберите папку для сканирования
+Choose a folder…	Выбрать папку…
 Choose folders to compare	Выберите папки для сравнения
 Clear	Очистить
 Click Open System Settings below.	Нажмите ниже «Открыть Системные настройки».
@@ -1062,8 +1286,11 @@ Command-line tool	Команда для терминала
 Compare again	Сравнить заново
 Comparing {n} files of the same size · {read} of {total}	Сравнение файлов одинакового размера ({n}) · {read} из {total}
 Comparing…	Сравнение…
+Copy path	Копировать путь
+Crash reports	Отчёты о сбоях
 Created	Создано
 DISKS	ДИСКИ
+Days unchanged	Дней без изменений
 Device	Устройство
 Dimensions	Размеры
 Disks	Диски
@@ -1080,6 +1307,7 @@ Folder menu	Пункт в меню папок
 Folders…	Папки…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	Свободное ПО под лицензией GNU AGPL 3.0, распространяется без гарантий. Перед удалением важных файлов сделайте их копию.
 Free space	Свободное место
+Free up space	Освободить место
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	Сглаженная отрисовка сегментов на видеокарте (выключите на очень старых видеокартах)
 Give Bloodisk Full Disk Access	Дайте Bloodisk полный доступ к диску
 Hidden space	Скрытое место
@@ -1091,17 +1319,24 @@ Keep	Оставить
 Language	Язык
 Library	Медиатека
 Listing files · {files} files · {size}	Поиск файлов · файлов: {files} · {size}
+Logs	Журналы
 Looking for files with the same content…	Поиск файлов с одинаковым содержимым…
+Looking for what can be cleaned…	Ищу, что можно очистить…
+Made again when you build or install the project	Создаётся заново при сборке или установке проекта
 Most copies first	Сначала больше копий
 Move to Trash	Переместить в корзину
+No caches, logs or leftovers that Bloodisk knows of.	Нет кэшей, журналов или остатков, известных Bloodisk.
 No disks found	Диски не найдены
 No duplicates found	Дубликаты не найдены
 Not available in development builds	Недоступно в сборках для разработки
+Nothing matches the filters	Ничего не подходит под фильтры
 Nothing matches the search	Ничего не найдено
+Nothing to clean here	Здесь нечего чистить
 Open	Открыть
 Open System Settings	Открыть Системные настройки
 Other	Другое
 Otherwise keep	Иначе оставлять
+Path copied	Путь скопирован
 Photo	Фото
 Photos	Фото
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Для фото, RAW-файлов и видео показывается превью. Каждая копия указана вместе с её расположением.
@@ -1112,10 +1347,14 @@ Plops, crunches and a little fanfare	Бульки, хруст и небольш�
 RAW photo	RAW-фото
 Read the license	Прочитать лицензию
 Ready when you are.	Всё готово, можно начинать.
+Records apps keep of what they did	Записи о том, что делали приложения
 Remove	Удалить
 Rescan	Сканировать заново
 Reveal in Finder	Показать в Finder
 Rings (sunburst) or nested boxes (treemap)	Кольца (sunburst) или вложенные прямоугольники (treemap)
+Saved when an app quit unexpectedly	Сохранены, когда приложение неожиданно закрылось
+Scan	Сканировать
+Scan again	Сканировать снова
 Scan without it	Сканировать без него
 Scanning	Сканирование
 Scanning…	Сканирование…
@@ -1123,6 +1362,7 @@ Search names and folders	Поиск по именам и папкам
 See what's using your disk space, and clean it up safely.	Узнайте, что занимает место на диске, и безопасно освободите его.
 Settings	Настройки
 Shader effects	Шейдерные эффекты
+Show in the chart	Показать на диаграмме
 Sound effects	Звуковые эффекты
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Место на диске занято, но не файлами, которые удалось прочитать при сканировании. Открыть или удалить его отсюда нельзя.
 Stop	Остановить
@@ -1133,6 +1373,7 @@ TOOLS	ИНСТРУМЕНТЫ
 Taken	Дата съёмки
 The places changed: compare again to update the results.	Места изменились: сравните заново, чтобы обновить результаты.
 This reminder shows before every scan until Full Disk Access is on.	Это напоминание появляется перед каждым сканированием, пока полный доступ к диску не включён.
+Trash	Корзина
 Treemap	Плиточная
 Unreadable folders and file system data	Нечитаемые папки и данные файловой системы
 Update the chart when files change on disk	Обновлять диаграмму при изменении файлов на диске
@@ -1140,17 +1381,22 @@ Video	Видео
 Videos	Видео
 View	Открыть
 Watch for changes	Отслеживать изменения
+What can be cleaned shows up here when the scan is done.	То, что можно очистить, появится здесь после сканирования.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Без него macOS снова спрашивает разрешение для каждой защищённой папки, до которой доходит сканирование: Рабочий стол, Документы, Загрузки или данные других приложений. С ним Bloodisk видит весь диск сразу.
+check first	проверить
 clone: frees no space	клон: место не освободится
 no access	нет доступа
 no copy kept	не остаётся ни одной копии
 of {size} in extra copies	из {size} в лишних копиях
 protected by a rule	защищено правилом
+scanning · {files} files	сканирование · файлов: {files}
 startup disk	загрузочный диск
 the newest copy	самую новую копию
 the oldest copy	самую старую копию
 the shortest path	самый короткий путь
+unchanged for {n} days	без изменений {n} дн.
 volume	том
+{count} items	{count} элементов
 {count} more items…	Ещё элементов: {count}…
 {count} smaller files	Мелкие файлы: {count}
 {count} smaller items	Мелкие элементы: {count}
@@ -1162,6 +1408,8 @@ volume	том
 {n} copies selected	Выбрано копий: {n}
 {n} files would lose every copy	Файлы потеряют все копии: {n}
 {rings} rings — fewer is faster on old machines	Колец: {rings} — чем меньше, тем быстрее на старых компьютерах
+{size} can be freed on {place}	{size} можно освободить на {place}
+{size} can be freed · {count} items	{size} можно освободить · {count} элементов
 {size} each	по {size}
 {size} free	Свободно {size}
 {size} used	Занято {size}
@@ -1177,8 +1425,10 @@ Add rule	اصول شامل کریں
 Add the places to compare.	موازنے کے لیے جگہیں شامل کریں۔
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder میں فولڈر پر رائٹ کلک کرنے پر Quick Actions میں ”Bloodisk سے اسکین کریں“ شامل کرتا ہے
 All	تمام
+Already in the Trash, waiting to be emptied	پہلے سے ردی کی ٹوکری میں، خالی ہونے کا منتظر
 Always keep	ہمیشہ رکھیں
 Appearance, sounds and behaviour.	ظاہری شکل، آوازیں اور رویہ۔
+Apps download or make these again when they need them	ایپس ضرورت پڑنے پر انہیں دوبارہ ڈاؤن لوڈ یا تیار کر لیتی ہیں
 Audio	آڈیو
 Auto-select	خودکار انتخاب
 Automatic	خودکار
@@ -1186,16 +1436,21 @@ Automatic ({language})	خودکار ({language})
 Automatic follows your system language	خودکار آپ کی سسٹم زبان کی پیروی کرتا ہے
 Back	واپس
 Biggest first	بڑی پہلے
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk کچھ بھی حذف نہیں کرتا: آئٹم کو Finder میں دکھائیں اور خود ہٹائیں۔
+Build output and dependencies	بلڈ کا نتیجہ اور انحصارات
 By name	نام کے لحاظ سے
 CAN BE FREED	خالی ہو سکنے والی جگہ
 CLONE	کلون
 COMPARING	موازنہ
 COPIES	کاپیاں
+Caches	کیشے
 Caches, logs and leftovers that apps make again	کیشے، لاگز اور بچی کھچی فائلیں جو ایپس دوبارہ بنا لیتی ہیں
+Change	تبدیل کریں
 Chart depth	چارٹ کی گہرائی
 Chart style	چارٹ کا انداز
 Check the copies you want to remove	جو کاپیاں ہٹانی ہیں انہیں منتخب کریں
 Choose a folder to scan	اسکین کرنے کے لیے فولڈر منتخب کریں
+Choose a folder…	فولڈر منتخب کریں…
 Choose folders to compare	موازنے کے لیے فولڈرز منتخب کریں
 Clear	صاف کریں
 Click Open System Settings below.	نیچے سسٹم سیٹنگز کھولیں پر کلک کریں۔
@@ -1204,8 +1459,11 @@ Command-line tool	کمانڈ لائن ٹول
 Compare again	دوبارہ موازنہ کریں
 Comparing {n} files of the same size · {read} of {total}	ایک جیسے سائز کی {n} فائلوں کا موازنہ ہو رہا ہے · {total} میں سے {read}
 Comparing…	موازنہ ہو رہا ہے…
+Copy path	پاتھ کاپی کریں
+Crash reports	کریش رپورٹس
 Created	تخلیق
 DISKS	ڈسکیں
+Days unchanged	بغیر تبدیلی کے دن
 Device	ڈیوائس
 Dimensions	ابعاد
 Disks	ڈسکیں
@@ -1222,6 +1480,7 @@ Folder menu	فولڈر مینو
 Folders…	فولڈرز…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	GNU AGPL 3.0 کے تحت آزاد سافٹ ویئر، جو بغیر ضمانت کے تقسیم کیا جاتا ہے۔ اہم فائلیں حذف کرنے سے پہلے ان کا بیک اپ لیں۔
 Free space	خالی جگہ
+Free up space	جگہ خالی کریں
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	GPU سے رینڈر شدہ، اینٹی ایلیاسڈ حصے (بہت پرانے GPU پر بند کریں)
 Give Bloodisk Full Disk Access	Bloodisk کو فل ڈسک ایکسیس دیں
 Hidden space	پوشیدہ جگہ
@@ -1233,17 +1492,24 @@ Keep	رکھیں
 Language	زبان
 Library	لائبریری
 Listing files · {files} files · {size}	فائلوں کی فہرست بن رہی ہے · {files} فائلیں · {size}
+Logs	لاگز
 Looking for files with the same content…	ایک جیسے مواد والی فائلیں تلاش کی جا رہی ہیں…
+Looking for what can be cleaned…	صاف کرنے کے قابل چیزیں تلاش ہو رہی ہیں…
+Made again when you build or install the project	پروجیکٹ بلڈ یا انسٹال کرنے پر دوبارہ بنتا ہے
 Most copies first	زیادہ کاپیاں پہلے
 Move to Trash	کوڑے دان میں منتقل کریں
+No caches, logs or leftovers that Bloodisk knows of.	کوئی کیشے، لاگ یا بچی ہوئی فائل نہیں جسے Bloodisk جانتا ہو۔
 No disks found	کوئی ڈسک نہیں ملی
 No duplicates found	کوئی ڈپلیکیٹ نہیں ملا
 Not available in development builds	ڈیولپمنٹ بلڈز میں دستیاب نہیں
+Nothing matches the filters	فلٹرز سے کچھ نہیں ملتا
 Nothing matches the search	تلاش سے کچھ نہیں ملا
+Nothing to clean here	یہاں صاف کرنے کو کچھ نہیں
 Open	کھولیں
 Open System Settings	سسٹم سیٹنگز کھولیں
 Other	دیگر
 Otherwise keep	بصورت دیگر رکھیں
+Path copied	پاتھ کاپی ہو گیا
 Photo	تصویر
 Photos	تصاویر
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	تصاویر، RAW فائلوں اور ویڈیوز کا پیش نظارہ دکھایا جاتا ہے۔ ہر کاپی اپنے مقام کے ساتھ درج ہے۔
@@ -1254,10 +1520,14 @@ Plops, crunches and a little fanfare	پلاپ، کرنچ اور تھوڑی سی 
 RAW photo	RAW تصویر
 Read the license	لائسنس پڑھیں
 Ready when you are.	جب آپ تیار ہوں۔
+Records apps keep of what they did	ایپس نے جو کیا اس کا ریکارڈ
 Remove	ہٹائیں
 Rescan	دوبارہ اسکین کریں
 Reveal in Finder	Finder میں دکھائیں
 Rings (sunburst) or nested boxes (treemap)	حلقے (سن برسٹ) یا اندرونی خانے (ٹری میپ)
+Saved when an app quit unexpectedly	جب کوئی ایپ اچانک بند ہوئی تو محفوظ کی گئیں
+Scan	اسکین
+Scan again	دوبارہ اسکین کریں
 Scan without it	اس کے بغیر اسکین کریں
 Scanning	اسکین ہو رہا ہے
 Scanning…	اسکین ہو رہا ہے…
@@ -1265,6 +1535,7 @@ Search names and folders	نام اور فولڈرز تلاش کریں
 See what's using your disk space, and clean it up safely.	دیکھیں کہ آپ کی ڈسک کی جگہ کس چیز نے گھیر رکھی ہے، اور اسے محفوظ طریقے سے صاف کریں۔
 Settings	ترتیبات
 Shader effects	شیڈر اثرات
+Show in the chart	چارٹ میں دکھائیں
 Sound effects	صوتی اثرات
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	ڈسک پر استعمال شدہ وہ جگہ جو اسکین کی پڑھی گئی فائلوں میں نہیں ہے۔ اسے یہاں سے کھولا یا حذف نہیں کیا جا سکتا۔
 Stop	روکیں
@@ -1275,6 +1546,7 @@ TOOLS	ٹولز
 Taken	لی گئی
 The places changed: compare again to update the results.	جگہیں بدل گئی ہیں: نتائج اپ ڈیٹ کرنے کے لیے دوبارہ موازنہ کریں۔
 This reminder shows before every scan until Full Disk Access is on.	فل ڈسک ایکسیس آن ہونے تک یہ یاد دہانی ہر اسکین سے پہلے دکھائی دے گی۔
+Trash	ردی کی ٹوکری
 Treemap	ٹری میپ
 Unreadable folders and file system data	ناقابلِ مطالعہ فولڈرز اور فائل سسٹم کا ڈیٹا
 Update the chart when files change on disk	ڈسک پر فائلیں بدلنے پر چارٹ اپ ڈیٹ کریں
@@ -1282,17 +1554,22 @@ Video	ویڈیو
 Videos	ویڈیوز
 View	دیکھیں
 Watch for changes	تبدیلیوں پر نظر رکھیں
+What can be cleaned shows up here when the scan is done.	اسکین مکمل ہونے پر صاف ہونے والی چیزیں یہاں نظر آئیں گی۔
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	اس کے بغیر macOS ہر اس محفوظ فولڈر کے لیے دوبارہ اجازت مانگتا ہے جس تک اسکین پہنچتا ہے، جیسے Desktop، Documents، Downloads یا دوسری ایپس کا ڈیٹا۔ اس کے ساتھ Bloodisk پوری ڈسک ایک ہی بار میں دیکھ لیتا ہے۔
+check first	جانچ لیں
 clone: frees no space	کلون: کوئی جگہ خالی نہیں ہوتی
 no access	رسائی نہیں
 no copy kept	کوئی کاپی نہیں رکھی گئی
 of {size} in extra copies	اضافی کاپیوں کے {size} میں سے
 protected by a rule	اصول سے محفوظ
+scanning · {files} files	اسکین ہو رہا ہے · {files} فائلیں
 startup disk	اسٹارٹ اپ ڈسک
 the newest copy	سب سے نئی کاپی
 the oldest copy	سب سے پرانی کاپی
 the shortest path	سب سے چھوٹا پاتھ
+unchanged for {n} days	{n} دنوں سے تبدیل نہیں ہوا
 volume	والیوم
+{count} items	{count} آئٹمز
 {count} more items…	مزید {count} آئٹمز…
 {count} smaller files	{count} چھوٹی فائلیں
 {count} smaller items	{count} چھوٹے آئٹمز
@@ -1304,6 +1581,8 @@ volume	والیوم
 {n} copies selected	{n} کاپیاں منتخب
 {n} files would lose every copy	{n} فائلوں کی ہر کاپی ختم ہو جائے گی
 {rings} rings — fewer is faster on old machines	{rings} رنگز — پرانی مشینوں پر کم رنگز زیادہ تیز ہیں
+{size} can be freed on {place}	{place} پر {size} خالی ہو سکتے ہیں
+{size} can be freed · {count} items	{size} خالی ہو سکتے ہیں · {count} آئٹمز
 {size} each	ہر ایک {size}
 {size} free	{size} خالی
 {size} used	{size} استعمال شدہ
@@ -1319,8 +1598,10 @@ Add rule	Tambah aturan
 Add the places to compare.	Tambahkan lokasi yang akan dibandingkan.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Menambahkan “Pindai dengan Bloodisk” ke Tindakan Cepat saat Anda mengeklik kanan folder di Finder
 All	Semua
+Already in the Trash, waiting to be emptied	Sudah di Tempat Sampah, menunggu dikosongkan
 Always keep	Selalu simpan
 Appearance, sounds and behaviour.	Tampilan, suara, dan perilaku.
+Apps download or make these again when they need them	Aplikasi mengunduh atau membuatnya lagi saat diperlukan
 Audio	Audio
 Auto-select	Pilih otomatis
 Automatic	Otomatis
@@ -1328,16 +1609,21 @@ Automatic ({language})	Otomatis ({language})
 Automatic follows your system language	Otomatis mengikuti bahasa sistem Anda
 Back	Kembali
 Biggest first	Terbesar dulu
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk tidak menghapus apa pun: tampilkan item di Finder untuk menghapusnya sendiri.
+Build output and dependencies	Hasil build dan dependensi
 By name	Menurut nama
 CAN BE FREED	BISA DIKOSONGKAN
 CLONE	KLON
 COMPARING	MEMBANDINGKAN
 COPIES	SALINAN
+Caches	Cache
 Caches, logs and leftovers that apps make again	Cache, log, dan sisa yang dibuat ulang oleh aplikasi
+Change	Ganti
 Chart depth	Kedalaman bagan
 Chart style	Gaya bagan
 Check the copies you want to remove	Centang salinan yang ingin dihapus
 Choose a folder to scan	Pilih folder untuk dipindai
+Choose a folder…	Pilih folder…
 Choose folders to compare	Pilih folder untuk dibandingkan
 Clear	Bersihkan
 Click Open System Settings below.	Klik Buka Pengaturan Sistem di bawah.
@@ -1346,8 +1632,11 @@ Command-line tool	Alat baris perintah
 Compare again	Bandingkan lagi
 Comparing {n} files of the same size · {read} of {total}	Membandingkan {n} file berukuran sama · {read} dari {total}
 Comparing…	Membandingkan…
+Copy path	Salin jalur
+Crash reports	Laporan crash
 Created	Dibuat
 DISKS	DISK
+Days unchanged	Hari tanpa perubahan
 Device	Perangkat
 Dimensions	Dimensi
 Disks	Disk
@@ -1364,6 +1653,7 @@ Folder menu	Menu folder
 Folders…	Folder…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	Perangkat lunak bebas di bawah GNU AGPL 3.0, didistribusikan tanpa jaminan. Cadangkan file penting sebelum menghapusnya.
 Free space	Ruang kosong
+Free up space	Kosongkan ruang
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	Segmen dirender GPU dengan anti-aliasing (matikan pada GPU yang sangat lama)
 Give Bloodisk Full Disk Access	Beri Bloodisk Akses Disk Penuh
 Hidden space	Ruang tersembunyi
@@ -1375,17 +1665,24 @@ Keep	Simpan
 Language	Bahasa
 Library	Pustaka
 Listing files · {files} files · {size}	Mendaftar file · {files} file · {size}
+Logs	Log
 Looking for files with the same content…	Mencari file dengan isi yang sama…
+Looking for what can be cleaned…	Mencari yang bisa dibersihkan…
+Made again when you build or install the project	Dibuat lagi saat Anda mem-build atau memasang proyek
 Most copies first	Salinan terbanyak dulu
 Move to Trash	Pindahkan ke Tempat Sampah
+No caches, logs or leftovers that Bloodisk knows of.	Tidak ada cache, log, atau sisa yang dikenal Bloodisk.
 No disks found	Tidak ada disk ditemukan
 No duplicates found	Tidak ada duplikat
 Not available in development builds	Tidak tersedia di build pengembangan
+Nothing matches the filters	Tidak ada yang cocok dengan filter
 Nothing matches the search	Tidak ada yang cocok
+Nothing to clean here	Tidak ada yang perlu dibersihkan di sini
 Open	Buka
 Open System Settings	Buka Pengaturan Sistem
 Other	Lainnya
 Otherwise keep	Jika tidak, simpan
+Path copied	Jalur disalin
 Photo	Foto
 Photos	Foto
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Foto, file RAW, dan video menampilkan pratinjau. Setiap salinan dicantumkan beserta lokasinya.
@@ -1396,10 +1693,14 @@ Plops, crunches and a little fanfare	Plop, kriuk, dan sedikit fanfare
 RAW photo	Foto RAW
 Read the license	Baca lisensi
 Ready when you are.	Siap kapan pun Anda siap.
+Records apps keep of what they did	Catatan tentang apa yang dilakukan aplikasi
 Remove	Hapus
 Rescan	Pindai ulang
 Reveal in Finder	Tampilkan di Finder
 Rings (sunburst) or nested boxes (treemap)	Cincin (sunburst) atau kotak bersarang (treemap)
+Saved when an app quit unexpectedly	Disimpan saat aplikasi tertutup tiba-tiba
+Scan	Pindai
+Scan again	Pindai lagi
 Scan without it	Pindai tanpanya
 Scanning	Memindai
 Scanning…	Memindai…
@@ -1407,6 +1708,7 @@ Search names and folders	Cari nama dan folder
 See what's using your disk space, and clean it up safely.	Lihat apa yang memakai ruang disk Anda, dan bersihkan dengan aman.
 Settings	Pengaturan
 Shader effects	Efek shader
+Show in the chart	Tampilkan di grafik
 Sound effects	Efek suara
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Ruang terpakai di disk yang tidak berada dalam berkas yang dapat dibaca pemindaian. Tidak dapat dibuka atau dihapus dari sini.
 Stop	Hentikan
@@ -1417,6 +1719,7 @@ TOOLS	ALAT
 Taken	Diambil
 The places changed: compare again to update the results.	Lokasi berubah: bandingkan lagi untuk memperbarui hasil.
 This reminder shows before every scan until Full Disk Access is on.	Pengingat ini muncul sebelum setiap pemindaian sampai Akses Disk Penuh diaktifkan.
+Trash	Tempat Sampah
 Treemap	Treemap
 Unreadable folders and file system data	Folder yang tidak terbaca dan data sistem berkas
 Update the chart when files change on disk	Perbarui bagan saat file di disk berubah
@@ -1424,17 +1727,22 @@ Video	Video
 Videos	Video
 View	Lihat
 Watch for changes	Pantau perubahan
+What can be cleaned shows up here when the scan is done.	Yang bisa dibersihkan muncul di sini setelah pemindaian selesai.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Tanpanya, macOS akan meminta izin lagi untuk setiap folder terlindungi yang dicapai pemindaian, seperti Desktop, Dokumen, Unduhan, atau data app lain. Dengan akses ini, Bloodisk melihat seluruh disk sekaligus.
+check first	periksa dulu
 clone: frees no space	klon: tidak mengosongkan ruang
 no access	tanpa akses
 no copy kept	tidak ada salinan yang disimpan
 of {size} in extra copies	dari {size} dalam salinan berlebih
 protected by a rule	dilindungi aturan
+scanning · {files} files	memindai · {files} file
 startup disk	disk startup
 the newest copy	salinan terbaru
 the oldest copy	salinan terlama
 the shortest path	jalur terpendek
+unchanged for {n} days	tidak berubah selama {n} hari
 volume	volume
+{count} items	{count} item
 {count} more items…	{count} item lagi…
 {count} smaller files	{count} file lebih kecil
 {count} smaller items	{count} item lebih kecil
@@ -1446,6 +1754,8 @@ volume	volume
 {n} copies selected	{n} salinan dipilih
 {n} files would lose every copy	{n} file akan kehilangan semua salinan
 {rings} rings — fewer is faster on old machines	{rings} cincin — makin sedikit makin cepat di mesin lama
+{size} can be freed on {place}	{size} bisa dikosongkan di {place}
+{size} can be freed · {count} items	{size} bisa dikosongkan · {count} item
 {size} each	masing-masing {size}
 {size} free	{size} tersedia
 {size} used	{size} terpakai
@@ -1461,8 +1771,10 @@ Add rule	Regel hinzufügen
 Add the places to compare.	Fügen Sie die zu vergleichenden Orte hinzu.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Fügt „Mit Bloodisk analysieren“ zu den Schnellaktionen hinzu, wenn du im Finder auf einen Ordner rechtsklickst
 All	Alle
+Already in the Trash, waiting to be emptied	Schon im Papierkorb, wartet aufs Leeren
 Always keep	Immer behalten
 Appearance, sounds and behaviour.	Darstellung, Töne und Verhalten.
+Apps download or make these again when they need them	Apps laden oder erstellen sie neu, wenn sie sie brauchen
 Audio	Audio
 Auto-select	Auto-Auswahl
 Automatic	Automatisch
@@ -1470,16 +1782,21 @@ Automatic ({language})	Automatisch ({language})
 Automatic follows your system language	Automatisch folgt der Systemsprache
 Back	Zurück
 Biggest first	Größte zuerst
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk löscht nichts: Zeige ein Objekt im Finder, um es selbst zu entfernen.
+Build output and dependencies	Build-Ausgaben und Abhängigkeiten
 By name	Nach Name
 CAN BE FREED	FREIGEBBAR
 CLONE	KLON
 COMPARING	VERGLEICH
 COPIES	KOPIEN
+Caches	Caches
 Caches, logs and leftovers that apps make again	Caches, Protokolle und Reste, die Apps selbst neu erstellen
+Change	Ändern
 Chart depth	Diagrammtiefe
 Chart style	Diagrammstil
 Check the copies you want to remove	Markieren Sie die Kopien, die entfernt werden sollen
 Choose a folder to scan	Ordner zum Scannen wählen
+Choose a folder…	Ordner wählen…
 Choose folders to compare	Ordner zum Vergleichen wählen
 Clear	Leeren
 Click Open System Settings below.	Klicken Sie unten auf „Systemeinstellungen öffnen“.
@@ -1488,8 +1805,11 @@ Command-line tool	Befehlszeilenwerkzeug
 Compare again	Erneut vergleichen
 Comparing {n} files of the same size · {read} of {total}	Vergleich von {n} gleich großen Dateien · {read} von {total}
 Comparing…	Vergleich läuft…
+Copy path	Pfad kopieren
+Crash reports	Absturzberichte
 Created	Erstellt
 DISKS	LAUFWERKE
+Days unchanged	Tage unverändert
 Device	Gerät
 Dimensions	Abmessungen
 Disks	Laufwerke
@@ -1506,6 +1826,7 @@ Folder menu	Ordnermenü
 Folders…	Ordner…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	Freie Software unter der GNU AGPL 3.0, ohne Gewährleistung verbreitet. Sichere wichtige Dateien, bevor du sie löschst.
 Free space	Freier Speicher
+Free up space	Speicher freigeben
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	GPU-gerenderte, geglättete Segmente (bei sehr alten GPUs ausschalten)
 Give Bloodisk Full Disk Access	Geben Sie Bloodisk Festplattenvollzugriff
 Hidden space	Versteckter Speicher
@@ -1517,17 +1838,24 @@ Keep	Behalten
 Language	Sprache
 Library	Mediathek
 Listing files · {files} files · {size}	Dateien werden gelistet · {files} Dateien · {size}
+Logs	Protokolle
 Looking for files with the same content…	Suche nach Dateien mit gleichem Inhalt…
+Looking for what can be cleaned…	Suche, was sich aufräumen lässt…
+Made again when you build or install the project	Entsteht neu, wenn du das Projekt baust oder installierst
 Most copies first	Meiste Kopien zuerst
 Move to Trash	In den Papierkorb legen
+No caches, logs or leftovers that Bloodisk knows of.	Keine Caches, Protokolle oder Reste, die Bloodisk kennt.
 No disks found	Keine Laufwerke gefunden
 No duplicates found	Keine Duplikate gefunden
 Not available in development builds	In Entwicklungs-Builds nicht verfügbar
+Nothing matches the filters	Nichts entspricht den Filtern
 Nothing matches the search	Keine Treffer
+Nothing to clean here	Hier gibt es nichts aufzuräumen
 Open	Öffnen
 Open System Settings	Systemeinstellungen öffnen
 Other	Andere
 Otherwise keep	Sonst behalten
+Path copied	Pfad kopiert
 Photo	Foto
 Photos	Fotos
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Fotos, RAW-Dateien und Videos zeigen eine Vorschau. Jede Kopie wird mit ihrem Speicherort aufgelistet.
@@ -1538,10 +1866,14 @@ Plops, crunches and a little fanfare	Plopps, Knirschen und eine kleine Fanfare
 RAW photo	RAW-Foto
 Read the license	Lizenz lesen
 Ready when you are.	Bereit, wenn Sie es sind.
+Records apps keep of what they did	Aufzeichnungen der Apps über ihre Tätigkeit
 Remove	Entfernen
 Rescan	Erneut scannen
 Reveal in Finder	Im Finder zeigen
 Rings (sunburst) or nested boxes (treemap)	Ringe (Sunburst) oder verschachtelte Kästen (Treemap)
+Saved when an app quit unexpectedly	Gespeichert, als eine App unerwartet beendet wurde
+Scan	Scannen
+Scan again	Erneut scannen
 Scan without it	Ohne scannen
 Scanning	Scannen
 Scanning…	Scannen…
@@ -1549,6 +1881,7 @@ Search names and folders	Namen und Ordner durchsuchen
 See what's using your disk space, and clean it up safely.	Sehen Sie, was Ihren Speicherplatz belegt, und räumen Sie sicher auf.
 Settings	Einstellungen
 Shader effects	Shader-Effekte
+Show in the chart	Im Diagramm zeigen
 Sound effects	Soundeffekte
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Belegter Speicher auf dem Datenträger, der nicht in Dateien liegt, die der Scan lesen konnte. Er lässt sich von hier aus weder öffnen noch löschen.
 Stop	Stoppen
@@ -1559,6 +1892,7 @@ TOOLS	WERKZEUGE
 Taken	Aufgenommen
 The places changed: compare again to update the results.	Die Orte haben sich geändert: Vergleichen Sie erneut, um die Ergebnisse zu aktualisieren.
 This reminder shows before every scan until Full Disk Access is on.	Dieser Hinweis erscheint vor jedem Scan, bis der Festplattenvollzugriff aktiv ist.
+Trash	Papierkorb
 Treemap	Treemap
 Unreadable folders and file system data	Nicht lesbare Ordner und Dateisystemdaten
 Update the chart when files change on disk	Diagramm aktualisieren, wenn sich Dateien auf dem Laufwerk ändern
@@ -1566,17 +1900,22 @@ Video	Video
 Videos	Videos
 View	Ansehen
 Watch for changes	Auf Änderungen achten
+What can be cleaned shows up here when the scan is done.	Was sich aufräumen lässt, erscheint hier nach dem Scan.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Ohne ihn fragt macOS für jeden geschützten Ordner, den der Scan erreicht, erneut nach, etwa Schreibtisch, Dokumente, Downloads oder Daten anderer Apps. Mit ihm sieht Bloodisk die ganze Festplatte auf einmal.
+check first	prüfen
 clone: frees no space	Klon: gibt keinen Speicher frei
 no access	kein Zugriff
 no copy kept	keine Kopie behalten
 of {size} in extra copies	von {size} in zusätzlichen Kopien
 protected by a rule	durch eine Regel geschützt
+scanning · {files} files	Scan · {files} Dateien
 startup disk	Startvolume
 the newest copy	die neueste Kopie
 the oldest copy	die älteste Kopie
 the shortest path	den kürzesten Pfad
+unchanged for {n} days	seit {n} Tagen unverändert
 volume	Volume
+{count} items	{count} Elemente
 {count} more items…	{count} weitere Objekte…
 {count} smaller files	{count} kleinere Dateien
 {count} smaller items	{count} kleinere Objekte
@@ -1588,6 +1927,8 @@ volume	Volume
 {n} copies selected	{n} Kopien ausgewählt
 {n} files would lose every copy	{n} Dateien würden alle Kopien verlieren
 {rings} rings — fewer is faster on old machines	{rings} Ringe — weniger ist schneller auf alten Rechnern
+{size} can be freed on {place}	{size} freizugeben auf {place}
+{size} can be freed · {count} items	{size} freizugeben · {count} Elemente
 {size} each	je {size}
 {size} free	{size} frei
 {size} used	{size} belegt
@@ -1603,8 +1944,10 @@ Add rule	ルールを追加
 Add the places to compare.	比較する場所を追加してください。
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder でフォルダを右クリックしたときのクイックアクションに「Bloodisk でスキャン」を追加します
 All	すべて
+Already in the Trash, waiting to be emptied	すでにゴミ箱にあり、空にするのを待っています
 Always keep	常に保持
 Appearance, sounds and behaviour.	外観、サウンド、動作。
+Apps download or make these again when they need them	アプリが必要なときに再ダウンロード・再作成します
 Audio	オーディオ
 Auto-select	自動選択
 Automatic	自動
@@ -1612,16 +1955,21 @@ Automatic ({language})	自動（{language}）
 Automatic follows your system language	「自動」はシステムの言語に従います
 Back	戻る
 Biggest first	大きい順
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk は何も削除しません。項目を Finder に表示して、ご自身で削除してください。
+Build output and dependencies	ビルド成果物と依存関係
 By name	名前順
 CAN BE FREED	解放可能
 CLONE	クローン
 COMPARING	比較対象
 COPIES	コピー
+Caches	キャッシュ
 Caches, logs and leftovers that apps make again	アプリが自動で作り直すキャッシュ、ログ、残りファイル
+Change	変更
 Chart depth	チャートの深さ
 Chart style	チャートのスタイル
 Check the copies you want to remove	削除するコピーにチェックを入れてください
 Choose a folder to scan	スキャンするフォルダを選択
+Choose a folder…	フォルダを選択…
 Choose folders to compare	比較するフォルダを選択
 Clear	クリア
 Click Open System Settings below.	下の「システム設定を開く」をクリックします。
@@ -1630,8 +1978,11 @@ Command-line tool	コマンドラインツール
 Compare again	もう一度比較
 Comparing {n} files of the same size · {read} of {total}	同じサイズの {n} ファイルを比較中 · {read} / {total}
 Comparing…	比較中…
+Copy path	パスをコピー
+Crash reports	クラッシュレポート
 Created	作成日
 DISKS	ディスク
+Days unchanged	変更なしの日数
 Device	デバイス
 Dimensions	解像度
 Disks	ディスク
@@ -1648,6 +1999,7 @@ Folder menu	フォルダメニュー
 Folders…	フォルダ…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	GNU AGPL 3.0 のフリーソフトウェアで、無保証で配布されています。大切なファイルは削除する前にバックアップしてください。
 Free space	空き容量
+Free up space	空き容量を増やす
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	GPU 描画のアンチエイリアス付きセグメント（とても古い GPU ではオフに）
 Give Bloodisk Full Disk Access	Bloodisk にフルディスクアクセスを許可
 Hidden space	隠れた領域
@@ -1659,17 +2011,24 @@ Keep	保持
 Language	言語
 Library	ライブラリ
 Listing files · {files} files · {size}	ファイルを列挙中 · {files} ファイル · {size}
+Logs	ログ
 Looking for files with the same content…	同じ内容のファイルを探しています…
+Looking for what can be cleaned…	クリーンアップできるものを探しています…
+Made again when you build or install the project	プロジェクトをビルドまたはインストールすると再作成されます
 Most copies first	コピーが多い順
 Move to Trash	ゴミ箱に移動
+No caches, logs or leftovers that Bloodisk knows of.	Bloodisk が知っているキャッシュ、ログ、残りファイルはありません。
 No disks found	ディスクが見つかりません
 No duplicates found	重複は見つかりませんでした
 Not available in development builds	開発ビルドでは利用できません
+Nothing matches the filters	フィルタに一致する項目はありません
 Nothing matches the search	検索に一致する項目はありません
+Nothing to clean here	ここには削除できるものがありません
 Open	開く
 Open System Settings	システム設定を開く
 Other	その他
 Otherwise keep	それ以外は保持
+Path copied	パスをコピーしました
 Photo	写真
 Photos	写真
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	写真、RAW ファイル、ビデオはプレビューが表示されます。すべてのコピーが保存場所とともに一覧表示されます。
@@ -1680,10 +2039,14 @@ Plops, crunches and a little fanfare	ポン、ザクッ、そしてちょっと�
 RAW photo	RAW 写真
 Read the license	ライセンスを読む
 Ready when you are.	準備ができたらどうぞ。
+Records apps keep of what they did	アプリが行ったことの記録
 Remove	削除
 Rescan	再スキャン
 Reveal in Finder	Finder に表示
 Rings (sunburst) or nested boxes (treemap)	リング（サンバースト）または入れ子の箱（ツリーマップ）
+Saved when an app quit unexpectedly	アプリが予期せず終了したときに保存されたもの
+Scan	スキャン
+Scan again	再スキャン
 Scan without it	許可せずにスキャン
 Scanning	スキャン中
 Scanning…	スキャン中…
@@ -1691,6 +2054,7 @@ Search names and folders	名前とフォルダを検索
 See what's using your disk space, and clean it up safely.	ディスク容量を何が使っているかを確認し、安全に整理します。
 Settings	設定
 Shader effects	シェーダ効果
+Show in the chart	チャートで表示
 Sound effects	効果音
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	ディスク上で使用中の領域のうち、スキャンで読み取れたファイルに含まれないものです。ここから開いたり削除したりすることはできません。
 Stop	停止
@@ -1701,6 +2065,7 @@ TOOLS	ツール
 Taken	撮影日
 The places changed: compare again to update the results.	場所が変更されました。もう一度比較して結果を更新してください。
 This reminder shows before every scan until Full Disk Access is on.	フルディスクアクセスがオンになるまで、スキャンのたびにこの案内が表示されます。
+Trash	ゴミ箱
 Treemap	ツリーマップ
 Unreadable folders and file system data	読み取れないフォルダとファイルシステムのデータ
 Update the chart when files change on disk	ディスク上のファイルが変わったらチャートを更新
@@ -1708,17 +2073,22 @@ Video	ビデオ
 Videos	ビデオ
 View	表示
 Watch for changes	変更を監視
+What can be cleaned shows up here when the scan is done.	スキャンが終わると、クリーンアップできるものがここに表示されます。
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	許可しないと、スキャンが保護されたフォルダ（デスクトップ、書類、ダウンロード、他のアプリのデータなど）に達するたびに macOS が確認を求めます。許可すると、Bloodisk はディスク全体を一度に見られます。
+check first	要確認
 clone: frees no space	クローン：容量は解放されません
 no access	アクセス権なし
 no copy kept	残すコピーなし
 of {size} in extra copies	余分なコピー {size} のうち
 protected by a rule	ルールで保護
+scanning · {files} files	スキャン中 · {files} ファイル
 startup disk	起動ディスク
 the newest copy	最も新しいコピー
 the oldest copy	最も古いコピー
 the shortest path	最も短いパス
+unchanged for {n} days	{n} 日間変更なし
 volume	ボリューム
+{count} items	{count} 項目
 {count} more items…	ほか {count} 項目…
 {count} smaller files	小さなファイル {count} 個
 {count} smaller items	小さな項目 {count} 個
@@ -1730,6 +2100,8 @@ volume	ボリューム
 {n} copies selected	{n} 個のコピーを選択中
 {n} files would lose every copy	{n} 個のファイルのコピーがすべて失われます
 {rings} rings — fewer is faster on old machines	{rings} リング — 少ないほど古いマシンで高速
+{size} can be freed on {place}	{place} で {size} を解放できます
+{size} can be freed · {count} items	{size} を解放可能 · {count} 項目
 {size} each	1 つあたり {size}
 {size} free	空き {size}
 {size} used	使用済み {size}
@@ -1745,8 +2117,10 @@ Add rule	नियम जोडा
 Add the places to compare.	तुलना करण्यासाठी ठिकाणे जोडा.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder मध्ये फोल्डरवर राइट-क्लिक केल्यावर Quick Actions मध्ये “Bloodisk ने स्कॅन करा” जोडते
 All	सर्व
+Already in the Trash, waiting to be emptied	आधीच कचरापेटीत आहे, रिकामी होण्याची वाट पाहत
 Always keep	नेहमी ठेवा
 Appearance, sounds and behaviour.	स्वरूप, आवाज आणि वर्तन.
+Apps download or make these again when they need them	गरज पडल्यावर ॲप्स हे पुन्हा डाउनलोड किंवा तयार करतात
 Audio	ऑडिओ
 Auto-select	स्वयं-निवड
 Automatic	स्वयंचलित
@@ -1754,16 +2128,21 @@ Automatic ({language})	स्वयंचलित ({language})
 Automatic follows your system language	स्वयंचलित तुमच्या सिस्टम भाषेचे अनुसरण करते
 Back	मागे
 Biggest first	मोठे आधी
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk काहीही हटवत नाही: आयटम Finder मध्ये दाखवा आणि स्वतः काढा.
+Build output and dependencies	बिल्ड आउटपुट आणि अवलंबित्वे
 By name	नावानुसार
 CAN BE FREED	मोकळी करता येईल
 CLONE	क्लोन
 COMPARING	तुलना
 COPIES	प्रती
+Caches	कॅशे
 Caches, logs and leftovers that apps make again	ॲप्स पुन्हा तयार करतात असे कॅशे, लॉग आणि उरलेले
+Change	बदला
 Chart depth	चार्टची खोली
 Chart style	चार्ट शैली
 Check the copies you want to remove	ज्या प्रती काढायच्या आहेत त्या निवडा
 Choose a folder to scan	स्कॅन करण्यासाठी फोल्डर निवडा
+Choose a folder…	फोल्डर निवडा…
 Choose folders to compare	तुलना करण्यासाठी फोल्डर निवडा
 Clear	साफ करा
 Click Open System Settings below.	खाली सिस्टम सेटिंग्ज उघडा वर क्लिक करा.
@@ -1772,8 +2151,11 @@ Command-line tool	कमांड-लाइन टूल
 Compare again	पुन्हा तुलना करा
 Comparing {n} files of the same size · {read} of {total}	समान आकाराच्या {n} फाइल्सची तुलना · {total} पैकी {read}
 Comparing…	तुलना होत आहे…
+Copy path	पाथ कॉपी करा
+Crash reports	क्रॅश अहवाल
 Created	तयार केले
 DISKS	डिस्क
+Days unchanged	बदल न झालेले दिवस
 Device	डिव्हाइस
 Dimensions	मापे
 Disks	डिस्क
@@ -1790,6 +2172,7 @@ Folder menu	फोल्डर मेनू
 Folders…	फोल्डर…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	GNU AGPL 3.0 अंतर्गत मुक्त सॉफ्टवेअर, हमीशिवाय वितरित. महत्त्वाच्या फाइल्स हटवण्यापूर्वी त्यांचा बॅकअप घ्या.
 Free space	मोकळी जागा
+Free up space	जागा मोकळी करा
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	GPU-रेंडर केलेले, अँटी-अलियास्ड भाग (खूप जुन्या GPU वर बंद करा)
 Give Bloodisk Full Disk Access	Bloodisk ला फुल डिस्क ॲक्सेस द्या
 Hidden space	लपलेली जागा
@@ -1801,17 +2184,24 @@ Keep	ठेवा
 Language	भाषा
 Library	लायब्ररी
 Listing files · {files} files · {size}	फाइल्सची यादी होत आहे · {files} फाइल्स · {size}
+Logs	लॉग
 Looking for files with the same content…	समान मजकूर असलेल्या फाइल्स शोधत आहे…
+Looking for what can be cleaned…	साफ करता येईल ते शोधत आहे…
+Made again when you build or install the project	प्रकल्प बिल्ड किंवा इंस्टॉल केल्यावर पुन्हा तयार होते
 Most copies first	जास्त प्रती आधी
 Move to Trash	कचरापेटीत हलवा
+No caches, logs or leftovers that Bloodisk knows of.	Bloodisk ला माहीत असलेले कोणतेही कॅशे, लॉग किंवा उरलेले नाही.
 No disks found	कोणतीही डिस्क सापडली नाही
 No duplicates found	कोणतेही डुप्लिकेट सापडले नाहीत
 Not available in development builds	डेव्हलपमेंट बिल्डमध्ये उपलब्ध नाही
+Nothing matches the filters	फिल्टरशी काहीही जुळत नाही
 Nothing matches the search	शोधाशी काहीही जुळत नाही
+Nothing to clean here	येथे साफ करण्यासारखे काही नाही
 Open	उघडा
 Open System Settings	सिस्टम सेटिंग्ज उघडा
 Other	इतर
 Otherwise keep	नाहीतर ठेवा
+Path copied	पाथ कॉपी केला
 Photo	फोटो
 Photos	फोटो
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	फोटो, RAW फाइल्स आणि व्हिडिओंचे पूर्वावलोकन दिसते. प्रत्येक प्रत तिच्या ठिकाणासह सूचीबद्ध आहे.
@@ -1822,10 +2212,14 @@ Plops, crunches and a little fanfare	प्लॉप, क्रंच आणि 
 RAW photo	RAW फोटो
 Read the license	परवाना वाचा
 Ready when you are.	तुम्ही तयार असाल तेव्हा.
+Records apps keep of what they did	ॲप्सनी काय केले याच्या नोंदी
 Remove	काढा
 Rescan	पुन्हा स्कॅन करा
 Reveal in Finder	Finder मध्ये दाखवा
 Rings (sunburst) or nested boxes (treemap)	रिंग (सनबर्स्ट) किंवा नेस्टेड बॉक्स (ट्रीमॅप)
+Saved when an app quit unexpectedly	ॲप अचानक बंद झाल्यावर जतन झालेले
+Scan	स्कॅन करा
+Scan again	पुन्हा स्कॅन करा
 Scan without it	याशिवाय स्कॅन करा
 Scanning	स्कॅन होत आहे
 Scanning…	स्कॅन होत आहे…
@@ -1833,6 +2227,7 @@ Search names and folders	नावे आणि फोल्डर शोधा
 See what's using your disk space, and clean it up safely.	तुमच्या डिस्कची जागा कशाने व्यापली आहे ते पाहा, आणि ती सुरक्षितपणे साफ करा.
 Settings	सेटिंग्ज
 Shader effects	शेडर प्रभाव
+Show in the chart	चार्टमध्ये दाखवा
 Sound effects	ध्वनी प्रभाव
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	डिस्कवर वापरात असलेली अशी जागा जी स्कॅनला वाचता आलेल्या फाइल्समध्ये नाही. ती येथून उघडता किंवा हटवता येत नाही.
 Stop	थांबवा
@@ -1843,6 +2238,7 @@ TOOLS	साधने
 Taken	काढला
 The places changed: compare again to update the results.	ठिकाणे बदलली आहेत: निकाल अपडेट करण्यासाठी पुन्हा तुलना करा.
 This reminder shows before every scan until Full Disk Access is on.	फुल डिस्क ॲक्सेस सुरू होईपर्यंत ही आठवण प्रत्येक स्कॅनपूर्वी दिसेल.
+Trash	कचरापेटी
 Treemap	ट्रीमॅप
 Unreadable folders and file system data	वाचता न येणारे फोल्डर आणि फाइल सिस्टम डेटा
 Update the chart when files change on disk	डिस्कवरील फायली बदलल्यावर चार्ट अपडेट करा
@@ -1850,17 +2246,22 @@ Video	व्हिडिओ
 Videos	व्हिडिओ
 View	पाहा
 Watch for changes	बदलांवर लक्ष ठेवा
+What can be cleaned shows up here when the scan is done.	स्कॅन संपल्यावर साफ करता येईल ते येथे दिसेल.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	याशिवाय, स्कॅन ज्या संरक्षित फोल्डरपर्यंत पोहोचतो, जसे Desktop, Documents, Downloads किंवा इतर ॲप्सचा डेटा, त्या प्रत्येकासाठी macOS पुन्हा परवानगी मागतो. याच्यासह Bloodisk संपूर्ण डिस्क एकाच वेळी पाहतो.
+check first	तपासा
 clone: frees no space	क्लोन: जागा मोकळी होत नाही
 no access	प्रवेश नाही
 no copy kept	एकही प्रत ठेवली नाही
 of {size} in extra copies	अतिरिक्त प्रतींच्या {size} पैकी
 protected by a rule	नियमाद्वारे संरक्षित
+scanning · {files} files	स्कॅन होत आहे · {files} फायली
 startup disk	स्टार्टअप डिस्क
 the newest copy	सर्वात नवीन प्रत
 the oldest copy	सर्वात जुनी प्रत
 the shortest path	सर्वात लहान पाथ
+unchanged for {n} days	{n} दिवसांपासून बदल नाही
 volume	व्हॉल्यूम
+{count} items	{count} आयटम
 {count} more items…	आणखी {count} आयटम…
 {count} smaller files	{count} लहान फायली
 {count} smaller items	{count} लहान आयटम
@@ -1872,6 +2273,8 @@ volume	व्हॉल्यूम
 {n} copies selected	{n} प्रती निवडल्या
 {n} files would lose every copy	{n} फाइल्सच्या सर्व प्रती जातील
 {rings} rings — fewer is faster on old machines	{rings} रिंग — जुन्या मशीनवर कमी रिंग म्हणजे जास्त वेग
+{size} can be freed on {place}	{place} वर {size} मोकळे करता येतील
+{size} can be freed · {count} items	{size} मोकळे करता येतील · {count} आयटम
 {size} each	प्रत्येकी {size}
 {size} free	{size} मोकळी
 {size} used	{size} वापरलेली
@@ -1887,8 +2290,10 @@ Add rule	నియమం జోడించు
 Add the places to compare.	పోల్చడానికి స్థానాలను జోడించండి.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finderలో ఫోల్డర్‌పై రైట్-క్లిక్ చేసినప్పుడు Quick Actionsలో “Bloodiskతో స్కాన్ చేయండి” జోడిస్తుంది
 All	అన్నీ
+Already in the Trash, waiting to be emptied	ఇప్పటికే ట్రాష్‌లో ఉంది, ఖాళీ చేయడానికి వేచి ఉంది
 Always keep	ఎల్లప్పుడూ ఉంచు
 Appearance, sounds and behaviour.	రూపం, ధ్వనులు మరియు ప్రవర్తన.
+Apps download or make these again when they need them	అవసరమైనప్పుడు యాప్‌లు వీటిని మళ్లీ డౌన్‌లోడ్ చేస్తాయి లేదా తయారుచేస్తాయి
 Audio	ఆడియో
 Auto-select	ఆటో-ఎంపిక
 Automatic	స్వయంచాలకం
@@ -1896,16 +2301,21 @@ Automatic ({language})	స్వయంచాలకం ({language})
 Automatic follows your system language	స్వయంచాలకం మీ సిస్టమ్ భాషను అనుసరిస్తుంది
 Back	వెనుకకు
 Biggest first	పెద్దవి ముందు
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk దేనినీ తొలగించదు: అంశాన్ని Finder లో చూపించి మీరే తొలగించండి.
+Build output and dependencies	బిల్డ్ అవుట్‌పుట్ మరియు డిపెండెన్సీలు
 By name	పేరు ప్రకారం
 CAN BE FREED	ఖాళీ చేయవచ్చు
 CLONE	క్లోన్
 COMPARING	పోలిక
 COPIES	కాపీలు
+Caches	కాష్‌లు
 Caches, logs and leftovers that apps make again	యాప్‌లు మళ్లీ తయారుచేసే కాష్‌లు, లాగ్‌లు, మిగులు
+Change	మార్చు
 Chart depth	చార్ట్ లోతు
 Chart style	చార్ట్ శైలి
 Check the copies you want to remove	తీసివేయాలనుకునే కాపీలను టిక్ చేయండి
 Choose a folder to scan	స్కాన్ చేయడానికి ఫోల్డర్‌ను ఎంచుకోండి
+Choose a folder…	ఫోల్డర్ ఎంచుకోండి…
 Choose folders to compare	పోల్చడానికి ఫోల్డర్‌లను ఎంచుకోండి
 Clear	క్లియర్
 Click Open System Settings below.	కింద ఉన్న సిస్టమ్ సెట్టింగ్‌లను తెరువు క్లిక్ చేయండి.
@@ -1914,8 +2324,11 @@ Command-line tool	కమాండ్-లైన్ టూల్
 Compare again	మళ్లీ పోల్చు
 Comparing {n} files of the same size · {read} of {total}	ఒకే పరిమాణం ఉన్న {n} ఫైల్‌లను పోలుస్తోంది · {total}లో {read}
 Comparing…	పోలుస్తోంది…
+Copy path	పాత్ కాపీ చేయి
+Crash reports	క్రాష్ నివేదికలు
 Created	సృష్టించినది
 DISKS	డిస్క్‌లు
+Days unchanged	మార్పు లేని రోజులు
 Device	పరికరం
 Dimensions	కొలతలు
 Disks	డిస్క్‌లు
@@ -1932,6 +2345,7 @@ Folder menu	ఫోల్డర్ మెనూ
 Folders…	ఫోల్డర్‌లు…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	GNU AGPL 3.0 కింద ఉచిత సాఫ్ట్‌వేర్, ఎటువంటి హామీ లేకుండా పంపిణీ చేయబడుతుంది. ముఖ్యమైన ఫైళ్లను తొలగించే ముందు బ్యాకప్ తీసుకోండి.
 Free space	ఖాళీ స్థలం
+Free up space	స్థలాన్ని ఖాళీ చేయండి
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	GPU-రెండర్ చేసిన, యాంటీ-అలియాస్డ్ భాగాలు (చాలా పాత GPUలలో ఆఫ్ చేయండి)
 Give Bloodisk Full Disk Access	Bloodiskకు పూర్తి డిస్క్ యాక్సెస్ ఇవ్వండి
 Hidden space	దాగి ఉన్న స్థలం
@@ -1943,17 +2357,24 @@ Keep	ఉంచు
 Language	భాష
 Library	లైబ్రరీ
 Listing files · {files} files · {size}	ఫైల్‌లను జాబితా చేస్తోంది · {files} ఫైల్‌లు · {size}
+Logs	లాగ్‌లు
 Looking for files with the same content…	ఒకే కంటెంట్ ఉన్న ఫైల్‌ల కోసం వెతుకుతోంది…
+Looking for what can be cleaned…	శుభ్రం చేయగలవాటి కోసం వెతుకుతోంది…
+Made again when you build or install the project	ప్రాజెక్ట్‌ను బిల్డ్ లేదా ఇన్‌స్టాల్ చేసినప్పుడు మళ్లీ తయారవుతుంది
 Most copies first	ఎక్కువ కాపీలు ముందు
 Move to Trash	ట్రాష్‌కు తరలించు
+No caches, logs or leftovers that Bloodisk knows of.	Bloodiskకి తెలిసిన కాష్‌లు, లాగ్‌లు లేదా మిగులు ఏవీ లేవు.
 No disks found	డిస్క్‌లు ఏవీ కనుగొనబడలేదు
 No duplicates found	డూప్లికేట్‌లు ఏవీ కనుగొనబడలేదు
 Not available in development builds	డెవలప్‌మెంట్ బిల్డ్‌లలో అందుబాటులో లేదు
+Nothing matches the filters	ఫిల్టర్‌లకు ఏదీ సరిపోలలేదు
 Nothing matches the search	శోధనకు ఏదీ సరిపోలలేదు
+Nothing to clean here	ఇక్కడ శుభ్రం చేయడానికి ఏమీ లేదు
 Open	తెరువు
 Open System Settings	సిస్టమ్ సెట్టింగ్‌లను తెరువు
 Other	ఇతర
 Otherwise keep	లేకపోతే ఉంచు
+Path copied	పాత్ కాపీ చేయబడింది
 Photo	ఫోటో
 Photos	ఫోటోలు
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	ఫోటోలు, RAW ఫైల్‌లు, వీడియోలకు ప్రివ్యూ కనిపిస్తుంది. ప్రతి కాపీ దాని స్థానంతో పాటు జాబితాలో ఉంటుంది.
@@ -1964,10 +2385,14 @@ Plops, crunches and a little fanfare	ప్లాప్‌లు, క్రం�
 RAW photo	RAW ఫోటో
 Read the license	లైసెన్స్ చదవండి
 Ready when you are.	మీరు సిద్ధమైనప్పుడు ప్రారంభించండి.
+Records apps keep of what they did	యాప్‌లు చేసిన పనుల రికార్డులు
 Remove	తీసివేయి
 Rescan	మళ్లీ స్కాన్ చేయి
 Reveal in Finder	Finderలో చూపించు
 Rings (sunburst) or nested boxes (treemap)	వలయాలు (సన్‌బర్స్ట్) లేదా అంతర్గత పెట్టెలు (ట్రీమ్యాప్)
+Saved when an app quit unexpectedly	యాప్ అనుకోకుండా మూసుకున్నప్పుడు సేవ్ అయినవి
+Scan	స్కాన్
+Scan again	మళ్లీ స్కాన్ చేయి
 Scan without it	ఇది లేకుండా స్కాన్ చేయి
 Scanning	స్కాన్ అవుతోంది
 Scanning…	స్కాన్ అవుతోంది…
@@ -1975,6 +2400,7 @@ Search names and folders	పేర్లు, ఫోల్డర్‌లను �
 See what's using your disk space, and clean it up safely.	మీ డిస్క్ స్థలాన్ని ఏవి ఉపయోగిస్తున్నాయో చూడండి, సురక్షితంగా శుభ్రం చేయండి.
 Settings	సెట్టింగ్‌లు
 Shader effects	షేడర్ ప్రభావాలు
+Show in the chart	చార్ట్‌లో చూపించు
 Sound effects	ధ్వని ప్రభావాలు
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	డిస్క్‌లో వాడుకలో ఉన్నా, స్కాన్ చదవగలిగిన ఫైళ్లలో లేని స్థలం. దీన్ని ఇక్కడి నుండి తెరవడం లేదా తొలగించడం సాధ్యం కాదు.
 Stop	ఆపు
@@ -1985,6 +2411,7 @@ TOOLS	టూల్స్
 Taken	తీసినది
 The places changed: compare again to update the results.	స్థానాలు మారాయి: ఫలితాలను అప్‌డేట్ చేయడానికి మళ్లీ పోల్చండి.
 This reminder shows before every scan until Full Disk Access is on.	పూర్తి డిస్క్ యాక్సెస్ ఆన్ అయ్యే వరకు ప్రతి స్కాన్‌కు ముందు ఈ రిమైండర్ కనిపిస్తుంది.
+Trash	ట్రాష్
 Treemap	ట్రీమ్యాప్
 Unreadable folders and file system data	చదవలేని ఫోల్డర్లు మరియు ఫైల్ సిస్టమ్ డేటా
 Update the chart when files change on disk	డిస్క్‌లో ఫైల్‌లు మారినప్పుడు చార్ట్‌ను అప్‌డేట్ చేయి
@@ -1992,17 +2419,22 @@ Video	వీడియో
 Videos	వీడియోలు
 View	చూడండి
 Watch for changes	మార్పులను గమనించు
+What can be cleaned shows up here when the scan is done.	స్కాన్ పూర్తయ్యాక శుభ్రం చేయగలవి ఇక్కడ కనిపిస్తాయి.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	ఇది లేకపోతే, స్కాన్ చేరుకునే ప్రతి రక్షిత ఫోల్డర్‌కు (Desktop, Documents, Downloads లేదా ఇతర యాప్‌ల డేటా వంటివి) macOS మళ్లీ అనుమతి అడుగుతుంది. ఇది ఉంటే, Bloodisk మొత్తం డిస్క్‌ను ఒకేసారి చూస్తుంది.
+check first	తనిఖీ చేయండి
 clone: frees no space	క్లోన్: స్థలం ఖాళీ కాదు
 no access	యాక్సెస్ లేదు
 no copy kept	ఏ కాపీ ఉంచబడలేదు
 of {size} in extra copies	అదనపు కాపీల {size}లో
 protected by a rule	నియమం ద్వారా రక్షించబడింది
+scanning · {files} files	స్కాన్ అవుతోంది · {files} ఫైల్‌లు
 startup disk	స్టార్టప్ డిస్క్
 the newest copy	అత్యంత కొత్త కాపీ
 the oldest copy	అత్యంత పాత కాపీ
 the shortest path	అతి చిన్న పాత్
+unchanged for {n} days	{n} రోజులుగా మారలేదు
 volume	వాల్యూమ్
+{count} items	{count} అంశాలు
 {count} more items…	మరో {count} అంశాలు…
 {count} smaller files	{count} చిన్న ఫైల్‌లు
 {count} smaller items	{count} చిన్న అంశాలు
@@ -2014,6 +2446,8 @@ volume	వాల్యూమ్
 {n} copies selected	{n} కాపీలు ఎంచుకోబడ్డాయి
 {n} files would lose every copy	{n} ఫైల్‌లు ప్రతి కాపీని కోల్పోతాయి
 {rings} rings — fewer is faster on old machines	{rings} రింగులు — పాత మెషీన్లలో తక్కువ రింగులు అంటే ఎక్కువ వేగం
+{size} can be freed on {place}	{place}లో {size} ఖాళీ చేయవచ్చు
+{size} can be freed · {count} items	{size} ఖాళీ చేయవచ్చు · {count} అంశాలు
 {size} each	ఒక్కొక్కటి {size}
 {size} free	{size} ఖాళీ
 {size} used	{size} ఉపయోగంలో
@@ -2029,8 +2463,10 @@ Add rule	Kural ekle
 Add the places to compare.	Karşılaştırılacak konumları ekleyin.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder'da bir klasöre sağ tıkladığınızda Hızlı Eylemler'e “Bloodisk ile tara” ekler
 All	Tümü
+Already in the Trash, waiting to be emptied	Zaten Çöp Kutusu'nda, boşaltılmayı bekliyor
 Always keep	Her zaman tut
 Appearance, sounds and behaviour.	Görünüm, sesler ve davranış.
+Apps download or make these again when they need them	Uygulamalar gerektiğinde bunları yeniden indirir veya oluşturur
 Audio	Ses
 Auto-select	Otomatik seç
 Automatic	Otomatik
@@ -2038,16 +2474,21 @@ Automatic ({language})	Otomatik ({language})
 Automatic follows your system language	Otomatik, sistem dilinizi izler
 Back	Geri
 Biggest first	Önce en büyükler
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk hiçbir şeyi silmez: bir öğeyi kendiniz kaldırmak için Finder'da gösterin.
+Build output and dependencies	Derleme çıktıları ve bağımlılıklar
 By name	Ada göre
 CAN BE FREED	BOŞALTILABİLİR
 CLONE	KLON
 COMPARING	KARŞILAŞTIRILAN
 COPIES	KOPYALAR
+Caches	Önbellekler
 Caches, logs and leftovers that apps make again	Uygulamaların yeniden oluşturduğu önbellekler, günlükler ve artıklar
+Change	Değiştir
 Chart depth	Grafik derinliği
 Chart style	Grafik stili
 Check the copies you want to remove	Kaldırmak istediğiniz kopyaları işaretleyin
 Choose a folder to scan	Taranacak klasörü seçin
+Choose a folder…	Bir klasör seç…
 Choose folders to compare	Karşılaştırılacak klasörleri seçin
 Clear	Temizle
 Click Open System Settings below.	Aşağıdaki Sistem Ayarları'nı Aç düğmesine tıklayın.
@@ -2056,8 +2497,11 @@ Command-line tool	Komut satırı aracı
 Compare again	Yeniden karşılaştır
 Comparing {n} files of the same size · {read} of {total}	Aynı boyuttaki {n} dosya karşılaştırılıyor · {read} / {total}
 Comparing…	Karşılaştırılıyor…
+Copy path	Yolu kopyala
+Crash reports	Çökme raporları
 Created	Oluşturulma
 DISKS	DİSKLER
+Days unchanged	Değişmeden geçen gün
 Device	Cihaz
 Dimensions	Boyutlar
 Disks	Diskler
@@ -2074,6 +2518,7 @@ Folder menu	Klasör menüsü
 Folders…	Klasörler…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	GNU AGPL 3.0 lisanslı özgür yazılımdır ve garantisiz dağıtılır. Önemli dosyaları silmeden önce yedekleyin.
 Free space	Boş alan
+Free up space	Yer aç
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	GPU ile işlenen, yumuşatılmış dilimler (çok eski GPU’larda kapatın)
 Give Bloodisk Full Disk Access	Bloodisk'e Tam Disk Erişimi verin
 Hidden space	Gizli alan
@@ -2085,17 +2530,24 @@ Keep	Tut
 Language	Dil
 Library	Arşiv
 Listing files · {files} files · {size}	Dosyalar listeleniyor · {files} dosya · {size}
+Logs	Günlükler
 Looking for files with the same content…	Aynı içeriğe sahip dosyalar aranıyor…
+Looking for what can be cleaned…	Temizlenebilecekler aranıyor…
+Made again when you build or install the project	Projeyi derlediğinde veya kurduğunda yeniden oluşur
 Most copies first	Önce en çok kopyalılar
 Move to Trash	Çöp Kutusu’na taşı
+No caches, logs or leftovers that Bloodisk knows of.	Bloodisk'in bildiği önbellek, günlük veya artık yok.
 No disks found	Disk bulunamadı
 No duplicates found	Kopya bulunamadı
 Not available in development builds	Geliştirme sürümlerinde kullanılamaz
+Nothing matches the filters	Filtrelerle eşleşen bir şey yok
 Nothing matches the search	Aramayla eşleşen sonuç yok
+Nothing to clean here	Burada temizlenecek bir şey yok
 Open	Aç
 Open System Settings	Sistem Ayarları'nı Aç
 Other	Diğer
 Otherwise keep	Aksi halde tut
+Path copied	Yol kopyalandı
 Photo	Fotoğraf
 Photos	Fotoğraflar
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Fotoğraflar, RAW dosyaları ve videolar önizlemeyle gösterilir. Her kopya bulunduğu konumla listelenir.
@@ -2106,10 +2558,14 @@ Plops, crunches and a little fanfare	Pıt pıtlar, çıtırtılar ve küçük bi
 RAW photo	RAW fotoğraf
 Read the license	Lisansı oku
 Ready when you are.	Hazır olduğunuzda başlayabilirsiniz.
+Records apps keep of what they did	Uygulamaların yaptıklarının kayıtları
 Remove	Kaldır
 Rescan	Yeniden tara
 Reveal in Finder	Finder’da göster
 Rings (sunburst) or nested boxes (treemap)	Halkalar (sunburst) veya iç içe kutular (treemap)
+Saved when an app quit unexpectedly	Bir uygulama beklenmedik şekilde kapandığında kaydedildi
+Scan	Tara
+Scan again	Yeniden tara
 Scan without it	Onsuz tara
 Scanning	Taranıyor
 Scanning…	Taranıyor…
@@ -2117,6 +2573,7 @@ Search names and folders	Adlarda ve klasörlerde ara
 See what's using your disk space, and clean it up safely.	Diskinizde yer kaplayanları görün ve güvenle temizleyin.
 Settings	Ayarlar
 Shader effects	Gölgelendirici efektleri
+Show in the chart	Grafikte göster
 Sound effects	Ses efektleri
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Diskte kullanılan, ancak taramanın okuyabildiği dosyalarda bulunmayan alan. Buradan açılamaz veya silinemez.
 Stop	Durdur
@@ -2127,6 +2584,7 @@ TOOLS	ARAÇLAR
 Taken	Çekim
 The places changed: compare again to update the results.	Konumlar değişti: sonuçları güncellemek için yeniden karşılaştırın.
 This reminder shows before every scan until Full Disk Access is on.	Bu hatırlatma, Tam Disk Erişimi açılana kadar her taramadan önce görünür.
+Trash	Çöp Kutusu
 Treemap	Treemap
 Unreadable folders and file system data	Okunamayan klasörler ve dosya sistemi verileri
 Update the chart when files change on disk	Diskteki dosyalar değiştiğinde grafiği güncelle
@@ -2134,17 +2592,22 @@ Video	Video
 Videos	Videolar
 View	Görüntüle
 Watch for changes	Değişiklikleri izle
+What can be cleaned shows up here when the scan is done.	Temizlenebilecekler tarama bitince burada görünür.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Bu olmadan macOS, taramanın ulaştığı her korumalı klasör için yeniden izin ister: Masaüstü, Belgeler, İndirilenler veya diğer uygulamaların verileri gibi. Bununla Bloodisk tüm diski tek seferde görür.
+check first	kontrol et
 clone: frees no space	klon: alan boşaltmaz
 no access	erişim yok
 no copy kept	hiçbir kopya tutulmuyor
 of {size} in extra copies	fazla kopyalardaki {size} içinden
 protected by a rule	bir kuralla korunuyor
+scanning · {files} files	taranıyor · {files} dosya
 startup disk	başlangıç diski
 the newest copy	en yeni kopyayı
 the oldest copy	en eski kopyayı
 the shortest path	en kısa yolu
+unchanged for {n} days	{n} gündür değişmedi
 volume	birim
+{count} items	{count} öge
 {count} more items…	{count} öğe daha…
 {count} smaller files	{count} küçük dosya
 {count} smaller items	{count} küçük öğe
@@ -2156,6 +2619,8 @@ volume	birim
 {n} copies selected	{n} kopya seçildi
 {n} files would lose every copy	{n} dosyanın tüm kopyaları gider
 {rings} rings — fewer is faster on old machines	{rings} halka — eski makinelerde az olan daha hızlıdır
+{size} can be freed on {place}	{place} üzerinde {size} boşaltılabilir
+{size} can be freed · {count} items	{size} boşaltılabilir · {count} öge
 {size} each	her biri {size}
 {size} free	{size} boş
 {size} used	{size} dolu
@@ -2171,8 +2636,10 @@ Add rule	விதி சேர்
 Add the places to compare.	ஒப்பிட வேண்டிய இடங்களைச் சேர்க்கவும்.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder-இல் கோப்புறையை வலது கிளிக் செய்யும்போது Quick Actions-இல் “Bloodisk மூலம் ஸ்கேன் செய்” சேர்க்கும்
 All	அனைத்தும்
+Already in the Trash, waiting to be emptied	ஏற்கனவே குப்பைத்தொட்டியில், காலியாக்கக் காத்திருக்கிறது
 Always keep	எப்போதும் வை
 Appearance, sounds and behaviour.	தோற்றம், ஒலிகள் மற்றும் நடத்தை.
+Apps download or make these again when they need them	தேவைப்படும்போது ஆப்ஸ் இவற்றை மீண்டும் பதிவிறக்கும் அல்லது உருவாக்கும்
 Audio	ஆடியோ
 Auto-select	தானியங்கு தேர்வு
 Automatic	தானியங்கு
@@ -2180,16 +2647,21 @@ Automatic ({language})	தானியங்கு ({language})
 Automatic follows your system language	தானியங்கு உங்கள் கணினி மொழியைப் பின்பற்றும்
 Back	பின்செல்
 Biggest first	பெரியவை முதலில்
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk எதையும் நீக்காது: உருப்படியை Finder இல் காட்டி நீங்களே அகற்றுங்கள்.
+Build output and dependencies	பில்ட் வெளியீடும் சார்புகளும்
 By name	பெயர்படி
 CAN BE FREED	விடுவிக்கலாம்
 CLONE	குளோன்
 COMPARING	ஒப்பீடு
 COPIES	நகல்கள்
+Caches	தற்காலிகச் சேமிப்புகள்
 Caches, logs and leftovers that apps make again	ஆப்ஸ் மீண்டும் உருவாக்கும் தற்காலிகச் சேமிப்பு, பதிவுகள், மீதங்கள்
+Change	மாற்று
 Chart depth	வரைபட ஆழம்
 Chart style	வரைபட பாணி
 Check the copies you want to remove	அகற்ற வேண்டிய நகல்களைத் தேர்வுசெய்யவும்
 Choose a folder to scan	ஸ்கேன் செய்ய ஒரு கோப்புறையைத் தேர்வுசெய்யவும்
+Choose a folder…	கோப்புறையைத் தேர்ந்தெடு…
 Choose folders to compare	ஒப்பிட கோப்புறைகளைத் தேர்வுசெய்யவும்
 Clear	அழி
 Click Open System Settings below.	கீழே உள்ள சிஸ்டம் அமைப்புகளைத் திற என்பதைக் கிளிக் செய்யுங்கள்.
@@ -2198,8 +2670,11 @@ Command-line tool	கட்டளை வரி கருவி
 Compare again	மீண்டும் ஒப்பிடு
 Comparing {n} files of the same size · {read} of {total}	ஒரே அளவுள்ள {n} கோப்புகளை ஒப்பிடுகிறது · {total}-இல் {read}
 Comparing…	ஒப்பிடுகிறது…
+Copy path	பாதையை நகலெடு
+Crash reports	செயலிழப்பு அறிக்கைகள்
 Created	உருவாக்கப்பட்டது
 DISKS	வட்டுகள்
+Days unchanged	மாறாத நாட்கள்
 Device	சாதனம்
 Dimensions	பரிமாணங்கள்
 Disks	வட்டுகள்
@@ -2216,6 +2691,7 @@ Folder menu	கோப்புறை மெனு
 Folders…	கோப்புறைகள்…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	GNU AGPL 3.0 உரிமத்தின் கீழ் உள்ள கட்டற்ற மென்பொருள், உத்தரவாதமின்றி விநியோகிக்கப்படுகிறது. முக்கியமான கோப்புகளை நீக்கும் முன் அவற்றுக்குக் காப்புப்பிரதி எடுக்கவும்.
 Free space	காலி இடம்
+Free up space	இடத்தை விடுவி
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	GPU-வில் வரையப்பட்ட, மென்மையான விளிம்புப் பகுதிகள் (மிகப் பழைய GPU-களில் அணைக்கவும்)
 Give Bloodisk Full Disk Access	Bloodisk-க்கு முழு வட்டு அணுகல் கொடுங்கள்
 Hidden space	மறைந்த இடம்
@@ -2227,17 +2703,24 @@ Keep	வை
 Language	மொழி
 Library	நூலகம்
 Listing files · {files} files · {size}	கோப்புகளைப் பட்டியலிடுகிறது · {files} கோப்புகள் · {size}
+Logs	பதிவுகள்
 Looking for files with the same content…	ஒரே உள்ளடக்கம் கொண்ட கோப்புகளைத் தேடுகிறது…
+Looking for what can be cleaned…	சுத்தம் செய்யக்கூடியவற்றைத் தேடுகிறது…
+Made again when you build or install the project	திட்டத்தை பில்ட் அல்லது நிறுவும்போது மீண்டும் உருவாகும்
 Most copies first	அதிக நகல்கள் முதலில்
 Move to Trash	குப்பைக்கு நகர்த்து
+No caches, logs or leftovers that Bloodisk knows of.	Bloodisk அறிந்த தற்காலிகச் சேமிப்பு, பதிவு அல்லது மீதம் எதுவும் இல்லை.
 No disks found	வட்டுகள் எதுவும் இல்லை
 No duplicates found	நகல் கோப்புகள் எதுவும் இல்லை
 Not available in development builds	மேம்பாட்டு பில்டுகளில் கிடைக்காது
+Nothing matches the filters	வடிப்பான்களுடன் எதுவும் பொருந்தவில்லை
 Nothing matches the search	தேடலுக்குப் பொருந்துவது எதுவும் இல்லை
+Nothing to clean here	இங்கே சுத்தம் செய்ய எதுவும் இல்லை
 Open	திற
 Open System Settings	சிஸ்டம் அமைப்புகளைத் திற
 Other	பிற
 Otherwise keep	இல்லையெனில் வை
+Path copied	பாதை நகலெடுக்கப்பட்டது
 Photo	படம்
 Photos	படங்கள்
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	படங்கள், RAW கோப்புகள், வீடியோக்களுக்கு முன்னோட்டம் காட்டப்படும். ஒவ்வொரு நகலும் அதன் இருப்பிடத்துடன் பட்டியலிடப்படும்.
@@ -2248,10 +2731,14 @@ Plops, crunches and a little fanfare	ப்ளாப், க்ரஞ்ச் �
 RAW photo	RAW படம்
 Read the license	உரிமத்தைப் படிக்கவும்
 Ready when you are.	நீங்கள் தயாரானதும் தொடங்கலாம்.
+Records apps keep of what they did	ஆப்ஸ் செய்தவற்றின் பதிவுகள்
 Remove	அகற்று
 Rescan	மீண்டும் ஸ்கேன் செய்
 Reveal in Finder	Finder-இல் காட்டு
 Rings (sunburst) or nested boxes (treemap)	வளையங்கள் (சன்பர்ஸ்ட்) அல்லது உள்ளமைந்த பெட்டிகள் (ட்ரீமேப்)
+Saved when an app quit unexpectedly	ஒரு ஆப் எதிர்பாராமல் மூடியபோது சேமிக்கப்பட்டவை
+Scan	ஸ்கேன்
+Scan again	மீண்டும் ஸ்கேன் செய்
 Scan without it	இது இல்லாமல் ஸ்கேன் செய்
 Scanning	ஸ்கேன் செய்கிறது
 Scanning…	ஸ்கேன் செய்கிறது…
@@ -2259,6 +2746,7 @@ Search names and folders	பெயர்கள், கோப்புறைக�
 See what's using your disk space, and clean it up safely.	உங்கள் வட்டு இடத்தை எது பயன்படுத்துகிறது என்பதைப் பார்த்து, பாதுகாப்பாகச் சுத்தம் செய்யுங்கள்.
 Settings	அமைப்புகள்
 Shader effects	ஷேடர் விளைவுகள்
+Show in the chart	விளக்கப்படத்தில் காட்டு
 Sound effects	ஒலி விளைவுகள்
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	வட்டில் பயன்பாட்டில் உள்ள, ஆனால் ஸ்கேன் படிக்க முடிந்த கோப்புகளில் இல்லாத இடம். இதை இங்கிருந்து திறக்கவோ நீக்கவோ முடியாது.
 Stop	நிறுத்து
@@ -2269,6 +2757,7 @@ TOOLS	கருவிகள்
 Taken	எடுக்கப்பட்டது
 The places changed: compare again to update the results.	இடங்கள் மாறியுள்ளன: முடிவுகளைப் புதுப்பிக்க மீண்டும் ஒப்பிடவும்.
 This reminder shows before every scan until Full Disk Access is on.	முழு வட்டு அணுகல் இயக்கப்படும் வரை ஒவ்வொரு ஸ்கேனுக்கும் முன் இந்த நினைவூட்டல் தோன்றும்.
+Trash	குப்பைத்தொட்டி
 Treemap	ட்ரீமேப்
 Unreadable folders and file system data	படிக்க முடியாத கோப்புறைகளும் கோப்பு முறைமைத் தரவும்
 Update the chart when files change on disk	வட்டில் கோப்புகள் மாறும்போது வரைபடத்தைப் புதுப்பி
@@ -2276,17 +2765,22 @@ Video	வீடியோ
 Videos	வீடியோக்கள்
 View	பார்
 Watch for changes	மாற்றங்களைக் கண்காணி
+What can be cleaned shows up here when the scan is done.	ஸ்கேன் முடிந்ததும் சுத்தம் செய்யக்கூடியவை இங்கே தோன்றும்.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	இது இல்லையென்றால், ஸ்கேன் அடையும் ஒவ்வொரு பாதுகாக்கப்பட்ட கோப்புறைக்கும் (Desktop, Documents, Downloads அல்லது பிற ஆப்களின் தரவு போன்றவை) macOS மீண்டும் அனுமதி கேட்கும். இது இருந்தால், Bloodisk முழு வட்டையும் ஒரே முறையில் பார்க்கும்.
+check first	சரிபார்க்கவும்
 clone: frees no space	குளோன்: இடம் எதுவும் விடுவிக்காது
 no access	அணுகல் இல்லை
 no copy kept	எந்த நகலும் வைக்கப்படவில்லை
 of {size} in extra copies	கூடுதல் நகல்களின் {size}-இல்
 protected by a rule	ஒரு விதியால் பாதுகாக்கப்பட்டது
+scanning · {files} files	ஸ்கேன் செய்கிறது · {files} கோப்புகள்
 startup disk	தொடக்க வட்டு
 the newest copy	மிகப் புதிய நகல்
 the oldest copy	மிகப் பழைய நகல்
 the shortest path	மிகக் குறுகிய பாதை
+unchanged for {n} days	{n} நாட்களாக மாறவில்லை
 volume	தொகுதி
+{count} items	{count} உருப்படிகள்
 {count} more items…	மேலும் {count} உருப்படிகள்…
 {count} smaller files	{count} சிறிய கோப்புகள்
 {count} smaller items	{count} சிறிய உருப்படிகள்
@@ -2298,6 +2792,8 @@ volume	தொகுதி
 {n} copies selected	{n} நகல்கள் தேர்வுசெய்யப்பட்டன
 {n} files would lose every copy	{n} கோப்புகள் எல்லா நகல்களையும் இழக்கும்
 {rings} rings — fewer is faster on old machines	{rings} வளையங்கள் — பழைய இயந்திரங்களில் குறைவானது வேகமானது
+{size} can be freed on {place}	{place} இல் {size} விடுவிக்கலாம்
+{size} can be freed · {count} items	{size} விடுவிக்கலாம் · {count} உருப்படிகள்
 {size} each	ஒவ்வொன்றும் {size}
 {size} free	{size} காலி
 {size} used	{size} பயன்பாட்டில்
@@ -2313,8 +2809,10 @@ Add rule	Thêm quy tắc
 Add the places to compare.	Thêm các vị trí cần so sánh.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Thêm “Quét bằng Bloodisk” vào Tác vụ nhanh khi bạn bấm chuột phải vào thư mục trong Finder
 All	Tất cả
+Already in the Trash, waiting to be emptied	Đã ở trong Thùng rác, đang chờ dọn
 Always keep	Luôn giữ
 Appearance, sounds and behaviour.	Giao diện, âm thanh và hành vi.
+Apps download or make these again when they need them	Ứng dụng tải về hoặc tạo lại khi cần
 Audio	Âm thanh
 Auto-select	Tự chọn
 Automatic	Tự động
@@ -2322,16 +2820,21 @@ Automatic ({language})	Tự động ({language})
 Automatic follows your system language	Tự động sẽ theo ngôn ngữ hệ thống
 Back	Quay lại
 Biggest first	Lớn nhất trước
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk không xóa gì cả: hãy hiện mục trong Finder để tự xóa.
+Build output and dependencies	Kết quả biên dịch và thư viện phụ thuộc
 By name	Theo tên
 CAN BE FREED	CÓ THỂ GIẢI PHÓNG
 CLONE	CLONE
 COMPARING	ĐANG SO SÁNH
 COPIES	BẢN SAO
+Caches	Bộ nhớ đệm
 Caches, logs and leftovers that apps make again	Bộ nhớ đệm, nhật ký và phần thừa mà ứng dụng tự tạo lại
+Change	Đổi
 Chart depth	Độ sâu biểu đồ
 Chart style	Kiểu biểu đồ
 Check the copies you want to remove	Đánh dấu các bản sao bạn muốn xóa
 Choose a folder to scan	Chọn thư mục để quét
+Choose a folder…	Chọn thư mục…
 Choose folders to compare	Chọn thư mục để so sánh
 Clear	Làm trống
 Click Open System Settings below.	Bấm Mở Cài đặt hệ thống bên dưới.
@@ -2340,8 +2843,11 @@ Command-line tool	Công cụ dòng lệnh
 Compare again	So sánh lại
 Comparing {n} files of the same size · {read} of {total}	Đang so sánh {n} tệp cùng kích thước · {read} / {total}
 Comparing…	Đang so sánh…
+Copy path	Sao chép đường dẫn
+Crash reports	Báo cáo sự cố
 Created	Ngày tạo
 DISKS	Ổ ĐĨA
+Days unchanged	Số ngày không đổi
 Device	Thiết bị
 Dimensions	Kích thước
 Disks	Ổ đĩa
@@ -2358,6 +2864,7 @@ Folder menu	Menu thư mục
 Folders…	Thư mục…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	Phần mềm tự do theo giấy phép GNU AGPL 3.0, được phân phối không kèm bảo đảm. Hãy sao lưu các tệp quan trọng trước khi xóa.
 Free space	Dung lượng trống
+Free up space	Giải phóng dung lượng
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	Các lát được GPU dựng hình, khử răng cưa (tắt trên GPU rất cũ)
 Give Bloodisk Full Disk Access	Cấp cho Bloodisk quyền Truy cập toàn bộ ổ đĩa
 Hidden space	Dung lượng ẩn
@@ -2369,17 +2876,24 @@ Keep	Giữ
 Language	Ngôn ngữ
 Library	Thư viện
 Listing files · {files} files · {size}	Đang liệt kê tệp · {files} tệp · {size}
+Logs	Nhật ký
 Looking for files with the same content…	Đang tìm tệp có cùng nội dung…
+Looking for what can be cleaned…	Đang tìm những gì có thể dọn…
+Made again when you build or install the project	Được tạo lại khi bạn biên dịch hoặc cài đặt dự án
 Most copies first	Nhiều bản sao nhất trước
 Move to Trash	Chuyển vào Thùng rác
+No caches, logs or leftovers that Bloodisk knows of.	Không có bộ nhớ đệm, nhật ký hay phần thừa nào mà Bloodisk biết.
 No disks found	Không tìm thấy ổ đĩa
 No duplicates found	Không tìm thấy trùng lặp
 Not available in development builds	Không khả dụng trong bản dựng phát triển
+Nothing matches the filters	Không có mục nào khớp bộ lọc
 Nothing matches the search	Không có kết quả phù hợp
+Nothing to clean here	Không có gì để dọn ở đây
 Open	Mở
 Open System Settings	Mở Cài đặt hệ thống
 Other	Khác
 Otherwise keep	Nếu không thì giữ
+Path copied	Đã sao chép đường dẫn
 Photo	Ảnh
 Photos	Ảnh
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Ảnh, tệp RAW và video có bản xem trước. Mỗi bản sao được liệt kê kèm vị trí của nó.
@@ -2390,10 +2904,14 @@ Plops, crunches and a little fanfare	Tiếng tõm, tiếng rắc và một chút
 RAW photo	Ảnh RAW
 Read the license	Đọc giấy phép
 Ready when you are.	Sẵn sàng khi bạn muốn.
+Records apps keep of what they did	Bản ghi những gì ứng dụng đã làm
 Remove	Xóa
 Rescan	Quét lại
 Reveal in Finder	Hiện trong Finder
 Rings (sunburst) or nested boxes (treemap)	Vòng tròn (sunburst) hoặc ô lồng nhau (treemap)
+Saved when an app quit unexpectedly	Được lưu khi một ứng dụng thoát bất ngờ
+Scan	Quét
+Scan again	Quét lại
 Scan without it	Quét mà không cần
 Scanning	Đang quét
 Scanning…	Đang quét…
@@ -2401,6 +2919,7 @@ Search names and folders	Tìm tên và thư mục
 See what's using your disk space, and clean it up safely.	Xem thứ gì đang chiếm dung lượng ổ đĩa và dọn dẹp an toàn.
 Settings	Cài đặt
 Shader effects	Hiệu ứng shader
+Show in the chart	Hiện trong biểu đồ
 Sound effects	Hiệu ứng âm thanh
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Dung lượng đang dùng trên ổ đĩa nhưng không nằm trong các tệp mà quá trình quét đọc được. Không thể mở hoặc xóa từ đây.
 Stop	Dừng
@@ -2411,6 +2930,7 @@ TOOLS	CÔNG CỤ
 Taken	Ngày chụp
 The places changed: compare again to update the results.	Các vị trí đã thay đổi: hãy so sánh lại để cập nhật kết quả.
 This reminder shows before every scan until Full Disk Access is on.	Lời nhắc này hiện trước mỗi lần quét cho đến khi bật Truy cập toàn bộ ổ đĩa.
+Trash	Thùng rác
 Treemap	Treemap
 Unreadable folders and file system data	Thư mục không đọc được và dữ liệu hệ thống tệp
 Update the chart when files change on disk	Cập nhật biểu đồ khi tệp trên ổ đĩa thay đổi
@@ -2418,17 +2938,22 @@ Video	Video
 Videos	Video
 View	Xem
 Watch for changes	Theo dõi thay đổi
+What can be cleaned shows up here when the scan is done.	Những gì có thể dọn sẽ hiện ở đây khi quét xong.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Nếu không có quyền này, macOS sẽ hỏi lại cho từng thư mục được bảo vệ mà quá trình quét đi tới, như Màn hình nền, Tài liệu, Tải về hay dữ liệu của ứng dụng khác. Có quyền này, Bloodisk thấy toàn bộ ổ đĩa một lần.
+check first	cần kiểm tra
 clone: frees no space	clone: không giải phóng dung lượng
 no access	không có quyền truy cập
 no copy kept	không giữ bản sao nào
 of {size} in extra copies	trên {size} bản sao thừa
 protected by a rule	được bảo vệ bởi quy tắc
+scanning · {files} files	đang quét · {files} tệp
 startup disk	ổ đĩa khởi động
 the newest copy	bản sao mới nhất
 the oldest copy	bản sao cũ nhất
 the shortest path	đường dẫn ngắn nhất
+unchanged for {n} days	không thay đổi trong {n} ngày
 volume	ổ đĩa
+{count} items	{count} mục
 {count} more items…	Còn {count} mục nữa…
 {count} smaller files	{count} tệp nhỏ hơn
 {count} smaller items	{count} mục nhỏ hơn
@@ -2440,6 +2965,8 @@ volume	ổ đĩa
 {n} copies selected	Đã chọn {n} bản sao
 {n} files would lose every copy	{n} tệp sẽ mất mọi bản sao
 {rings} rings — fewer is faster on old machines	{rings} vòng — càng ít càng nhanh trên máy cũ
+{size} can be freed on {place}	Có thể giải phóng {size} trên {place}
+{size} can be freed · {count} items	Có thể giải phóng {size} · {count} mục
 {size} each	mỗi bản {size}
 {size} free	Còn trống {size}
 {size} used	Đã dùng {size}
@@ -2455,8 +2982,10 @@ Add rule	규칙 추가
 Add the places to compare.	비교할 위치를 추가하세요.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder에서 폴더를 오른쪽 클릭할 때 빠른 동작에 “Bloodisk로 스캔”을(를) 추가합니다
 All	전체
+Already in the Trash, waiting to be emptied	이미 휴지통에 있으며 비우기를 기다리는 중
 Always keep	항상 유지
 Appearance, sounds and behaviour.	모양, 사운드 및 동작.
+Apps download or make these again when they need them	앱이 필요할 때 다시 다운로드하거나 만듭니다
 Audio	오디오
 Auto-select	자동 선택
 Automatic	자동
@@ -2464,16 +2993,21 @@ Automatic ({language})	자동({language})
 Automatic follows your system language	자동은 시스템 언어를 따릅니다
 Back	뒤로
 Biggest first	큰 항목부터
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk는 아무것도 삭제하지 않습니다. Finder에서 항목을 표시해 직접 삭제하세요.
+Build output and dependencies	빌드 결과물과 종속성
 By name	이름순
 CAN BE FREED	확보 가능
 CLONE	클론
 COMPARING	비교 대상
 COPIES	사본
+Caches	캐시
 Caches, logs and leftovers that apps make again	앱이 다시 만드는 캐시, 로그, 남은 파일
+Change	변경
 Chart depth	차트 깊이
 Chart style	차트 스타일
 Check the copies you want to remove	제거할 사본을 선택하세요
 Choose a folder to scan	스캔할 폴더 선택
+Choose a folder…	폴더 선택…
 Choose folders to compare	비교할 폴더 선택
 Clear	비우기
 Click Open System Settings below.	아래의 시스템 설정 열기를 클릭하세요.
@@ -2482,8 +3016,11 @@ Command-line tool	명령줄 도구
 Compare again	다시 비교
 Comparing {n} files of the same size · {read} of {total}	크기가 같은 파일 {n}개 비교 중 · {read} / {total}
 Comparing…	비교 중…
+Copy path	경로 복사
+Crash reports	충돌 보고서
 Created	생성일
 DISKS	디스크
+Days unchanged	변경 없는 일수
 Device	기기
 Dimensions	해상도
 Disks	디스크
@@ -2500,6 +3037,7 @@ Folder menu	폴더 메뉴
 Folders…	폴더…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	GNU AGPL 3.0에 따른 자유 소프트웨어로, 보증 없이 배포됩니다. 중요한 파일은 삭제하기 전에 백업하세요.
 Free space	여유 공간
+Free up space	공간 확보
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	GPU 렌더링, 안티앨리어싱 적용 조각(아주 오래된 GPU에서는 끄세요)
 Give Bloodisk Full Disk Access	Bloodisk에 전체 디스크 접근 권한 주기
 Hidden space	숨겨진 공간
@@ -2511,17 +3049,24 @@ Keep	유지
 Language	언어
 Library	라이브러리
 Listing files · {files} files · {size}	파일 목록 작성 중 · 파일 {files}개 · {size}
+Logs	로그
 Looking for files with the same content…	내용이 같은 파일을 찾는 중…
+Looking for what can be cleaned…	정리할 수 있는 항목을 찾는 중…
+Made again when you build or install the project	프로젝트를 빌드하거나 설치하면 다시 만들어집니다
 Most copies first	사본 많은 순
 Move to Trash	휴지통으로 이동
+No caches, logs or leftovers that Bloodisk knows of.	Bloodisk가 아는 캐시, 로그, 남은 파일이 없습니다.
 No disks found	디스크를 찾을 수 없음
 No duplicates found	중복 항목 없음
 Not available in development builds	개발 빌드에서는 사용할 수 없습니다
+Nothing matches the filters	필터와 일치하는 항목 없음
 Nothing matches the search	검색 결과 없음
+Nothing to clean here	여기에는 정리할 것이 없습니다
 Open	열기
 Open System Settings	시스템 설정 열기
 Other	기타
 Otherwise keep	그 외에는 유지
+Path copied	경로가 복사됨
 Photo	사진
 Photos	사진
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	사진, RAW 파일, 동영상은 미리 보기가 표시됩니다. 모든 사본이 저장 위치와 함께 나열됩니다.
@@ -2532,10 +3077,14 @@ Plops, crunches and a little fanfare	퐁, 와작, 그리고 작은 팡파르
 RAW photo	RAW 사진
 Read the license	라이선스 읽기
 Ready when you are.	준비되면 시작하세요.
+Records apps keep of what they did	앱이 한 일을 기록한 것
 Remove	제거
 Rescan	다시 스캔
 Reveal in Finder	Finder에서 보기
 Rings (sunburst) or nested boxes (treemap)	링(선버스트) 또는 중첩 상자(트리맵)
+Saved when an app quit unexpectedly	앱이 예기치 않게 종료되었을 때 저장된 파일
+Scan	스캔
+Scan again	다시 스캔
 Scan without it	권한 없이 스캔
 Scanning	스캔 중
 Scanning…	스캔 중…
@@ -2543,6 +3092,7 @@ Search names and folders	이름 및 폴더 검색
 See what's using your disk space, and clean it up safely.	디스크 공간을 무엇이 차지하는지 확인하고 안전하게 정리하세요.
 Settings	설정
 Shader effects	셰이더 효과
+Show in the chart	차트에서 보기
 Sound effects	효과음
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	디스크에서 사용 중이지만 스캔이 읽을 수 있었던 파일에는 들어 있지 않은 공간입니다. 여기에서 열거나 삭제할 수 없습니다.
 Stop	중지
@@ -2553,6 +3103,7 @@ TOOLS	도구
 Taken	촬영일
 The places changed: compare again to update the results.	위치가 변경되었습니다. 다시 비교하여 결과를 업데이트하세요.
 This reminder shows before every scan until Full Disk Access is on.	전체 디스크 접근 권한이 켜질 때까지 스캔할 때마다 이 안내가 표시됩니다.
+Trash	휴지통
 Treemap	트리맵
 Unreadable folders and file system data	읽을 수 없는 폴더 및 파일 시스템 데이터
 Update the chart when files change on disk	디스크의 파일이 바뀌면 차트 업데이트
@@ -2560,17 +3111,22 @@ Video	동영상
 Videos	동영상
 View	보기
 Watch for changes	변경 사항 감시
+What can be cleaned shows up here when the scan is done.	스캔이 끝나면 정리할 수 있는 항목이 여기에 표시됩니다.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	권한이 없으면 스캔이 보호된 폴더(데스크탑, 문서, 다운로드, 다른 앱의 데이터 등)에 닿을 때마다 macOS가 다시 묻습니다. 권한이 있으면 Bloodisk가 디스크 전체를 한 번에 봅니다.
+check first	확인 필요
 clone: frees no space	클론: 공간이 확보되지 않음
 no access	접근 권한 없음
 no copy kept	유지할 사본 없음
 of {size} in extra copies	추가 사본 {size} 중
 protected by a rule	규칙으로 보호됨
+scanning · {files} files	스캔 중 · 파일 {files}개
 startup disk	시동 디스크
 the newest copy	가장 최근 사본
 the oldest copy	가장 오래된 사본
 the shortest path	가장 짧은 경로
+unchanged for {n} days	{n}일 동안 변경 없음
 volume	볼륨
+{count} items	{count}개 항목
 {count} more items…	항목 {count}개 더…
 {count} smaller files	작은 파일 {count}개
 {count} smaller items	작은 항목 {count}개
@@ -2582,6 +3138,8 @@ volume	볼륨
 {n} copies selected	사본 {n}개 선택됨
 {n} files would lose every copy	파일 {n}개의 사본이 모두 사라집니다
 {rings} rings — fewer is faster on old machines	링 {rings}개 — 적을수록 오래된 컴퓨터에서 빠름
+{size} can be freed on {place}	{place}에서 {size} 확보 가능
+{size} can be freed · {count} items	{size} 확보 가능 · {count}개 항목
 {size} each	개당 {size}
 {size} free	{size} 사용 가능
 {size} used	{size} 사용됨
@@ -2597,8 +3155,10 @@ Add rule	Aggiungi regola
 Add the places to compare.	Aggiungi i posti da confrontare.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Aggiunge “Analizza con Bloodisk” alle Azioni rapide quando fai clic destro su una cartella nel Finder
 All	Tutti
+Already in the Trash, waiting to be emptied	Già nel Cestino, in attesa di essere svuotato
 Always keep	Tieni sempre
 Appearance, sounds and behaviour.	Aspetto, suoni e comportamento.
+Apps download or make these again when they need them	Le app li scaricano o li rifanno quando servono
 Audio	Audio
 Auto-select	Selezione auto
 Automatic	Automatico
@@ -2606,16 +3166,21 @@ Automatic ({language})	Automatica ({language})
 Automatic follows your system language	Automatica segue la lingua del sistema
 Back	Indietro
 Biggest first	Più grandi prima
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk non elimina nulla: mostra un elemento nel Finder per rimuoverlo tu stesso.
+Build output and dependencies	Compilazioni e dipendenze
 By name	Per nome
 CAN BE FREED	SPAZIO RECUPERABILE
 CLONE	CLONE
 COMPARING	A CONFRONTO
 COPIES	COPIE
+Caches	Cache
 Caches, logs and leftovers that apps make again	Cache, log e avanzi che le app rifanno da sole
+Change	Cambia
 Chart depth	Profondità del grafico
 Chart style	Stile del grafico
 Check the copies you want to remove	Spunta le copie da eliminare
 Choose a folder to scan	Scegli una cartella da analizzare
+Choose a folder…	Scegli una cartella…
 Choose folders to compare	Scegli le cartelle da confrontare
 Clear	Svuota
 Click Open System Settings below.	Fai clic su Apri Impostazioni di Sistema qui sotto.
@@ -2624,8 +3189,11 @@ Command-line tool	Strumento da riga di comando
 Compare again	Confronta di nuovo
 Comparing {n} files of the same size · {read} of {total}	Confronto di {n} file con la stessa dimensione · {read} di {total}
 Comparing…	Confronto in corso…
+Copy path	Copia percorso
+Crash reports	Rapporti di arresto anomalo
 Created	Creato
 DISKS	DISCHI
+Days unchanged	Giorni senza modifiche
 Device	Dispositivo
 Dimensions	Dimensioni
 Disks	Dischi
@@ -2642,6 +3210,7 @@ Folder menu	Menu delle cartelle
 Folders…	Cartelle…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	Software libero con licenza GNU AGPL 3.0, distribuito senza garanzie. Prima di eliminare file importanti, fanne una copia.
 Free space	Spazio libero
+Free up space	Libera spazio
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	Segmenti renderizzati dalla GPU con antialiasing (disattiva su GPU molto vecchie)
 Give Bloodisk Full Disk Access	Dai a Bloodisk l'accesso completo al disco
 Hidden space	Spazio nascosto
@@ -2653,17 +3222,24 @@ Keep	Tieni
 Language	Lingua
 Library	Libreria
 Listing files · {files} files · {size}	Lettura file · {files} file · {size}
+Logs	Log
 Looking for files with the same content…	Cerco file con lo stesso contenuto…
+Looking for what can be cleaned…	Cerco cosa si può pulire…
+Made again when you build or install the project	Si rifanno quando compili o installi il progetto
 Most copies first	Più copie prima
 Move to Trash	Sposta nel Cestino
+No caches, logs or leftovers that Bloodisk knows of.	Nessuna cache, log o avanzo tra quelli che Bloodisk conosce.
 No disks found	Nessun disco trovato
 No duplicates found	Nessun duplicato trovato
 Not available in development builds	Non disponibile nelle build di sviluppo
+Nothing matches the filters	Nessun elemento corrisponde ai filtri
 Nothing matches the search	Nessun risultato
+Nothing to clean here	Niente da pulire qui
 Open	Apri
 Open System Settings	Apri Impostazioni di Sistema
 Other	Altro
 Otherwise keep	Altrimenti tieni
+Path copied	Percorso copiato
 Photo	Foto
 Photos	Foto
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Foto, RAW e video mostrano un'anteprima. Ogni copia è elencata con la sua posizione.
@@ -2674,10 +3250,14 @@ Plops, crunches and a little fanfare	Plop, scricchiolii e una piccola fanfara
 RAW photo	Foto RAW
 Read the license	Leggi la licenza
 Ready when you are.	Pronto quando vuoi.
+Records apps keep of what they did	Registri di ciò che le app hanno fatto
 Remove	Rimuovi
 Rescan	Analizza di nuovo
 Reveal in Finder	Mostra nel Finder
 Rings (sunburst) or nested boxes (treemap)	Anelli (sunburst) o riquadri annidati (treemap)
+Saved when an app quit unexpectedly	Salvati quando un'app si è chiusa all'improvviso
+Scan	Analizza
+Scan again	Analizza di nuovo
 Scan without it	Analizza senza
 Scanning	Analisi
 Scanning…	Analisi…
@@ -2685,6 +3265,7 @@ Search names and folders	Cerca nomi e cartelle
 See what's using your disk space, and clean it up safely.	Scopri cosa occupa spazio sul disco e fai pulizia in sicurezza.
 Settings	Impostazioni
 Shader effects	Effetti shader
+Show in the chart	Mostra nel grafico
 Sound effects	Effetti sonori
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Spazio in uso sul disco che non si trova in file che la scansione ha potuto leggere. Da qui non si può aprire né eliminare.
 Stop	Interrompi
@@ -2695,6 +3276,7 @@ TOOLS	STRUMENTI
 Taken	Scattata
 The places changed: compare again to update the results.	I posti sono cambiati: confronta di nuovo per aggiornare i risultati.
 This reminder shows before every scan until Full Disk Access is on.	Questo promemoria compare prima di ogni analisi finché l'accesso completo al disco non è attivo.
+Trash	Cestino
 Treemap	Treemap
 Unreadable folders and file system data	Cartelle non leggibili e dati del file system
 Update the chart when files change on disk	Aggiorna il grafico quando i file cambiano sul disco
@@ -2702,17 +3284,22 @@ Video	Video
 Videos	Video
 View	Vedi
 Watch for changes	Monitora le modifiche
+What can be cleaned shows up here when the scan is done.	Ciò che si può pulire compare qui a fine analisi.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Senza, macOS chiede di nuovo il permesso per ogni cartella protetta che l'analisi incontra, come Scrivania, Documenti, Download o i dati di altre app. Con l'accesso, Bloodisk vede tutto il disco in un colpo solo.
+check first	da controllare
 clone: frees no space	clone: non libera spazio
 no access	nessun accesso
 no copy kept	nessuna copia tenuta
 of {size} in extra copies	su {size} di copie in più
 protected by a rule	protetta da una regola
+scanning · {files} files	analisi · {files} file
 startup disk	disco di avvio
 the newest copy	la copia più recente
 the oldest copy	la copia più vecchia
 the shortest path	il percorso più corto
+unchanged for {n} days	invariato da {n} giorni
 volume	volume
+{count} items	{count} elementi
 {count} more items…	Altri {count} elementi…
 {count} smaller files	{count} file più piccoli
 {count} smaller items	{count} elementi più piccoli
@@ -2724,6 +3311,8 @@ volume	volume
 {n} copies selected	{n} copie selezionate
 {n} files would lose every copy	{n} file perderebbero ogni copia
 {rings} rings — fewer is faster on old machines	{rings} anelli — meno è più veloce sulle macchine vecchie
+{size} can be freed on {place}	{size} da liberare su {place}
+{size} can be freed · {count} items	{size} da liberare · {count} elementi
 {size} each	{size} l'una
 {size} free	{size} liberi
 {size} used	{size} usati
@@ -2739,8 +3328,10 @@ Add rule	افزودن قانون
 Add the places to compare.	مکان‌هایی را که می‌خواهید مقایسه کنید اضافه کنید.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	«اسکن با Bloodisk» را هنگام کلیک راست روی پوشه در Finder به Quick Actions اضافه می‌کند
 All	همه
+Already in the Trash, waiting to be emptied	از قبل در سطل زباله است و منتظر خالی شدن
 Always keep	همیشه نگه دار
 Appearance, sounds and behaviour.	ظاهر، صداها و رفتار.
+Apps download or make these again when they need them	برنامه‌ها هر وقت لازم باشد دوباره دانلود یا ساخته‌شان می‌کنند
 Audio	صوت
 Auto-select	انتخاب خودکار
 Automatic	خودکار
@@ -2748,16 +3339,21 @@ Automatic ({language})	خودکار ({language})
 Automatic follows your system language	«خودکار» از زبان سیستم پیروی می‌کند
 Back	بازگشت
 Biggest first	بزرگ‌ترین‌ها اول
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk چیزی را حذف نمی‌کند: مورد را در Finder نشان دهید و خودتان حذف کنید.
+Build output and dependencies	خروجی ساخت و وابستگی‌ها
 By name	بر اساس نام
 CAN BE FREED	قابل آزادسازی
 CLONE	کلون
 COMPARING	در حال مقایسه
 COPIES	نسخه‌ها
+Caches	حافظه‌های نهان
 Caches, logs and leftovers that apps make again	حافظه نهان، گزارش‌ها و باقی‌مانده‌هایی که برنامه‌ها دوباره می‌سازند
+Change	تغییر
 Chart depth	عمق نمودار
 Chart style	سبک نمودار
 Check the copies you want to remove	نسخه‌هایی را که می‌خواهید حذف شوند علامت بزنید
 Choose a folder to scan	پوشه‌ای برای اسکن انتخاب کنید
+Choose a folder…	انتخاب پوشه…
 Choose folders to compare	پوشه‌ها را برای مقایسه انتخاب کنید
 Clear	پاک کردن
 Click Open System Settings below.	روی «باز کردن تنظیمات سیستم» در پایین کلیک کنید.
@@ -2766,8 +3362,11 @@ Command-line tool	ابزار خط فرمان
 Compare again	مقایسهٔ دوباره
 Comparing {n} files of the same size · {read} of {total}	در حال مقایسهٔ {n} فایل هم‌اندازه · {read} از {total}
 Comparing…	در حال مقایسه…
+Copy path	کپی مسیر
+Crash reports	گزارش‌های خرابی
 Created	تاریخ ایجاد
 DISKS	دیسک‌ها
+Days unchanged	روزهای بدون تغییر
 Device	دستگاه
 Dimensions	ابعاد
 Disks	دیسک‌ها
@@ -2784,6 +3383,7 @@ Folder menu	منوی پوشه
 Folders…	پوشه‌ها…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	نرم‌افزار آزاد تحت مجوز GNU AGPL 3.0 که بدون ضمانت منتشر می‌شود. پیش از حذف فایل‌های مهم، از آن‌ها نسخهٔ پشتیبان بگیرید.
 Free space	فضای آزاد
+Free up space	آزاد کردن فضا
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	برش‌های نرم با رندر GPU (روی GPUهای خیلی قدیمی خاموش کنید)
 Give Bloodisk Full Disk Access	به Bloodisk دسترسی کامل به دیسک بدهید
 Hidden space	فضای پنهان
@@ -2795,17 +3395,24 @@ Keep	نگه‌دار
 Language	زبان
 Library	کتابخانه
 Listing files · {files} files · {size}	در حال فهرست کردن فایل‌ها · {files} فایل · {size}
+Logs	گزارش‌ها
 Looking for files with the same content…	در جستجوی فایل‌هایی با محتوای یکسان…
+Looking for what can be cleaned…	در حال یافتن چیزهای قابل پاک‌سازی…
+Made again when you build or install the project	هنگام ساخت یا نصب پروژه دوباره ساخته می‌شود
 Most copies first	بیشترین نسخه اول
 Move to Trash	انتقال به سطل زباله
+No caches, logs or leftovers that Bloodisk knows of.	هیچ حافظه نهان، گزارش یا باقی‌مانده‌ای که Bloodisk بشناسد نیست.
 No disks found	دیسکی پیدا نشد
 No duplicates found	هیچ مورد تکراری‌ای یافت نشد
 Not available in development builds	در نسخه‌های توسعه در دسترس نیست
+Nothing matches the filters	چیزی با فیلترها مطابقت ندارد
 Nothing matches the search	موردی با جستجو مطابقت ندارد
+Nothing to clean here	اینجا چیزی برای پاک‌سازی نیست
 Open	باز کردن
 Open System Settings	باز کردن تنظیمات سیستم
 Other	سایر
 Otherwise keep	در غیر این صورت نگه دار
+Path copied	مسیر کپی شد
 Photo	عکس
 Photos	عکس‌ها
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	عکس‌ها، فایل‌های RAW و ویدیوها پیش‌نمایش دارند. هر نسخه همراه با محل آن فهرست می‌شود.
@@ -2816,10 +3423,14 @@ Plops, crunches and a little fanfare	تلپ‌تلوپ، خرچ‌خرچ و یک
 RAW photo	عکس RAW
 Read the license	خواندن مجوز
 Ready when you are.	هر وقت آماده بودید.
+Records apps keep of what they did	سوابق کارهایی که برنامه‌ها انجام داده‌اند
 Remove	حذف
 Rescan	اسکن دوباره
 Reveal in Finder	نمایش در Finder
 Rings (sunburst) or nested boxes (treemap)	حلقه‌ها (سان‌برست) یا جعبه‌های تودرتو (نقشه درختی)
+Saved when an app quit unexpectedly	ذخیره‌شده وقتی برنامه‌ای ناگهان بسته شد
+Scan	اسکن
+Scan again	اسکن دوباره
 Scan without it	اسکن بدون آن
 Scanning	در حال اسکن
 Scanning…	در حال اسکن…
@@ -2827,6 +3438,7 @@ Search names and folders	جستجوی نام‌ها و پوشه‌ها
 See what's using your disk space, and clean it up safely.	ببینید چه چیزی فضای دیسک را اشغال کرده و با خیال راحت آن را پاک کنید.
 Settings	تنظیمات
 Shader effects	جلوه‌های سایه‌زن
+Show in the chart	نمایش در نمودار
 Sound effects	جلوه‌های صوتی
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	فضای استفاده‌شده روی دیسک که در فایل‌های خوانده‌شده توسط اسکن نیست. از اینجا نمی‌توان آن را باز یا حذف کرد.
 Stop	توقف
@@ -2837,6 +3449,7 @@ TOOLS	ابزارها
 Taken	تاریخ عکاسی
 The places changed: compare again to update the results.	مکان‌ها تغییر کرده‌اند: برای به‌روزرسانی نتایج دوباره مقایسه کنید.
 This reminder shows before every scan until Full Disk Access is on.	این یادآوری تا روشن شدن دسترسی کامل به دیسک، پیش از هر اسکن نمایش داده می‌شود.
+Trash	سطل زباله
 Treemap	نقشه درختی
 Unreadable folders and file system data	پوشه‌های غیرقابل خواندن و داده‌های سیستم فایل
 Update the chart when files change on disk	به‌روزرسانی نمودار هنگام تغییر فایل‌ها روی دیسک
@@ -2844,17 +3457,22 @@ Video	ویدیو
 Videos	ویدیوها
 View	مشاهده
 Watch for changes	پایش تغییرات
+What can be cleaned shows up here when the scan is done.	پس از پایان اسکن، موارد قابل پاک‌سازی اینجا نمایش داده می‌شوند.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	بدون آن، macOS برای هر پوشهٔ محافظت‌شده‌ای که اسکن به آن می‌رسد دوباره اجازه می‌خواهد، مثل Desktop، Documents، Downloads یا داده‌های برنامه‌های دیگر. با آن، Bloodisk کل دیسک را یک‌جا می‌بیند.
+check first	نیاز به بررسی
 clone: frees no space	کلون: فضایی آزاد نمی‌کند
 no access	بدون دسترسی
 no copy kept	هیچ نسخه‌ای نگه داشته نمی‌شود
 of {size} in extra copies	از {size} در نسخه‌های اضافی
 protected by a rule	محافظت‌شده با قانون
+scanning · {files} files	در حال اسکن · {files} فایل
 startup disk	دیسک راه‌اندازی
 the newest copy	جدیدترین نسخه
 the oldest copy	قدیمی‌ترین نسخه
 the shortest path	کوتاه‌ترین مسیر
+unchanged for {n} days	{n} روز بدون تغییر
 volume	درایو
+{count} items	{count} مورد
 {count} more items…	{count} مورد دیگر…
 {count} smaller files	{count} فایل کوچک‌تر
 {count} smaller items	{count} مورد کوچک‌تر
@@ -2866,6 +3484,8 @@ volume	درایو
 {n} copies selected	{n} نسخه انتخاب شد
 {n} files would lose every copy	{n} فایل همهٔ نسخه‌های خود را از دست می‌دهند
 {rings} rings — fewer is faster on old machines	{rings} حلقه — کمتر یعنی سریع‌تر روی دستگاه‌های قدیمی
+{size} can be freed on {place}	{size} قابل آزادسازی در {place}
+{size} can be freed · {count} items	{size} قابل آزادسازی · {count} مورد
 {size} each	هر کدام {size}
 {size} free	{size} آزاد
 {size} used	{size} استفاده‌شده
@@ -2881,8 +3501,10 @@ Add rule	Dodaj regułę
 Add the places to compare.	Dodaj miejsca do porównania.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Dodaje „Skanuj w Bloodisk” do Szybkich czynności po kliknięciu folderu prawym przyciskiem w Finderze
 All	Wszystko
+Already in the Trash, waiting to be emptied	Już w Koszu, czeka na opróżnienie
 Always keep	Zawsze zachowuj
 Appearance, sounds and behaviour.	Wygląd, dźwięki i działanie.
+Apps download or make these again when they need them	Aplikacje pobierają je lub tworzą od nowa, gdy ich potrzebują
 Audio	Audio
 Auto-select	Autozaznaczanie
 Automatic	Automatycznie
@@ -2890,16 +3512,21 @@ Automatic ({language})	Automatycznie ({language})
 Automatic follows your system language	Automatycznie: zgodnie z językiem systemu
 Back	Wstecz
 Biggest first	Największe najpierw
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk niczego nie usuwa: pokaż element w Finderze, aby usunąć go samodzielnie.
+Build output and dependencies	Wyniki kompilacji i zależności
 By name	Według nazwy
 CAN BE FREED	DO ZWOLNIENIA
 CLONE	KLON
 COMPARING	PORÓWNYWANE
 COPIES	KOPIE
+Caches	Pamięć podręczna
 Caches, logs and leftovers that apps make again	Pamięć podręczna, logi i resztki, które aplikacje odtwarzają same
+Change	Zmień
 Chart depth	Głębokość wykresu
 Chart style	Styl wykresu
 Check the copies you want to remove	Zaznacz kopie do usunięcia
 Choose a folder to scan	Wybierz folder do skanowania
+Choose a folder…	Wybierz folder…
 Choose folders to compare	Wybierz foldery do porównania
 Clear	Wyczyść
 Click Open System Settings below.	Kliknij poniżej Otwórz Ustawienia systemowe.
@@ -2908,8 +3535,11 @@ Command-line tool	Narzędzie wiersza poleceń
 Compare again	Porównaj ponownie
 Comparing {n} files of the same size · {read} of {total}	Porównywanie plików o tym samym rozmiarze: {n} · {read} z {total}
 Comparing…	Porównywanie…
+Copy path	Kopiuj ścieżkę
+Crash reports	Raporty awarii
 Created	Utworzono
 DISKS	DYSKI
+Days unchanged	Dni bez zmian
 Device	Urządzenie
 Dimensions	Wymiary
 Disks	Dyski
@@ -2926,6 +3556,7 @@ Folder menu	Menu folderów
 Folders…	Foldery…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	Wolne oprogramowanie na licencji GNU AGPL 3.0, rozpowszechniane bez gwarancji. Przed usunięciem ważnych plików zrób ich kopię.
 Free space	Wolne miejsce
+Free up space	Zwolnij miejsce
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	Wygładzane segmenty renderowane przez GPU (wyłącz na bardzo starych GPU)
 Give Bloodisk Full Disk Access	Daj Bloodisk pełny dostęp do dysku
 Hidden space	Ukryte miejsce
@@ -2937,17 +3568,24 @@ Keep	Zachowaj
 Language	Język
 Library	Biblioteka
 Listing files · {files} files · {size}	Wyszukiwanie plików · plików: {files} · {size}
+Logs	Logi
 Looking for files with the same content…	Szukanie plików o tej samej zawartości…
+Looking for what can be cleaned…	Szukam, co można wyczyścić…
+Made again when you build or install the project	Tworzone od nowa przy kompilacji lub instalacji projektu
 Most copies first	Najwięcej kopii najpierw
 Move to Trash	Przenieś do kosza
+No caches, logs or leftovers that Bloodisk knows of.	Brak pamięci podręcznej, logów i resztek znanych Bloodisk.
 No disks found	Nie znaleziono dysków
 No duplicates found	Nie znaleziono duplikatów
 Not available in development builds	Niedostępne w wersjach deweloperskich
+Nothing matches the filters	Nic nie pasuje do filtrów
 Nothing matches the search	Brak wyników
+Nothing to clean here	Nie ma tu nic do wyczyszczenia
 Open	Otwórz
 Open System Settings	Otwórz Ustawienia systemowe
 Other	Inne
 Otherwise keep	W przeciwnym razie zachowaj
+Path copied	Skopiowano ścieżkę
 Photo	Zdjęcie
 Photos	Zdjęcia
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Zdjęcia, pliki RAW i wideo mają podgląd. Każda kopia jest wymieniona wraz z lokalizacją.
@@ -2958,10 +3596,14 @@ Plops, crunches and a little fanfare	Plumknięcia, chrupnięcia i mała fanfara
 RAW photo	Zdjęcie RAW
 Read the license	Przeczytaj licencję
 Ready when you are.	Gotowe, gdy tylko zechcesz.
+Records apps keep of what they did	Zapisy tego, co robiły aplikacje
 Remove	Usuń
 Rescan	Skanuj ponownie
 Reveal in Finder	Pokaż w Finderze
 Rings (sunburst) or nested boxes (treemap)	Pierścienie (sunburst) lub zagnieżdżone prostokąty (treemap)
+Saved when an app quit unexpectedly	Zapisane, gdy aplikacja nagle się zamknęła
+Scan	Skanuj
+Scan again	Skanuj ponownie
 Scan without it	Skanuj bez tego
 Scanning	Skanowanie
 Scanning…	Skanowanie…
@@ -2969,6 +3611,7 @@ Search names and folders	Szukaj nazw i folderów
 See what's using your disk space, and clean it up safely.	Zobacz, co zajmuje miejsce na dysku, i bezpiecznie je zwolnij.
 Settings	Ustawienia
 Shader effects	Efekty shaderów
+Show in the chart	Pokaż na wykresie
 Sound effects	Efekty dźwiękowe
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Zajęte miejsce na dysku, które nie znajduje się w plikach odczytanych podczas skanowania. Nie można go stąd otworzyć ani usunąć.
 Stop	Zatrzymaj
@@ -2979,6 +3622,7 @@ TOOLS	NARZĘDZIA
 Taken	Wykonano
 The places changed: compare again to update the results.	Miejsca się zmieniły: porównaj ponownie, aby zaktualizować wyniki.
 This reminder shows before every scan until Full Disk Access is on.	To przypomnienie pojawia się przed każdym skanowaniem, dopóki pełny dostęp do dysku nie zostanie włączony.
+Trash	Kosz
 Treemap	Treemap
 Unreadable folders and file system data	Nieczytelne foldery i dane systemu plików
 Update the chart when files change on disk	Aktualizuj wykres, gdy pliki na dysku się zmieniają
@@ -2986,17 +3630,22 @@ Video	Wideo
 Videos	Wideo
 View	Pokaż
 Watch for changes	Obserwuj zmiany
+What can be cleaned shows up here when the scan is done.	To, co można wyczyścić, pojawi się tu po skanowaniu.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Bez niego macOS ponownie pyta o zgodę dla każdego chronionego folderu, do którego dotrze skanowanie, np. Biurko, Dokumenty, Pobrane czy dane innych aplikacji. Z nim Bloodisk widzi cały dysk za jednym razem.
+check first	do sprawdzenia
 clone: frees no space	klon: nie zwalnia miejsca
 no access	brak dostępu
 no copy kept	żadna kopia nie zostaje
 of {size} in extra copies	z {size} w nadmiarowych kopiach
 protected by a rule	chroniona regułą
+scanning · {files} files	skanowanie · plików: {files}
 startup disk	dysk startowy
 the newest copy	najnowszą kopię
 the oldest copy	najstarszą kopię
 the shortest path	najkrótszą ścieżkę
+unchanged for {n} days	bez zmian od {n} dni
 volume	wolumin
+{count} items	{count} elementów
 {count} more items…	Jeszcze {count} elementów…
 {count} smaller files	Mniejsze pliki: {count}
 {count} smaller items	Mniejsze elementy: {count}
@@ -3008,6 +3657,8 @@ volume	wolumin
 {n} copies selected	Zaznaczone kopie: {n}
 {n} files would lose every copy	Pliki, które straciłyby wszystkie kopie: {n}
 {rings} rings — fewer is faster on old machines	Pierścienie: {rings} — mniej to szybciej na starych komputerach
+{size} can be freed on {place}	{size} do zwolnienia na {place}
+{size} can be freed · {count} items	{size} do zwolnienia · {count} elementów
 {size} each	po {size}
 {size} free	Wolne: {size}
 {size} used	Zajęte: {size}
@@ -3023,8 +3674,10 @@ Add rule	Додати правило
 Add the places to compare.	Додайте місця для порівняння.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Додає «Сканувати в Bloodisk» до «Швидких дій» при клацанні правою кнопкою по теці у Finder
 All	Усі
+Already in the Trash, waiting to be emptied	Уже в Кошику, чекає на очищення
 Always keep	Завжди лишати
 Appearance, sounds and behaviour.	Вигляд, звуки та поведінка.
+Apps download or make these again when they need them	Застосунки завантажують або створюють їх знову, коли потрібно
 Audio	Аудіо
 Auto-select	Автовибір
 Automatic	Автоматично
@@ -3032,16 +3685,21 @@ Automatic ({language})	Автоматично ({language})
 Automatic follows your system language	«Автоматично» — як у системі
 Back	Назад
 Biggest first	Спершу великі
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk нічого не видаляє: покажіть об’єкт у Finder і видаліть його самостійно.
+Build output and dependencies	Результати збирання і залежності
 By name	За назвою
 CAN BE FREED	МОЖНА ЗВІЛЬНИТИ
 CLONE	КЛОН
 COMPARING	ПОРІВНЯННЯ
 COPIES	КОПІЇ
+Caches	Кеші
 Caches, logs and leftovers that apps make again	Кеші, журнали й залишки, які застосунки створюють знову
+Change	Змінити
 Chart depth	Глибина діаграми
 Chart style	Стиль діаграми
 Check the copies you want to remove	Позначте копії, які потрібно видалити
 Choose a folder to scan	Виберіть папку для сканування
+Choose a folder…	Вибрати теку…
 Choose folders to compare	Виберіть папки для порівняння
 Clear	Очистити
 Click Open System Settings below.	Натисніть нижче «Відкрити Системні параметри».
@@ -3050,8 +3708,11 @@ Command-line tool	Інструмент командного рядка
 Compare again	Порівняти знову
 Comparing {n} files of the same size · {read} of {total}	Порівняння файлів однакового розміру ({n}) · {read} з {total}
 Comparing…	Порівняння…
+Copy path	Копіювати шлях
+Crash reports	Звіти про збої
 Created	Створено
 DISKS	ДИСКИ
+Days unchanged	Днів без змін
 Device	Пристрій
 Dimensions	Розміри
 Disks	Диски
@@ -3068,6 +3729,7 @@ Folder menu	Меню тек
 Folders…	Папки…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	Вільне ПЗ за ліцензією GNU AGPL 3.0, поширюється без гарантій. Перед видаленням важливих файлів зробіть їх копію.
 Free space	Вільне місце
+Free up space	Звільнити місце
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	Згладжені сегменти з рендерингом на GPU (вимкніть на дуже старих GPU)
 Give Bloodisk Full Disk Access	Надайте Bloodisk повний доступ до диска
 Hidden space	Прихований простір
@@ -3079,17 +3741,24 @@ Keep	Лишити
 Language	Мова
 Library	Медіатека
 Listing files · {files} files · {size}	Пошук файлів · файлів: {files} · {size}
+Logs	Журнали
 Looking for files with the same content…	Пошук файлів з однаковим вмістом…
+Looking for what can be cleaned…	Шукаю, що можна очистити…
+Made again when you build or install the project	Створюється знову під час збирання чи встановлення проєкту
 Most copies first	Спершу з більшою кількістю копій
 Move to Trash	Перемістити в кошик
+No caches, logs or leftovers that Bloodisk knows of.	Немає кешів, журналів чи залишків, відомих Bloodisk.
 No disks found	Дисків не знайдено
 No duplicates found	Дублікатів не знайдено
 Not available in development builds	Недоступно у збірках для розробки
+Nothing matches the filters	Ніщо не відповідає фільтрам
 Nothing matches the search	Нічого не знайдено
+Nothing to clean here	Тут нічого чистити
 Open	Відкрити
 Open System Settings	Відкрити Системні параметри
 Other	Інше
 Otherwise keep	Інакше лишати
+Path copied	Шлях скопійовано
 Photo	Фото
 Photos	Фото
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Для фото, RAW-файлів і відео показується прев’ю. Кожну копію наведено разом з її розташуванням.
@@ -3100,10 +3769,14 @@ Plops, crunches and a little fanfare	Плюхи, хрускіт і малень�
 RAW photo	Фото RAW
 Read the license	Прочитати ліцензію
 Ready when you are.	Усе готово, можна починати.
+Records apps keep of what they did	Записи про те, що робили застосунки
 Remove	Видалити
 Rescan	Сканувати знову
 Reveal in Finder	Показати у Finder
 Rings (sunburst) or nested boxes (treemap)	Кільця (sunburst) або вкладені блоки (treemap)
+Saved when an app quit unexpectedly	Збережені, коли застосунок несподівано закрився
+Scan	Сканувати
+Scan again	Сканувати знову
 Scan without it	Сканувати без нього
 Scanning	Сканування
 Scanning…	Сканування…
@@ -3111,6 +3784,7 @@ Search names and folders	Пошук за назвами й папками
 See what's using your disk space, and clean it up safely.	Дізнайтеся, що займає місце на диску, і безпечно звільніть його.
 Settings	Налаштування
 Shader effects	Шейдерні ефекти
+Show in the chart	Показати на діаграмі
 Sound effects	Звукові ефекти
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Зайняте місце на диску, якого немає у файлах, прочитаних під час сканування. Його не можна відкрити чи видалити звідси.
 Stop	Зупинити
@@ -3121,6 +3795,7 @@ TOOLS	ІНСТРУМЕНТИ
 Taken	Знято
 The places changed: compare again to update the results.	Місця змінилися: порівняйте знову, щоб оновити результати.
 This reminder shows before every scan until Full Disk Access is on.	Це нагадування з'являється перед кожним скануванням, доки повний доступ до диска не ввімкнено.
+Trash	Кошик
 Treemap	Плиткова
 Unreadable folders and file system data	Нечитабельні папки та дані файлової системи
 Update the chart when files change on disk	Оновлювати діаграму, коли файли на диску змінюються
@@ -3128,17 +3803,22 @@ Video	Відео
 Videos	Відео
 View	Відкрити
 Watch for changes	Стежити за змінами
+What can be cleaned shows up here when the scan is done.	Те, що можна очистити, з'явиться тут після сканування.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Без нього macOS знову питає дозвіл для кожної захищеної папки, до якої доходить сканування: Робочий стіл, Документи, Завантаження чи дані інших програм. З ним Bloodisk бачить увесь диск одразу.
+check first	перевірити
 clone: frees no space	клон: місце не звільнить
 no access	немає доступу
 no copy kept	жодна копія не зберігається
 of {size} in extra copies	з {size} у зайвих копіях
 protected by a rule	захищено правилом
+scanning · {files} files	сканування · файлів: {files}
 startup disk	завантажувальний диск
 the newest copy	найновішу копію
 the oldest copy	найстарішу копію
 the shortest path	найкоротший шлях
+unchanged for {n} days	без змін {n} дн.
 volume	том
+{count} items	{count} елементів
 {count} more items…	Ще елементів: {count}…
 {count} smaller files	Дрібні файли: {count}
 {count} smaller items	Дрібні елементи: {count}
@@ -3150,6 +3830,8 @@ volume	том
 {n} copies selected	Вибрано копій: {n}
 {n} files would lose every copy	Файли втратять усі копії: {n}
 {rings} rings — fewer is faster on old machines	Кілець: {rings} — менше означає швидше на старих комп’ютерах
+{size} can be freed on {place}	{size} можна звільнити на {place}
+{size} can be freed · {count} items	{size} можна звільнити · {count} елементів
 {size} each	по {size}
 {size} free	Вільно {size}
 {size} used	Зайнято {size}
@@ -3165,8 +3847,10 @@ Add rule	เพิ่มกฎ
 Add the places to compare.	เพิ่มตำแหน่งที่จะเปรียบเทียบ
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	เพิ่ม “สแกนด้วย Bloodisk” ในการทำงานด่วนเมื่อคลิกขวาที่โฟลเดอร์ใน Finder
 All	ทั้งหมด
+Already in the Trash, waiting to be emptied	อยู่ในถังขยะแล้ว รอการล้าง
 Always keep	เก็บไว้เสมอ
 Appearance, sounds and behaviour.	ลักษณะที่ปรากฏ เสียง และการทำงาน
+Apps download or make these again when they need them	แอปจะดาวน์โหลดหรือสร้างใหม่เมื่อต้องการ
 Audio	เสียง
 Auto-select	เลือกอัตโนมัติ
 Automatic	อัตโนมัติ
@@ -3174,16 +3858,21 @@ Automatic ({language})	อัตโนมัติ ({language})
 Automatic follows your system language	อัตโนมัติจะใช้ภาษาของระบบ
 Back	ย้อนกลับ
 Biggest first	ใหญ่สุดก่อน
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk ไม่ลบอะไรเลย: แสดงรายการใน Finder เพื่อลบด้วยตัวเอง
+Build output and dependencies	ผลการบิลด์และไลบรารีที่ต้องใช้
 By name	ตามชื่อ
 CAN BE FREED	คืนพื้นที่ได้
 CLONE	โคลน
 COMPARING	เปรียบเทียบ
 COPIES	สำเนา
+Caches	แคช
 Caches, logs and leftovers that apps make again	แคช บันทึก และไฟล์ตกค้างที่แอปสร้างใหม่ได้เอง
+Change	เปลี่ยน
 Chart depth	ความลึกของแผนภูมิ
 Chart style	รูปแบบแผนภูมิ
 Check the copies you want to remove	ทำเครื่องหมายสำเนาที่ต้องการลบ
 Choose a folder to scan	เลือกโฟลเดอร์ที่จะสแกน
+Choose a folder…	เลือกโฟลเดอร์…
 Choose folders to compare	เลือกโฟลเดอร์ที่จะเปรียบเทียบ
 Clear	ล้าง
 Click Open System Settings below.	คลิก เปิดการตั้งค่าระบบ ด้านล่าง
@@ -3192,8 +3881,11 @@ Command-line tool	เครื่องมือบรรทัดคำสั�
 Compare again	เปรียบเทียบอีกครั้ง
 Comparing {n} files of the same size · {read} of {total}	กำลังเปรียบเทียบ {n} ไฟล์ที่มีขนาดเท่ากัน · {read} จาก {total}
 Comparing…	กำลังเปรียบเทียบ…
+Copy path	คัดลอกพาธ
+Crash reports	รายงานการขัดข้อง
 Created	วันที่สร้าง
 DISKS	ดิสก์
+Days unchanged	จำนวนวันที่ไม่เปลี่ยนแปลง
 Device	อุปกรณ์
 Dimensions	ขนาดภาพ
 Disks	ดิสก์
@@ -3210,6 +3902,7 @@ Folder menu	เมนูโฟลเดอร์
 Folders…	โฟลเดอร์…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	ซอฟต์แวร์เสรีภายใต้ GNU AGPL 3.0 เผยแพร่โดยไม่มีการรับประกัน โปรดสำรองไฟล์สำคัญก่อนลบ
 Free space	พื้นที่ว่าง
+Free up space	เพิ่มพื้นที่ว่าง
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	ส่วนต่างๆ เรนเดอร์ด้วย GPU แบบลบรอยหยัก (ปิดบน GPU รุ่นเก่ามาก)
 Give Bloodisk Full Disk Access	ให้ Bloodisk เข้าถึงดิสก์เต็มรูปแบบ
 Hidden space	พื้นที่ที่ซ่อนอยู่
@@ -3221,17 +3914,24 @@ Keep	เก็บ
 Language	ภาษา
 Library	คลัง
 Listing files · {files} files · {size}	กำลังแสดงรายการไฟล์ · {files} ไฟล์ · {size}
+Logs	บันทึก
 Looking for files with the same content…	กำลังค้นหาไฟล์ที่มีเนื้อหาเหมือนกัน…
+Looking for what can be cleaned…	กำลังค้นหาสิ่งที่ล้างได้…
+Made again when you build or install the project	สร้างใหม่เมื่อคุณบิลด์หรือติดตั้งโปรเจกต์
 Most copies first	สำเนามากสุดก่อน
 Move to Trash	ย้ายไปถังขยะ
+No caches, logs or leftovers that Bloodisk knows of.	ไม่มีแคช บันทึก หรือไฟล์ตกค้างที่ Bloodisk รู้จัก
 No disks found	ไม่พบดิสก์
 No duplicates found	ไม่พบไฟล์ซ้ำ
 Not available in development builds	ไม่พร้อมใช้งานในบิลด์สำหรับการพัฒนา
+Nothing matches the filters	ไม่มีรายการที่ตรงกับตัวกรอง
 Nothing matches the search	ไม่มีรายการที่ตรงกับการค้นหา
+Nothing to clean here	ไม่มีอะไรให้ล้างที่นี่
 Open	เปิด
 Open System Settings	เปิดการตั้งค่าระบบ
 Other	อื่นๆ
 Otherwise keep	นอกนั้นเก็บ
+Path copied	คัดลอกพาธแล้ว
 Photo	รูปภาพ
 Photos	รูปภาพ
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	รูปภาพ ไฟล์ RAW และวิดีโอจะแสดงตัวอย่าง ทุกสำเนาจะแสดงพร้อมตำแหน่งที่อยู่
@@ -3242,10 +3942,14 @@ Plops, crunches and a little fanfare	เสียงป๊อก เสียง
 RAW photo	รูปภาพ RAW
 Read the license	อ่านสัญญาอนุญาต
 Ready when you are.	พร้อมเมื่อคุณพร้อม
+Records apps keep of what they did	บันทึกสิ่งที่แอปทำ
 Remove	ลบ
 Rescan	สแกนอีกครั้ง
 Reveal in Finder	แสดงใน Finder
 Rings (sunburst) or nested boxes (treemap)	วงแหวน (ซันเบิร์สต์) หรือกล่องซ้อนกัน (ทรีแมป)
+Saved when an app quit unexpectedly	บันทึกไว้เมื่อแอปปิดตัวโดยไม่คาดคิด
+Scan	สแกน
+Scan again	สแกนอีกครั้ง
 Scan without it	สแกนโดยไม่เปิด
 Scanning	กำลังสแกน
 Scanning…	กำลังสแกน…
@@ -3253,6 +3957,7 @@ Search names and folders	ค้นหาชื่อและโฟลเดอ�
 See what's using your disk space, and clean it up safely.	ดูว่าอะไรใช้พื้นที่ดิสก์ของคุณ แล้วล้างข้อมูลอย่างปลอดภัย
 Settings	การตั้งค่า
 Shader effects	เอฟเฟกต์ Shader
+Show in the chart	แสดงในแผนภูมิ
 Sound effects	เอฟเฟกต์เสียง
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	พื้นที่ที่ถูกใช้บนดิสก์ซึ่งไม่ได้อยู่ในไฟล์ที่การสแกนอ่านได้ ไม่สามารถเปิดหรือลบจากที่นี่ได้
 Stop	หยุด
@@ -3263,6 +3968,7 @@ TOOLS	เครื่องมือ
 Taken	วันที่ถ่าย
 The places changed: compare again to update the results.	ตำแหน่งมีการเปลี่ยนแปลง: เปรียบเทียบอีกครั้งเพื่ออัปเดตผลลัพธ์
 This reminder shows before every scan until Full Disk Access is on.	การแจ้งเตือนนี้จะแสดงก่อนการสแกนทุกครั้งจนกว่าจะเปิดการเข้าถึงดิสก์เต็มรูปแบบ
+Trash	ถังขยะ
 Treemap	ทรีแมป
 Unreadable folders and file system data	โฟลเดอร์ที่อ่านไม่ได้และข้อมูลของระบบไฟล์
 Update the chart when files change on disk	อัปเดตแผนภูมิเมื่อไฟล์บนดิสก์เปลี่ยน
@@ -3270,17 +3976,22 @@ Video	วิดีโอ
 Videos	วิดีโอ
 View	ดู
 Watch for changes	เฝ้าดูการเปลี่ยนแปลง
+What can be cleaned shows up here when the scan is done.	สิ่งที่ล้างได้จะแสดงที่นี่เมื่อสแกนเสร็จ
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	หากไม่เปิด macOS จะขออนุญาตอีกครั้งสำหรับทุกโฟลเดอร์ที่ได้รับการป้องกันซึ่งการสแกนไปถึง เช่น เดสก์ท็อป เอกสาร ดาวน์โหลด หรือข้อมูลของแอปอื่น หากเปิด Bloodisk จะเห็นทั้งดิสก์ในครั้งเดียว
+check first	ควรตรวจสอบ
 clone: frees no space	โคลน: ไม่ได้พื้นที่คืน
 no access	ไม่มีสิทธิ์เข้าถึง
 no copy kept	ไม่มีสำเนาที่เก็บไว้
 of {size} in extra copies	จากสำเนาส่วนเกิน {size}
 protected by a rule	ป้องกันโดยกฎ
+scanning · {files} files	กำลังสแกน · {files} ไฟล์
 startup disk	ดิสก์เริ่มต้นระบบ
 the newest copy	สำเนาที่ใหม่ที่สุด
 the oldest copy	สำเนาที่เก่าที่สุด
 the shortest path	พาธที่สั้นที่สุด
+unchanged for {n} days	ไม่เปลี่ยนแปลงมา {n} วัน
 volume	วอลุ่ม
+{count} items	{count} รายการ
 {count} more items…	อีก {count} รายการ…
 {count} smaller files	ไฟล์ขนาดเล็ก {count} ไฟล์
 {count} smaller items	รายการขนาดเล็ก {count} รายการ
@@ -3292,6 +4003,8 @@ volume	วอลุ่ม
 {n} copies selected	เลือกแล้ว {n} สำเนา
 {n} files would lose every copy	{n} ไฟล์จะไม่เหลือสำเนาเลย
 {rings} rings — fewer is faster on old machines	{rings} วง — ยิ่งน้อยยิ่งเร็วบนเครื่องรุ่นเก่า
+{size} can be freed on {place}	เพิ่มพื้นที่ได้ {size} บน {place}
+{size} can be freed · {count} items	เพิ่มพื้นที่ได้ {size} · {count} รายการ
 {size} each	สำเนาละ {size}
 {size} free	ว่าง {size}
 {size} used	ใช้ไป {size}
@@ -3307,8 +4020,10 @@ Add rule	Regel toevoegen
 Add the places to compare.	Voeg de plekken toe die je wilt vergelijken.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Voegt ‘Scannen met Bloodisk’ toe aan Snelle acties als je in de Finder met rechts op een map klikt
 All	Alles
+Already in the Trash, waiting to be emptied	Al in de prullenmand, wacht op legen
 Always keep	Altijd bewaren
 Appearance, sounds and behaviour.	Uiterlijk, geluiden en gedrag.
+Apps download or make these again when they need them	Apps downloaden of maken ze opnieuw als ze ze nodig hebben
 Audio	Audio
 Auto-select	Auto-selectie
 Automatic	Automatisch
@@ -3316,16 +4031,21 @@ Automatic ({language})	Automatisch ({language})
 Automatic follows your system language	Automatisch volgt de taal van je systeem
 Back	Terug
 Biggest first	Grootste eerst
+Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk verwijdert niets: toon een onderdeel in de Finder om het zelf te verwijderen.
+Build output and dependencies	Build-uitvoer en afhankelijkheden
 By name	Op naam
 CAN BE FREED	VRIJ TE MAKEN
 CLONE	KLOON
 COMPARING	VERGELIJKEN
 COPIES	KOPIEËN
+Caches	Caches
 Caches, logs and leftovers that apps make again	Caches, logboeken en restjes die apps zelf opnieuw maken
+Change	Wijzigen
 Chart depth	Grafiekdiepte
 Chart style	Grafiekstijl
 Check the copies you want to remove	Vink de kopieën aan die je wilt verwijderen
 Choose a folder to scan	Kies een map om te scannen
+Choose a folder…	Kies een map…
 Choose folders to compare	Kies mappen om te vergelijken
 Clear	Wis
 Click Open System Settings below.	Klik hieronder op Open Systeeminstellingen.
@@ -3334,8 +4054,11 @@ Command-line tool	Opdrachtregelprogramma
 Compare again	Opnieuw vergelijken
 Comparing {n} files of the same size · {read} of {total}	{n} even grote bestanden vergelijken · {read} van {total}
 Comparing…	Vergelijken…
+Copy path	Kopieer pad
+Crash reports	Crashrapporten
 Created	Aangemaakt
 DISKS	SCHIJVEN
+Days unchanged	Dagen ongewijzigd
 Device	Apparaat
 Dimensions	Afmetingen
 Disks	Schijven
@@ -3352,6 +4075,7 @@ Folder menu	Mapmenu
 Folders…	Mappen…
 Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.	Vrije software onder de GNU AGPL 3.0, verspreid zonder garantie. Maak een back-up van belangrijke bestanden voordat je ze verwijdert.
 Free space	Vrije ruimte
+Free up space	Ruimte vrijmaken
 GPU-rendered, anti-aliased segments (turn off on very old GPUs)	Door de GPU gerenderde, anti-aliased segmenten (uitzetten op zeer oude GPU's)
 Give Bloodisk Full Disk Access	Geef Bloodisk volledige schijftoegang
 Hidden space	Verborgen ruimte
@@ -3363,17 +4087,24 @@ Keep	Bewaren
 Language	Taal
 Library	Bibliotheek
 Listing files · {files} files · {size}	Bestanden ophalen · {files} bestanden · {size}
+Logs	Logboeken
 Looking for files with the same content…	Zoeken naar bestanden met dezelfde inhoud…
+Looking for what can be cleaned…	Zoeken wat opgeruimd kan worden…
+Made again when you build or install the project	Wordt opnieuw gemaakt als je het project bouwt of installeert
 Most copies first	Meeste kopieën eerst
 Move to Trash	Verplaats naar prullenmand
+No caches, logs or leftovers that Bloodisk knows of.	Geen caches, logboeken of restjes die Bloodisk kent.
 No disks found	Geen schijven gevonden
 No duplicates found	Geen duplicaten gevonden
 Not available in development builds	Niet beschikbaar in ontwikkelbuilds
+Nothing matches the filters	Niets komt overeen met de filters
 Nothing matches the search	Geen resultaten
+Nothing to clean here	Hier valt niets op te ruimen
 Open	Open
 Open System Settings	Open Systeeminstellingen
 Other	Overig
 Otherwise keep	Anders bewaren
+Path copied	Pad gekopieerd
 Photo	Foto
 Photos	Foto's
 Photos, RAW files and videos show a preview. Every copy is listed with where it lives.	Foto's, RAW-bestanden en video's tonen een voorbeeld. Elke kopie staat erbij met zijn locatie.
@@ -3384,10 +4115,14 @@ Plops, crunches and a little fanfare	Plops, knarsjes en een kleine fanfare
 RAW photo	RAW-foto
 Read the license	Licentie lezen
 Ready when you are.	Klaar wanneer jij dat bent.
+Records apps keep of what they did	Verslagen van wat apps hebben gedaan
 Remove	Verwijderen
 Rescan	Opnieuw scannen
 Reveal in Finder	Toon in Finder
 Rings (sunburst) or nested boxes (treemap)	Ringen (sunburst) of geneste vakken (treemap)
+Saved when an app quit unexpectedly	Bewaard toen een app onverwacht stopte
+Scan	Scan
+Scan again	Opnieuw scannen
 Scan without it	Scannen zonder
 Scanning	Scannen
 Scanning…	Scannen…
@@ -3395,6 +4130,7 @@ Search names and folders	Zoek op naam en map
 See what's using your disk space, and clean it up safely.	Zie wat je schijfruimte inneemt en ruim veilig op.
 Settings	Instellingen
 Shader effects	Shader-effecten
+Show in the chart	Toon in de grafiek
 Sound effects	Geluidseffecten
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Gebruikte ruimte op de schijf die niet in bestanden zit die de scan kon lezen. Deze kan hier niet worden geopend of verwijderd.
 Stop	Stop
@@ -3405,6 +4141,7 @@ TOOLS	HULPMIDDELEN
 Taken	Opgenomen
 The places changed: compare again to update the results.	De plekken zijn gewijzigd: vergelijk opnieuw om de resultaten bij te werken.
 This reminder shows before every scan until Full Disk Access is on.	Deze herinnering verschijnt voor elke scan zolang volledige schijftoegang uit staat.
+Trash	Prullenmand
 Treemap	Treemap
 Unreadable folders and file system data	Onleesbare mappen en bestandssysteemgegevens
 Update the chart when files change on disk	Werk de grafiek bij als bestanden op schijf veranderen
@@ -3412,17 +4149,22 @@ Video	Video
 Videos	Video's
 View	Bekijk
 Watch for changes	Wijzigingen volgen
+What can be cleaned shows up here when the scan is done.	Wat opgeruimd kan worden verschijnt hier na de scan.
 Without it, macOS asks again for each protected folder the scan reaches, like Desktop, Documents, Downloads or other apps' data. With it, Bloodisk sees the whole disk in one go.	Zonder vraagt macOS opnieuw toestemming voor elke beschermde map die de scan tegenkomt, zoals Bureaublad, Documenten, Downloads of gegevens van andere apps. Met toegang ziet Bloodisk de hele schijf in één keer.
+check first	controleren
 clone: frees no space	kloon: maakt geen ruimte vrij
 no access	geen toegang
 no copy kept	geen kopie bewaard
 of {size} in extra copies	van {size} aan extra kopieën
 protected by a rule	beschermd door een regel
+scanning · {files} files	scannen · {files} bestanden
 startup disk	opstartschijf
 the newest copy	de nieuwste kopie
 the oldest copy	de oudste kopie
 the shortest path	het kortste pad
+unchanged for {n} days	{n} dagen ongewijzigd
 volume	volume
+{count} items	{count} items
 {count} more items…	Nog {count} items…
 {count} smaller files	{count} kleinere bestanden
 {count} smaller items	{count} kleinere items
@@ -3434,6 +4176,8 @@ volume	volume
 {n} copies selected	{n} kopieën geselecteerd
 {n} files would lose every copy	{n} bestanden zouden al hun kopieën verliezen
 {rings} rings — fewer is faster on old machines	{rings} ringen — minder is sneller op oude machines
+{size} can be freed on {place}	{size} vrij te maken op {place}
+{size} can be freed · {count} items	{size} vrij te maken · {count} items
 {size} each	{size} per stuk
 {size} free	{size} vrij
 {size} used	{size} gebruikt

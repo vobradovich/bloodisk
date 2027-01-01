@@ -377,5 +377,9 @@
   "{size} selected": "{size} 선택됨",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "GNU AGPL 3.0에 따른 자유 소프트웨어로, 보증 없이 배포됩니다. 중요한 파일은 삭제하기 전에 백업하세요.",
   "Read the license": "라이선스 읽기",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "삭제한 파일은 휴지통에서도 복구할 수 없습니다. 필요할 수 있는 항목은 백업해 두세요."
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "삭제한 파일은 휴지통에서도 복구할 수 없습니다. 필요할 수 있는 항목은 백업해 두세요.",
+  "Days unchanged": "변경 없는 일수",
+  "unchanged for {n} days": "{n}일 동안 변경 없음",
+  "Nothing matches the filters": "필터와 일치하는 항목 없음",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk는 아무것도 삭제하지 않습니다. Finder에서 항목을 표시해 직접 삭제하세요."
 }

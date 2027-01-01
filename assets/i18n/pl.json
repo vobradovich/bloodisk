@@ -377,5 +377,9 @@
   "{size} selected": "Wybrano {size}",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "Wolne oprogramowanie na licencji GNU AGPL 3.0, rozpowszechniane bez gwarancji. Przed usunięciem ważnych plików zrób ich kopię.",
   "Read the license": "Przeczytaj licencję",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "Usuniętych plików nie da się odzyskać, nawet z Kosza. Zachowaj kopię wszystkiego, co może ci się przydać."
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "Usuniętych plików nie da się odzyskać, nawet z Kosza. Zachowaj kopię wszystkiego, co może ci się przydać.",
+  "Days unchanged": "Dni bez zmian",
+  "unchanged for {n} days": "bez zmian od {n} dni",
+  "Nothing matches the filters": "Nic nie pasuje do filtrów",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk niczego nie usuwa: pokaż element w Finderze, aby usunąć go samodzielnie."
 }

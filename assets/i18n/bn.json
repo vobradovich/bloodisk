@@ -377,5 +377,9 @@
   "{size} selected": "{size} নির্বাচিত",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "GNU AGPL 3.0-এর অধীনে মুক্ত সফটওয়্যার, কোনো ওয়ারেন্টি ছাড়াই বিতরণ করা হয়। গুরুত্বপূর্ণ ফাইল মোছার আগে সেগুলোর ব্যাকআপ নিন।",
   "Read the license": "লাইসেন্স পড়ুন",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "মুছে ফেলা ফাইল পুনরুদ্ধার করা যায় না, ট্র্যাশ থেকেও না। যা আপনার দরকার হতে পারে তার ব্যাকআপ রাখুন।"
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "মুছে ফেলা ফাইল পুনরুদ্ধার করা যায় না, ট্র্যাশ থেকেও না। যা আপনার দরকার হতে পারে তার ব্যাকআপ রাখুন।",
+  "Days unchanged": "অপরিবর্তিত দিন",
+  "unchanged for {n} days": "{n} দিন ধরে অপরিবর্তিত",
+  "Nothing matches the filters": "ফিল্টারের সাথে কিছুই মেলে না",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk কিছুই মোছে না: কোনো আইটেম নিজে সরাতে সেটি Finder-এ দেখান।"
 }

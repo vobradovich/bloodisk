@@ -377,5 +377,9 @@
   "{size} selected": "{size} ఎంచుకున్నారు",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "GNU AGPL 3.0 కింద ఉచిత సాఫ్ట్‌వేర్, ఎటువంటి హామీ లేకుండా పంపిణీ చేయబడుతుంది. ముఖ్యమైన ఫైళ్లను తొలగించే ముందు బ్యాకప్ తీసుకోండి.",
   "Read the license": "లైసెన్స్ చదవండి",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "తొలగించిన ఫైళ్లను తిరిగి పొందలేరు, ట్రాష్ నుండి కూడా కాదు. మీకు అవసరమయ్యే వాటికి బ్యాకప్ ఉంచుకోండి."
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "తొలగించిన ఫైళ్లను తిరిగి పొందలేరు, ట్రాష్ నుండి కూడా కాదు. మీకు అవసరమయ్యే వాటికి బ్యాకప్ ఉంచుకోండి.",
+  "Days unchanged": "మార్పు లేని రోజులు",
+  "unchanged for {n} days": "{n} రోజులుగా మారలేదు",
+  "Nothing matches the filters": "ఫిల్టర్‌లకు ఏదీ సరిపోలలేదు",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk దేనినీ తొలగించదు: అంశాన్ని Finder లో చూపించి మీరే తొలగించండి."
 }

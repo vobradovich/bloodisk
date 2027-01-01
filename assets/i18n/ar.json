@@ -377,5 +377,9 @@
   "{size} selected": "تم تحديد {size}",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "برنامج حر بموجب رخصة GNU AGPL 3.0، يُوزَّع دون ضمان. احتفظ بنسخة احتياطية من الملفات المهمة قبل حذفها.",
   "Read the license": "اقرأ الرخصة",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "لا يمكن استعادة الملفات المحذوفة، ولا حتى من سلة المهملات. احتفظ بنسخة احتياطية من كل ما قد تحتاج إليه."
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "لا يمكن استعادة الملفات المحذوفة، ولا حتى من سلة المهملات. احتفظ بنسخة احتياطية من كل ما قد تحتاج إليه.",
+  "Days unchanged": "أيام دون تغيير",
+  "unchanged for {n} days": "دون تغيير منذ {n} يومًا",
+  "Nothing matches the filters": "لا شيء يطابق عوامل التصفية",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "لا يحذف Bloodisk أي شيء: اعرض العنصر في Finder لإزالته بنفسك."
 }

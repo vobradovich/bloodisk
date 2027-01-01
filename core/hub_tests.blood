@@ -9,7 +9,7 @@ test "a scan cancelled before it starts doesn't run" {
         let _ = commands.try_send(.Scan { id, path: "/usr/bin", title: "bin" })
         link.cancel()
         std.sync.Channel.close(commands)
-        serve(tree, link, commands)
+        serve(tree, link, commands, "/nowhere")
         std.sync.Channel.release(move commands)
         let t = Mutex.into_inner(move tree)
         assert link.has_finished(id)

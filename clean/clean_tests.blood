@@ -1,0 +1,143 @@
+namespace bloodisk.clean
+
+fn sh(script: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } {
+    let _ = std.sys.Process.run(std.sys.Command { args: ["-c", script.clone()], ..std.sys.command("/bin/sh") })?
+}
+
+/// Scans `root` and lists what is found as "path below the root: rule", in order.
+fn found(root: str, home: str) -> Vec<str> needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
+    let out: Vec<str> = []
+    for f in looked(root, home) { out.push("${f.0}: ${f.1}") }
+    out.sort()
+    out
+}
+
+fn looked(root: str, home: str) -> Vec<(str, str, Hit)> needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
+    let tree = Mutex.new(bloodisk.tree.Tree.new(root, root))
+    bloodisk.scan.run(tree, root, bloodisk.scan.Progress.new(), bloodisk.scan.Limits {}, 4)
+    find(tree, home) { => false }
+    let t = Mutex.into_inner(move tree)
+    let known = rules()
+    let out: Vec<(str, str, Hit)> = []
+    for h in t.hits { out.push((t.path(h.node)[root.len() + 1..].clone(), known[h.rule].name.clone(), h)) }
+    out
+}
+
+const BUILD: str = """
+    file() { mkdir -p "$(dirname "$1")" && head -c 50000 /dev/zero > "$1"; }
+    note() { mkdir -p "$(dirname "$1")" && echo x > "$1"; }
+    """
+
+test "folders of projects count only beside the file that brings them back" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-clean")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = std.path.resolve(dir.path())?
+        sh("cd '$home' && $BUILD
+            file code/app/node_modules/x/a.js; note code/app/package.json
+            file code/app/node_modules/x/node_modules/y/b.js; note code/app/node_modules/x/package.json
+            file code/lost/node_modules/a.js
+            file code/rust/target/debug/bin; note code/rust/Cargo.toml
+            file code/tagged/target/bin; note code/tagged/target/CACHEDIR.TAG
+            file code/java/target/a.jar; note code/java/pom.xml
+            file code/mine/target/photo.raw
+            file code/py/venv/lib.so; note code/py/venv/pyvenv.cfg
+            file code/py/src/__pycache__/m.pyc
+            file .config/tool/node_modules/a.js; note .config/tool/package.json
+            file Library/ext/node_modules/a.js; note Library/ext/package.json
+            file code/Some.app/node_modules/a.js; note code/Some.app/package.json")?
+        let want: Vec<str> = ["code/app/node_modules: npm", "code/java/target: Maven", "code/py/src/__pycache__: Python", "code/py/venv: Python", "code/rust/target: Cargo", "code/tagged/target: Cargo"]
+        assert found(home, home) == want
+
+        // a scan that starts inside the home folder, and one of somebody else's folder
+        let inside: Vec<str> = ["app/node_modules: npm", "java/target: Maven", "py/src/__pycache__: Python", "py/venv: Python", "rust/target: Cargo", "tagged/target: Cargo"]
+        assert found("$home/code", home) == inside
+        assert found("$home/Library/ext", home).is_empty()
+        assert found("$home/code", "/Users/nobody").is_empty()
+    }
+}
+
+test "caches, logs and models are found by where they are, the outermost first" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-clean")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = std.path.resolve(dir.path())?
+        sh("cd '$home' && $BUILD
+            file Library/Caches/com.app/data; file Library/Caches/one.db
+            file 'Library/Containers/com.box/Data/Library/Caches/c/d'
+            file 'Library/Application Support/Chat/Cache/f'; file 'Library/Application Support/Chat/keep'
+            file Library/Logs/DiagnosticReports/a.ips; file Library/Logs/App/a.log
+            file .cache/huggingface/hub/m; file .cache/uv/w; file .ollama/models/blob; file .ollama/id
+            file .Trash/old.zip; file Documents/Caches/mine")?
+        let want: Vec<str> = [
+            ".Trash: macOS", ".cache/huggingface: Hugging Face", ".cache/uv: ~/.cache", ".ollama/models: Ollama"
+            "Library/Application Support/Chat/Cache: Chromium / Electron", "Library/Caches/com.app: macOS", "Library/Caches/one.db: macOS"
+            "Library/Containers/com.box/Data/Library/Caches/c: macOS", "Library/Logs/App: macOS", "Library/Logs/DiagnosticReports: macOS"
+        ]
+        assert found(home, home) == want
+        // names of folders are the same in any case, as on the disk itself
+        assert found("$home/Library", home).len() == 6
+    }
+}
+
+test "a cache keeps the warning of what is in it" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-clean")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = std.path.resolve(dir.path())?
+        sh("cd '$home' && $BUILD
+            file .cache/lm-studio/models/m; file .cache/uv/w
+            file miniconda3/pkgs/x/node_modules/a.js; note miniconda3/pkgs/x/package.json")?
+        let all = looked(home, home)
+        assert all.len() == 3
+        // a folder of a project in a download is part of it
+        for (path, _, h) in all { assert h.review == (path == ".cache/lm-studio") }
+    }
+}
+
+test "a folder of many loose files counts as a whole" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-clean")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = std.path.resolve(dir.path())?
+        // more than the scanner keeps by name
+        sh("cd '$home' && mkdir -p .yarn/berry/cache .Trash && for i in $$(seq 100); do
+            head -c 50000 /dev/zero > .yarn/berry/cache/$$i.zip; head -c 50000 /dev/zero > .Trash/$$i; done")?
+        let want: Vec<str> = [".Trash: macOS", ".yarn/berry/cache: Yarn"]
+        assert found(home, home) == want
+    }
+}
+
+test "the age is that of the project, and checkouts are told" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-clean")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let home = std.path.resolve(dir.path())?
+        // times in UTC: 2020-01-01, and 2024-01-01 for one source file
+        sh("cd '$home' && export TZ=UTC && $BUILD
+            file code/old/target/bin; note code/old/Cargo.toml; file code/old/src/main.rs
+            file code/new/target/bin; note code/new/Cargo.toml; file code/new/src/main.rs
+            file code/new/node_modules/a.js; note code/new/package.json
+            file .cache/tool/work/f; mkdir .cache/tool/work/.git
+            file code/target/Cargo/x; note code/Cargo.toml; note code/target/.git
+            find . -type f -exec touch -t 202001010000 {} +
+            touch -t 202401010000 code/new/src/main.rs; touch code/new/node_modules/a.js")?
+        let all = looked(home, home)
+        assert all.len() == 4
+        for (path, _, h) in all {
+            match path {
+                "code/old/target" => assert h.changed == 1_577_836_800 && !h.repo
+                // edited in 2024; what npm did today is no work on it
+                "code/new/target" => assert h.changed == 1_704_067_200
+                "code/new/node_modules" => assert h.changed > 1_704_067_200
+                ".cache/tool" => assert h.repo && h.changed == 1_577_836_800
+                // a checkout that is called `target` is nobody's build
+                _ => assert false
+            }
+        }
+    }
+}
+
+test "every rule says where to look" {
+    for r in rules() { assert r.places.is_empty() != r.folders.is_empty() && !r.name.is_empty() }
+}

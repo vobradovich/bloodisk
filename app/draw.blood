@@ -1,4 +1,9 @@
 /// Draws the window from the state.
+///
+/// While an edge of the window is dragged, macOS holds the program up: the last page drawn is only
+/// laid out again, and `s.w` and `s.h` stay what they were until the button is released. So what
+/// follows the window's edges or its middle is placed by the layout (`Fill`, `justify`, `align`);
+/// the two only say how much room there is for what is painted.
 namespace bloodisk.app
 
 const ROW_H: f32 = 30.0
@@ -41,6 +46,7 @@ pub fn draw(s: App, mut v: ui.View<Msg>) {
             .Home => home(s, s.theme, mut v)
             .Scan => scan(s, s.theme, mut v)
             .Dupes => dupes_page(s, s.theme, mut v)
+            .Clean => clean_page(s, s.theme, mut v)
         }
         if s.menu is .Some(m) { menu(s, s.theme, m, mut v) }
         if s.show_settings { settings(s, s.theme, mut v) }
@@ -49,6 +55,7 @@ pub fn draw(s: App, mut v: ui.View<Msg>) {
     v.key(.Escape, ui.Mods {}, .Escape)
     v.key(.Char { ch: 'o' }, ui.Mods { cmd: true }, .PickFolder)
     v.key(.Char { ch: ',' }, ui.Mods { cmd: true }, .ToggleSettings)
+    if s.screen == .Clean { v.key(.Char { ch: 'r' }, ui.Mods { cmd: true }, .Clean { msg: .Again }) }
     if s.screen == .Scan {
         v.key(.Char { ch: 'r' }, ui.Mods { cmd: true }, .Rescan)
         v.key(.Left, ui.Mods { cmd: true }, .Back)
@@ -61,46 +68,78 @@ pub fn draw(s: App, mut v: ui.View<Msg>) {
 
 fn home(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
     let w = (s.w - 64.0).min(820.0)
-    let page = v.style(ui.Style { pad: ui.Insets { left: (s.w - w) / 2.0, top: 58.0, right: (s.w - w) / 2.0, bottom: 24.0 } })
-    v.scroll("home", ui.Box { h: .Fill, gap: 12.0, style: page }) { mut v =>
-        v.row("head", ui.Box { justify: .SpaceBetween, align: .Start }) { mut v =>
-            v.col("names", ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
-                text(mut v, "name", "Bloodisk", bloodisk.pen.Face { size: 26.0, weight: bloodisk.pen.BRAND }, th.text)
-                text(mut v, "tag", s.lang.tr("See what's using your disk space, and clean it up safely."), BODY, th.text_dim)
-            }
-            symbol(mut v, th, "settings-button", .Gear, s.lang.tr("Settings"), true, .ToggleSettings)
+    let page = v.style(ui.Style { pad: ui.Insets { left: 32.0, top: 58.0, right: 32.0, bottom: 24.0 } })
+    v.scroll("home", ui.Box { h: .Fill, style: page }) { mut v =>
+        v.row("middle", ui.Box { justify: .Center }) { mut v =>
+            v.col("page", ui.Box { max_w: 820.0, gap: 12.0 }) { mut v => home_page(s, th, w, mut v) }
         }
-        v.spacer("gap-1", .Fill, fixed(10.0))
-        text(mut v, "disks", s.lang.tr("DISKS"), bloodisk.pen.Face { size: 11.0, weight: bloodisk.pen.BOLD }, th.text_faint)
-        for i in 0..s.volumes.len() { volume_card(s, th, i, w, mut v) }
-        if s.volumes.is_empty() { text(mut v, "none", s.lang.tr("No disks found"), BODY, th.text_faint) }
-        v.spacer("gap-2", .Fill, fixed(4.0))
-        v.row("places", ui.Box { gap: 14.0 }) { mut v =>
-            place_card(th, PlaceCard { key: "folder", glyph: "📁", title: s.lang.tr("A folder"), sub: s.lang.tr("Choose a folder to scan"), msg: .PickFolder }, (w - 14.0) / 2.0, mut v)
-            place_card(th, PlaceCard { key: "own", glyph: "🏠", title: s.lang.tr("Home"), sub: std.path.file_name(s.home) ?? "", msg: .OpenHome }, (w - 14.0) / 2.0, mut v)
-        }
-        v.spacer("gap-3", .Fill, fixed(4.0))
-        text(mut v, "tools", s.lang.tr("TOOLS"), bloodisk.pen.bold(11.0), th.text_faint)
-        v.stack("dupes-tool", ui.Box { w: fixed(w), h: fixed(64.0) }) { mut v => dupes_tool(s, th, w, mut v) }
     }
 }
 
-/// The card that opens the duplicate finder, as in the original.
-fn dupes_tool(s: App, th: bloodisk.theme.Theme, w: f32, mut v: ui.View<Msg>) {
-    let over = bloodisk.pen.hovering(mut v, "tool", 0)
-    bloodisk.pen.framed(mut v, bloodisk.pen.at(0.0, 0.0, w, 64.0), 10.0, if over { th.surface.mix(th.surface_hi, 0.6).ink(0.9) } else { th.surface.ink(0.8) }, 1.0, if over { th.stroke.mix(th.accent, 0.5).ink(0.8) } else { th.stroke.ink(0.6) })
-    let hue = bloodisk.theme.rgb(0x2fd8c0)
-    bloodisk.pen.fill(mut v, bloodisk.pen.at(12.0, 12.0, 40.0, 40.0), 8.0, tint(th, hue, if th.dark { 0.16 } else { 0.2 }))
-    bloodisk.pen.icon(mut v, .Copies, 32.0, 32.0, 20.0, if th.dark { hue.ink(1.0) } else { hue.mix(bloodisk.theme.BLACK, 0.38).ink(1.0) })
-    bloodisk.pen.line(mut v, 64.0, 22.0, .Left, s.lang.tr("Find duplicates"), bloodisk.pen.bold(14.0), th.text.ink(1.0))
-    let status = if s.dupes.running { s.lang.tr("Comparing…") } else { s.lang.tr("Photos, videos and projects copied in more than one place") }
-    let shown = bloodisk.pen.fit(mut v, status, bloodisk.pen.regular(12.0), w - 200.0, false)
-    bloodisk.pen.line(mut v, 64.0, 42.0, .Left, shown, bloodisk.pen.regular(12.0), th.text_dim.ink(1.0))
-    let label = if s.dupes.ran { s.lang.tr("View") } else { s.lang.tr("Open") }
-    action_button(mut v, th, "tool", bloodisk.pen.at(w - 118.0, 16.0, 104.0, 32.0), label, .Some(.Copies), false)
-    let hots: Vec<bloodisk.pen.Hot<Msg>> = []
-    hot(mut hots, "tool", 0, bloodisk.pen.at(0.0, 0.0, w, 64.0), s.lang.tr("Find duplicates"), .OpenDupes)
-    bloodisk.pen.buttons(mut v, move hots)
+/// `w` is how wide the page is, for the words that have to be cut.
+fn home_page(s: App, th: bloodisk.theme.Theme, w: f32, mut v: ui.View<Msg>) {
+    v.row("head", ui.Box { justify: .SpaceBetween, align: .Start }) { mut v =>
+        v.col("names", ui.Box { w: .Hug, gap: 6.0 }) { mut v =>
+            text(mut v, "name", "Bloodisk", bloodisk.pen.Face { size: 26.0, weight: bloodisk.pen.BRAND }, th.text)
+            text(mut v, "tag", s.lang.tr("See what's using your disk space, and clean it up safely."), BODY, th.text_dim)
+        }
+        symbol(mut v, th, "settings-button", .Gear, s.lang.tr("Settings"), true, .ToggleSettings)
+    }
+    v.spacer("gap-1", .Fill, fixed(10.0))
+    text(mut v, "disks", s.lang.tr("DISKS"), bloodisk.pen.Face { size: 11.0, weight: bloodisk.pen.BOLD }, th.text_faint)
+    for i in 0..s.volumes.len() { volume_card(s, th, i, w, mut v) }
+    if s.volumes.is_empty() { text(mut v, "none", s.lang.tr("No disks found"), BODY, th.text_faint) }
+    v.spacer("gap-2", .Fill, fixed(4.0))
+    v.row("places", ui.Box { gap: 14.0 }) { mut v =>
+        place_card(th, PlaceCard { key: "folder", glyph: "📁", title: s.lang.tr("A folder"), sub: s.lang.tr("Choose a folder to scan"), msg: .PickFolder }, (w - 14.0) / 2.0, mut v)
+        place_card(th, PlaceCard { key: "own", glyph: "🏠", title: s.lang.tr("Home"), sub: std.path.file_name(s.home) ?? "", msg: .OpenHome }, (w - 14.0) / 2.0, mut v)
+    }
+    v.spacer("gap-3", .Fill, fixed(4.0))
+    text(mut v, "tools", s.lang.tr("TOOLS"), bloodisk.pen.bold(11.0), th.text_faint)
+    let compare = Tool {
+        which: .Copies
+        hue: bloodisk.theme.rgb(0x2fd8c0)
+        title: s.lang.tr("Find duplicates")
+        status: if s.dupes.running { s.lang.tr("Comparing…") } else { s.lang.tr("Photos, videos and projects copied in more than one place") }
+        button: if s.dupes.ran { s.lang.tr("View") } else { s.lang.tr("Open") }
+        msg: .OpenDupes
+    }
+    tool("dupes-tool", compare, th, w, mut v)
+    let known = !s.is_busy() && s.clean.all > 0
+    let free = Tool {
+        which: .Bolt
+        hue: bloodisk.theme.rgb(0xffa53d)
+        title: s.lang.tr("Free up space")
+        status: if known { s.lang.fill("{size} can be freed on {place}", [("size", bloodisk.tree.fmt_size(s.clean.all)), ("place", s.title.clone())]) } else { s.lang.tr("Caches, logs and leftovers that apps make again") }
+        button: if known { s.lang.tr("View") } else { s.lang.tr("Open") }
+        msg: .OpenClean
+    }
+    tool("clean-tool", free, th, w, mut v)
+}
+
+struct Tool { which: bloodisk.pen.Icon, hue: bloodisk.theme.Rgb, title: str, status: str, button: str, msg: Msg }
+
+/// The card that opens a tool, as in the original.
+fn tool(key: str, c: Tool, th: bloodisk.theme.Theme, w: f32, mut v: ui.View<Msg>) {
+    let face = v.style(ui.Style {
+        radius: 10.0
+        bg: .Some(th.surface.ink(0.8))
+        hover_bg: .Some(th.surface.mix(th.surface_hi, 0.6).ink(0.9))
+        border: .Some(th.stroke.ink(0.6))
+        hover_border: .Some(th.stroke.mix(th.accent, 0.5).ink(0.8))
+        border_w: 1.0
+    })
+    v.row(key, ui.Box { h: fixed(64.0), justify: .SpaceBetween, style: face }) { mut v =>
+        v.on_click(c.msg.clone())
+        v.stack("words", ui.Box { w: fixed(w - 130.0), h: fixed(64.0) }) { mut v =>
+            bloodisk.pen.fill(mut v, bloodisk.pen.at(12.0, 12.0, 40.0, 40.0), 8.0, tint(th, c.hue, if th.dark { 0.16 } else { 0.2 }))
+            bloodisk.pen.icon(mut v, c.which, 32.0, 32.0, 20.0, if th.dark { c.hue.ink(1.0) } else { c.hue.mix(bloodisk.theme.BLACK, 0.38).ink(1.0) })
+            bloodisk.pen.line(mut v, 64.0, 22.0, .Left, c.title, bloodisk.pen.bold(14.0), th.text.ink(1.0))
+            let shown = bloodisk.pen.fit(mut v, c.status, bloodisk.pen.regular(12.0), w - 200.0, false)
+            bloodisk.pen.line(mut v, 64.0, 42.0, .Left, shown, bloodisk.pen.regular(12.0), th.text_dim.ink(1.0))
+        }
+        v.stack("button", ui.Box { w: fixed(118.0), h: fixed(64.0) }) { mut v => action_button(mut v, th, "face", bloodisk.pen.at(0.0, 16.0, 104.0, 32.0), c.button, .Some(c.which), false) }
+    }
 }
 
 fn volume_card(s: App, th: bloodisk.theme.Theme, i: u64, w: f32, mut v: ui.View<Msg>) {
@@ -147,7 +186,7 @@ fn place_card(th: bloodisk.theme.Theme, card: PlaceCard, w: f32, mut v: ui.View<
         border: .Some(th.stroke.ink(0.6))
         border_w: 1.0
     })
-    v.row(card.key, ui.Box { w: fixed(w), gap: 14.0, align: .Center, style }) { mut v =>
+    v.row(card.key, ui.Box { gap: 14.0, align: .Center, style }) { mut v =>
         v.on_click(card.msg.clone())
         text(mut v, "glyph", card.glyph, bloodisk.pen.Face { size: 20.0, weight: bloodisk.pen.REGULAR }, th.text)
         v.col("words", ui.Box { w: .Hug, gap: 3.0 }) { mut v =>
@@ -165,15 +204,18 @@ fn scan(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
         let body = v.style(ui.Style { pad: ui.Insets { left: 8.0, top: 0.0, right: 16.0, bottom: 12.0 } })
         v.row("body", ui.Box { h: .Fill, style: body }) { mut v =>
             let size = s.chart_size()
-            v.stack("chart", ui.Box { w: fixed(size.w), h: fixed(size.h) }) { mut v => chart(s, th, size, mut v) }
-            v.on_input { move e =>
-                match e.kind {
-                    .Move => .Send(.ChartMove { x: e.x, y: e.y })
-                    .Leave => .Send(.ChartLeave)
-                    .Down { button: .Left, .. } => .Take
-                    .Up { button: .Left } => .Send(.ChartClick { x: e.x, y: e.y })
-                    .Down { button: .Right, .. } => .Send(.ChartMenu { x: e.x, y: e.y, at_x: e.rect.x + e.x, at_y: e.rect.y + e.y })
-                    _ => .Pass
+            let room = v.style(ui.Style { clip_children: true })
+            v.col("chart-room", ui.Box { h: .Fill, align: .Center, justify: .Center, style: room }) { mut v =>
+                v.stack("chart", ui.Box { w: fixed(size.w), h: fixed(size.h) }) { mut v => chart(s, th, size, mut v) }
+                v.on_input { move e =>
+                    match e.kind {
+                        .Move => .Send(.ChartMove { x: e.x, y: e.y })
+                        .Leave => .Send(.ChartLeave)
+                        .Down { button: .Left, .. } => .Take
+                        .Up { button: .Left } => .Send(.ChartClick { x: e.x, y: e.y })
+                        .Down { button: .Right, .. } => .Send(.ChartMenu { x: e.x, y: e.y, at_x: e.rect.x + e.x, at_y: e.rect.y + e.y })
+                        _ => .Pass
+                    }
                 }
             }
             panel(s, th, mut v)
@@ -395,7 +437,7 @@ fn row(s: App, th: bloodisk.theme.Theme, i: u64, inner: f32, mut v: ui.View<Msg>
 fn menu(s: App, th: bloodisk.theme.Theme, m: Menu, mut v: ui.View<Msg>) {
     let w: f32 = 220.0
     let x = m.x.min(s.w - w - 8.0)
-    let y = m.y.min(s.h - 160.0)
+    let y = m.y.min(s.h - 190.0)
     let back = v.style(ui.Style { overlay: true, bg: .Some(ui.Color.clear()), color: .Some(ui.Color.clear()) })
     v.button_box("menu-back", s.lang.tr("Close"), .Fill, .Fill, back, .CloseMenu)
     let place = v.style(ui.Style { overlay: true, blocks_input: false, pad: ui.Insets { left: x, top: y, right: 0.0, bottom: 0.0 } })
@@ -406,6 +448,7 @@ fn menu(s: App, th: bloodisk.theme.Theme, m: Menu, mut v: ui.View<Msg>) {
             v.text("what", bloodisk.pen.fit(mut v, m.name, SMALL, w - 34.0, true), head)
             menu_item(th, "open", s.lang.tr("Open"), .Open, mut v)
             menu_item(th, "reveal", s.lang.tr("Reveal in Finder"), .Reveal, mut v)
+            menu_item(th, "copy", s.lang.tr("Copy path"), .CopyPath, mut v)
             if m.is_dir && !s.scanning { menu_item(th, "rescan", s.lang.tr("Rescan"), .RescanItem, mut v) }
         }
     }

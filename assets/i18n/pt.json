@@ -377,5 +377,9 @@
   "{size} selected": "{size} selecionados",
   "Free software under the GNU AGPL 3.0, distributed without warranty. Back up important files before deleting them.": "Software livre sob a GNU AGPL 3.0, distribuído sem garantia. Faça uma cópia dos arquivos importantes antes de excluí-los.",
   "Read the license": "Ler a licença",
-  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "Os arquivos excluídos não podem ser recuperados, nem mesmo da Lixeira. Guarde uma cópia do que você possa precisar."
+  "Deleted files can't be recovered, not even from the Trash. Keep a backup of anything you may need.": "Os arquivos excluídos não podem ser recuperados, nem mesmo da Lixeira. Guarde uma cópia do que você possa precisar.",
+  "Days unchanged": "Dias sem alterações",
+  "unchanged for {n} days": "sem alterações há {n} dias",
+  "Nothing matches the filters": "Nada corresponde aos filtros",
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "O Bloodisk não apaga nada: mostre um item no Finder para removê-lo você mesmo."
 }

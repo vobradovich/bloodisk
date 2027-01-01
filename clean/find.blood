@@ -1,0 +1,223 @@
+/// Looks for what the rules know in a scanned tree. Nothing is ever deleted or changed.
+///
+/// It runs beside the window, which draws from the same tree: the lock is held for a few
+/// milliseconds at a time, and never while the disk is asked.
+namespace bloodisk.clean
+
+/// Nodes looked at under one lock.
+const STEP: u64 = 50_000
+const FREE: u32 = 4_294_967_295
+const GONE: u32 = 4_294_967_294
+
+/// One file or folder that can go.
+@derive(Copy)
+pub struct Hit {
+    pub node: u32
+    /// Its place in `rules()`.
+    pub rule: u64
+    /// Newest change in it, and for a project's folder also in the project around it, in seconds
+    /// since the epoch. 0 when unknown.
+    pub changed: u32 = 0
+    /// There is a Git checkout in it.
+    pub repo: bool = false
+    /// Its rule says to look first, or that of another place in it.
+    pub review: bool = false
+}
+
+/// A folder with a name some rules look for; the files around it decide.
+struct Candidate { node: u32, path: str, rules: Vec<u64> }
+
+@derive(Copy)
+struct Place { node: u32, top: bool }
+
+fn names(path: str) -> Vec<str> {
+    let out: Vec<str> = []
+    for p in path.split("/") { if !p.is_empty() { out.push(p.clone()) } }
+    out
+}
+
+fn same(a: str, b: str) -> bool { a == b || (a.len() == b.len() && std.text.ascii_lower_str(a) == std.text.ascii_lower_str(b)) }
+
+fn starts_with(long: [str], short: [str]) -> bool {
+    if short.len() > long.len() { return false }
+    for i in 0..short.len() { if !same(long[i], short[i]) { return false } }
+    true
+}
+
+/// Everything at the rules' fixed places.
+fn at_places(t: bloodisk.tree.Tree, home: str, rules: [Rule]) -> Vec<Hit> {
+    let out: Vec<Hit> = []
+    let seen: Set<u32> = Set.new()
+    let root = names(t.root_path)
+    for r in 0..rules.len() {
+        for key in rules[r].places {
+            let want = names(if key.starts_with("~") { "$home${key[1..]}" } else { key.clone() })
+            if want.len() <= root.len() || !starts_with(want, root) { continue }
+            let at: Vec<u32> = [0]
+            for k in root.len()..want.len() {
+                let files_too = k + 1 == want.len() && !key.ends_with("/")
+                let next: Vec<u32> = []
+                for n in at {
+                    let c = t.nodes[n].first_child
+                    while c != bloodisk.tree.NONE {
+                        let fits = t.nodes[c].kind == .Dir || (files_too && t.nodes[c].kind == .File)
+                        if fits && (want[k] == "*" || same(want[k], t.nodes[c].name)) { next.push(c) }
+                        c = t.nodes[c].next_sibling
+                    }
+                }
+                at = move next
+            }
+            for n in at { if seen.insert(n) { out.push(Hit { node: n, rule: r }) } }
+        }
+    }
+    out
+}
+
+/// Where projects can be: the home folder, or a scanned folder in it or on another disk.
+fn start_of_projects(t: bloodisk.tree.Tree, home: str) -> Option<Place> {
+    let (root, own) = (names(t.root_path), names(home))
+    if own.is_empty() { return .None }
+    if starts_with(own, root) {
+        let at: u32 = 0
+        for k in root.len()..own.len() {
+            let c = t.nodes[at].first_child
+            while c != bloodisk.tree.NONE && !same(t.nodes[c].name, own[k]) { c = t.nodes[c].next_sibling }
+            if c == bloodisk.tree.NONE { return .None }
+            at = c
+        }
+        return .Some(Place { node: at, top: true })
+    }
+    let base: u64 = if starts_with(root, own) { own.len() } else if root[0] == "Volumes" && root.len() > 1 { 2 } else { return .None }
+    for k in base..root.len() { if closed(root[k], k == base) { return .None } }
+    .Some(Place { node: 0, top: root.len() == base })
+}
+
+/// Folders that hold programs and their data, not projects. What is in them can't be built again.
+fn closed(name: str, top: bool) -> bool {
+    (top && (name.starts_with(".") || name == "Library" || name == "Applications")) || name == ".git" || name == "node_modules" || name.ends_with(".app")
+}
+
+fn fits(path: str, r: Rule) -> bool needs { std.sys.Fs } {
+    if r.beside.is_empty() && r.inside.is_empty() { return true }
+    let around = std.path.parent(path) ?? "/"
+    for f in r.beside { if std.sys.Fs.exists(std.path.join(around, f)) ?? false { return true } }
+    for f in r.inside { if std.sys.Fs.exists(std.path.join(path, f)) ?? false { return true } }
+    false
+}
+
+/// Folders of projects that a rule names, where the files beside or in them agree.
+fn in_projects(tree: Mutex<bloodisk.tree.Tree>, home: str, rules: [Rule], mut hits: Vec<Hit>, stop: () -> bool) needs { std.sys.Fs } {
+    let by_name: Map<str, Vec<u64>> = Map.new()
+    for r in 0..rules.len() {
+        for f in rules[r].folders {
+            let all = by_name.get_cloned(f) ?? []
+            all.push(r)
+            by_name.insert(f.clone(), all)
+        }
+    }
+    let todo: Vec<Place> = []
+    if tree.with({ mut t => start_of_projects(t, home) }) is .Some(p) { todo.push(p) }
+    while !todo.is_empty() && !stop() {
+        let asked = tree.with { mut t =>
+            let out: Vec<Candidate> = []
+            let left = STEP
+            while left > 0 {
+                let .Some(p) = (try todo.pop()).ok() else { break }
+                let c = t.nodes[p.node].first_child
+                while c != bloodisk.tree.NONE {
+                    left = left.saturating_sub(1)
+                    if t.nodes[c].kind == .Dir {
+                        // a checkout may be called `target` or `build` itself
+                        if !t.nodes[c].repo && by_name.contains(t.nodes[c].name) {
+                            out.push(Candidate { node: c, path: t.path(c), rules: by_name.get_cloned(t.nodes[c].name) ?? [] })
+                        } else if !closed(t.nodes[c].name, p.top) {
+                            todo.push(Place { node: c, top: false })
+                        }
+                    }
+                    c = t.nodes[c].next_sibling
+                }
+            }
+            out
+        }
+        for a in asked {
+            let rule: Option<u64> = .None
+            for r in a.rules { if fits(a.path, rules[r]) { rule = .Some(r); break } }
+            if rule is .Some(r) {
+                hits.push(Hit { node: a.node, rule: r })
+            } else if !closed(std.path.file_name(a.path) ?? "", false) {
+                todo.push(Place { node: a.node, top: false })
+            }
+        }
+    }
+}
+
+/// Drops what lies in something else found, and works out ages and Git checkouts. A node always
+/// comes after the folder it is in, so one pass down and one up see the whole tree.
+fn measure(tree: Mutex<bloodisk.tree.Tree>, rules: [Rule], found: [Hit], stop: () -> bool) -> Vec<Hit> {
+    let n = tree.with { mut t => t.nodes.len() }
+    // the hit each node is in
+    let owner = Vec.filled<u32>(n, FREE)
+    for i in 0..found.len() { owner[found[i].node] = i.to_u32() }
+    let newest = Vec.filled<u32>(n, 0)
+    let out: Vec<Hit> = []
+    for h in found { out.push(Hit { review: rules[h.rule].review, ..h }) }
+    let nested: Set<u32> = Set.new()
+    let around: Vec<u32> = Vec.filled<u32>(found.len(), 0)
+    let at: u64 = 0
+    while at < n && !stop() {
+        let end = std.num.min(at + STEP, n)
+        tree.with { mut t =>
+            for i in at..end {
+                let up = t.nodes[i].parent
+                let above = if up == bloodisk.tree.NONE { FREE } else { owner[up] }
+                if t.nodes[i].detached || above == GONE { owner[i] = GONE; continue }
+                if above != FREE {
+                    if owner[i] != FREE {
+                        let inner = found[owner[i]].rule
+                        let _ = nested.insert(owner[i])
+                        // a cache with models in it needs a look as well; one with a `target` does not
+                        if rules[inner].review && !rules[inner].in_projects() { out[above].review = true }
+                    }
+                    owner[i] = above
+                } else if owner[i] != FREE { around[owner[i]] = up }
+                let o = owner[i]
+                if o == FREE { newest[i] = t.nodes[i].changed; continue }
+                out[o].changed = std.num.max(out[o].changed, t.nodes[i].changed)
+                if t.nodes[i].repo { out[o].repo = true }
+            }
+        }
+        at = end
+    }
+    let left = n
+    while left > 1 && !stop() {
+        let start = std.num.max(left.saturating_sub(STEP), 1u64)
+        tree.with { mut t =>
+            for k in 0..left - start {
+                let i = left - 1 - k
+                if owner[i] == FREE {
+                    let up = t.nodes[i].parent
+                    newest[up] = std.num.max(newest[up], newest[i])
+                }
+            }
+        }
+        left = start
+    }
+    let kept: Vec<Hit> = []
+    for i in 0..out.len() {
+        if nested.contains(i.to_u32()) { continue }
+        let h = out[i]
+        if rules[h.rule].in_projects() { h.changed = std.num.max(h.changed, newest[around[i]]) }
+        kept.push(h)
+    }
+    kept
+}
+
+/// Finds what can go and leaves it in the tree's `hits`. Gives up as soon as `stop` says so.
+pub fn find(tree: Mutex<bloodisk.tree.Tree>, home: str, stop: () -> bool) needs { std.sys.Fs } {
+    let rules = rules()
+    let hits = tree.with { mut t => at_places(t, home, rules) }
+    in_projects(tree, home, rules, mut hits, stop)
+    let done = measure(tree, rules, hits, stop)
+    if stop() { return }
+    tree.with { mut t => t.hits = done.clone() }
+}

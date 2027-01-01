@@ -6,40 +6,45 @@ const PAGE_X: f32 = 16.0
 const PAGE_Y: f32 = TOP + 2.0
 
 fn dupes_page(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
-    // in one container triangles cover boxes and text, so gradients lie on containers below
-    v.stack("dupes-back", ui.Box { h: .Fill }) { mut v => dupes_background(s, th, mut v) }
-    v.stack("dupes", ui.Box { h: .Fill }) { mut v =>
-        let hots: Vec<bloodisk.pen.Hot<Msg>> = []
-        let panel = side_panel(s)
-        let w = panel.x - 16.0 - PAGE_X
-        let bottom = s.h - 16.0
-        dupes_top(s, th, mut hots, mut v)
-        places(s, th, w, mut hots, mut v)
-        let tools_y = PAGE_Y + 108.0 + 14.0
-        let search_w = toolbar(s, th, tools_y, w, mut hots, mut v)
-        let rules_y = tools_y + 44.0
-        let (rules_h, field) = rules(s, th, rules_y, w, mut hots, mut v)
-        actions(s, th, bottom - 58.0, w, mut hots, mut v)
-        let picture = file_panel(s, th, panel, mut hots, mut v)
-        let list = bloodisk.pen.at(PAGE_X, rules_y + rules_h + 10.0, w, bottom - 68.0 - rules_y - rules_h - 10.0)
-        bloodisk.pen.buttons(mut v, move hots)
+    let back = v.style(ui.Style { gradient: .Some(ui.Gradient { from: th.bg_top.ink(1.0), to: th.bg_bottom.ink(1.0), vertical: true }) })
+    v.stack("dupes", ui.Box { h: .Fill, style: back }) { mut v =>
+        let clipped = v.style(ui.Style { clip_children: true })
+        v.row("dupes-body", ui.Box { h: .Fill }) { mut v =>
+            v.stack("dupes-left", ui.Box { h: .Fill, style: clipped }) { mut v =>
+                let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+                let w = s.w - side_width(s) - 2.0 * PAGE_X - 16.0
+                let bottom = s.h - 16.0
+                places(s, th, w, mut hots, mut v)
+                let tools_y = PAGE_Y + 108.0 + 14.0
+                let search_w = toolbar(s, th, tools_y, w, mut hots, mut v)
+                let rules_y = tools_y + 44.0
+                let (rules_h, field) = rules(s, th, rules_y, w, mut hots, mut v)
+                let list = bloodisk.pen.at(PAGE_X, rules_y + rules_h + 10.0, w, bottom - 68.0 - rules_y - rules_h - 10.0)
+                bloodisk.pen.buttons(mut v, move hots)
 
-        let clear = v.style(ui.Style { bg: .Some(ui.Color.clear()), color: .Some(th.text.ink(1.0)), caret_ink: .Some(th.accent.ink(1.0)), font: bloodisk.pen.regular(13.0).font(), pad: ui.Insets.xy(0.0, 0.0) })
-        v.stack("search-place", bloodisk.pen.placed(bloodisk.pen.at(PAGE_X + 32.0, tools_y, search_w - 62.0, 34.0))) { mut v =>
-            v.field("search", s.lang.tr("Search names and folders"), s.dupes.search, ui.FieldSpec { h: fixed(34.0), style: clear, font: .Some(bloodisk.pen.regular(13.0).font()) }) { move t => .Dupe { msg: .Search { text: t } } }
-        }
-        if s.dupes.draft is .Some(draft) {
-            v.stack("rule-place", bloodisk.pen.placed(bloodisk.pen.at(field.x + 12.0, field.y, field.w - 24.0, field.h))) { mut v =>
-                v.field("rule", s.lang.tr("**/Archive/**  or  ~/Pictures"), draft, ui.FieldSpec { h: fixed(field.h), style: clear, font: .Some(bloodisk.pen.regular(13.0).font()) }) { move t => .Dupe { msg: .Draft { text: t } } }
-                v.on_key(.Enter, ui.Mods {}, .Dupe { msg: .AddRule })
+                let clear = v.style(ui.Style { bg: .Some(ui.Color.clear()), color: .Some(th.text.ink(1.0)), caret_ink: .Some(th.accent.ink(1.0)), font: bloodisk.pen.regular(13.0).font(), pad: ui.Insets.xy(0.0, 0.0) })
+                v.stack("search-place", bloodisk.pen.placed(bloodisk.pen.at(PAGE_X + 32.0, tools_y, search_w - 62.0, 34.0))) { mut v =>
+                    v.field("search", s.lang.tr("Search names and folders"), s.dupes.search, ui.FieldSpec { h: fixed(34.0), style: clear, font: .Some(bloodisk.pen.regular(13.0).font()) }) { move t => .Dupe { msg: .Search { text: t } } }
+                }
+                if s.dupes.draft is .Some(draft) {
+                    v.stack("rule-place", bloodisk.pen.placed(bloodisk.pen.at(field.x + 12.0, field.y, field.w - 24.0, field.h))) { mut v =>
+                        v.field("rule", s.lang.tr("**/Archive/**  or  ~/Pictures"), draft, ui.FieldSpec { h: fixed(field.h), style: clear, font: .Some(bloodisk.pen.regular(13.0).font()) }) { move t => .Dupe { msg: .Draft { text: t } } }
+                        v.on_key(.Enter, ui.Mods {}, .Dupe { msg: .AddRule })
+                    }
+                }
+                if list.h > 20.0 { group_list(s, th, list, mut v) }
+                v.col("actions-place", ui.Box { h: .Fill, justify: .End }) { mut v =>
+                    v.stack("actions", ui.Box { w: fixed(PAGE_X + w), h: fixed(74.0) }) { mut v =>
+                        let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+                        actions(s, th, 0.0, w, mut hots, mut v)
+                        bloodisk.pen.buttons(mut v, move hots)
+                    }
+                }
             }
+            let panel = side_panel(s)
+            v.stack("side-panel", ui.Box { w: fixed(panel.w + PAGE_X), h: fixed(s.h) }) { mut v => side(s, th, panel, mut v) }
         }
-        if list.h > 20.0 { group_list(s, th, list, mut v) }
-        if picture.w > 0.0 {
-            let round = v.style(ui.Style { radius: 10.0 })
-            v.stack("picture-place", bloodisk.pen.placed(picture)) { mut v => v.image_styled("picture", ui.Size { w: picture.w, h: picture.h }, s.dupes.large, round) }
-        }
-        picture_buttons(s, th, panel, mut v)
+        page_top(s, th, s.lang.tr("Duplicates"), mut v)
         if s.dupes.menu { add_menu(s, th, mut v) }
     }
     let plain = ui.Mods {}
@@ -52,29 +57,39 @@ fn dupes_page(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
     }
 }
 
-/// The place of the panel about the selected file.
-fn side_panel(s: App) -> ui.Rect {
-    let w = std.num.clamp((s.w - 2.0 * PAGE_X) * 0.34, 300.0f32, 420.0f32)
-    bloodisk.pen.at(s.w - PAGE_X - w, PAGE_Y, w, s.h - 16.0 - PAGE_Y)
+fn side_width(s: App) -> f32 { std.num.clamp((s.w - 2.0 * PAGE_X) * 0.34, 300.0f32, 420.0f32) }
+
+/// The panel about the selected file, in the strip along the right edge that it is in.
+fn side_panel(s: App) -> ui.Rect { bloodisk.pen.at(0.0, PAGE_Y, side_width(s), s.h - 16.0 - PAGE_Y) }
+
+fn side(s: App, th: bloodisk.theme.Theme, panel: ui.Rect, mut v: ui.View<Msg>) {
+    // in one container triangles cover boxes and text, so what glows is in one below
+    v.stack("side-back", ui.Box { h: .Fill }) { mut v => side_back(s, th, panel, mut v) }
+    v.stack("side-front", ui.Box { h: .Fill }) { mut v =>
+        let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+        let picture = file_panel(s, th, panel, mut hots, mut v)
+        bloodisk.pen.buttons(mut v, move hots)
+        if picture.w > 0.0 {
+            let round = v.style(ui.Style { radius: 10.0 })
+            v.stack("picture-place", bloodisk.pen.placed(picture)) { mut v => v.image_styled("picture", ui.Size { w: picture.w, h: picture.h }, s.dupes.large, round) }
+        }
+        picture_buttons(s, th, panel, mut v)
+    }
 }
 
 fn picture_frame(panel: ui.Rect) -> ui.Rect { bloodisk.pen.at(panel.x + 18.0, panel.y + 18.0, panel.w - 36.0, ((panel.w - 36.0) * 0.68).min((panel.h - 36.0) * 0.42)) }
 
-/// The window's gradient, and what glows on the side panel.
-fn dupes_background(s: App, th: bloodisk.theme.Theme, mut v: ui.View<Msg>) {
-    bloodisk.pen.gradient(mut v, bloodisk.pen.at(0.0, 0.0, s.w, s.h), th.bg_top.ink(1.0), th.bg_bottom.ink(1.0))
-    let panel = side_panel(s)
-    v.stack("panel-back", ui.Box { h: .Fill }) { mut v =>
-        card(mut v, th, panel)
-        let found: Option<u64> = if s.dupes.selected is .Some(q) { s.dupes.index_of(q.id) } else { .None }
-        if found is .Some(i) {
-            let r = picture_frame(panel)
-            bloodisk.pen.fill(mut v, r, 10.0, th.bg_bottom.ink(0.8))
-            let c = media_color(s.dupes.groups[i].media, s.dupes.groups[i].id, th)
-            if s.dupes.large_for != s.dupes.groups[i].id { bloodisk.pen.glow(mut v, r.x + r.w / 2.0, r.y + r.h / 2.0, r.h * 0.5, c, 0.06) }
-        } else {
-            bloodisk.pen.glow(mut v, panel.x + panel.w / 2.0, panel.y + panel.h / 2.0 - 30.0, 70.0, th.accent, 0.06)
-        }
+/// The card and what glows on it.
+fn side_back(s: App, th: bloodisk.theme.Theme, panel: ui.Rect, mut v: ui.View<Msg>) {
+    card(mut v, th, panel)
+    let found: Option<u64> = if s.dupes.selected is .Some(q) { s.dupes.index_of(q.id) } else { .None }
+    if found is .Some(i) {
+        let r = picture_frame(panel)
+        bloodisk.pen.fill(mut v, r, 10.0, th.bg_bottom.ink(0.8))
+        let c = media_color(s.dupes.groups[i].media, s.dupes.groups[i].id, th)
+        if s.dupes.large_for != s.dupes.groups[i].id { bloodisk.pen.glow(mut v, r.x + r.w / 2.0, r.y + r.h / 2.0, r.h * 0.5, c, 0.06) }
+    } else {
+        bloodisk.pen.glow(mut v, panel.x + panel.w / 2.0, panel.y + panel.h / 2.0 - 30.0, 70.0, th.accent, 0.06)
     }
 }
 
@@ -87,19 +102,30 @@ fn dupe(mut hots: Vec<bloodisk.pen.Hot<Msg>>, name: str, ix: u64, rect: ui.Rect,
     hot(mut hots, name, ix, rect, label, .Dupe { msg })
 }
 
-fn dupes_top(s: App, th: bloodisk.theme.Theme, mut hots: Vec<bloodisk.pen.Hot<Msg>>, mut v: ui.View<Msg>) {
+/// The way back, the page's name and the settings, over the page.
+fn page_top(s: App, th: bloodisk.theme.Theme, title: str, mut v: ui.View<Msg>) {
     let y = TOP / 2.0
-    icon_button(mut v, th, mut hots, "dupes-back", .Back, 100.0, y, 24.0, s.lang.tr("Back"), .GoHome)
-    let home = s.lang.tr("Home")
-    let w = bloodisk.pen.width(mut v, home, bloodisk.pen.regular(13.0))
-    let r = bloodisk.pen.at(124.0, y - 11.0, w + 12.0, 22.0)
-    let over = bloodisk.pen.hovering(mut v, "dupes-home", 0)
-    if over { bloodisk.pen.fill(mut v, r, 5.0, th.surface_hi.ink(0.7)) }
-    bloodisk.pen.line(mut v, r.x + 6.0, y, .Left, home, bloodisk.pen.regular(13.0), if over { th.text.ink(1.0) } else { th.text_dim.ink(1.0) })
-    bloodisk.pen.line(mut v, r.x + r.w + 4.0, y, .Center, "/", bloodisk.pen.regular(13.0), th.text_faint.ink(1.0))
-    bloodisk.pen.line(mut v, r.x + r.w + 14.0, y, .Left, s.lang.tr("Duplicates"), bloodisk.pen.bold(13.0), th.text.ink(1.0))
-    hot(mut hots, "dupes-home", 0, r, home, .GoHome)
-    icon_button(mut v, th, mut hots, "dupes-settings", .Gear, s.w - 24.0, y, 24.0, s.lang.tr("Settings"), .ToggleSettings)
+    v.row("page-top", ui.Box { h: fixed(TOP), justify: .SpaceBetween }) { mut v =>
+        v.stack("page-where", ui.Box { w: fixed(600.0), h: fixed(TOP) }) { mut v =>
+            let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+            icon_button(mut v, th, mut hots, "page-back", .Back, 100.0, y, 24.0, s.lang.tr("Back"), .GoHome)
+            let home = s.lang.tr("Home")
+            let w = bloodisk.pen.width(mut v, home, bloodisk.pen.regular(13.0))
+            let r = bloodisk.pen.at(124.0, y - 11.0, w + 12.0, 22.0)
+            let over = bloodisk.pen.hovering(mut v, "page-home", 0)
+            if over { bloodisk.pen.fill(mut v, r, 5.0, th.surface_hi.ink(0.7)) }
+            bloodisk.pen.line(mut v, r.x + 6.0, y, .Left, home, bloodisk.pen.regular(13.0), if over { th.text.ink(1.0) } else { th.text_dim.ink(1.0) })
+            bloodisk.pen.line(mut v, r.x + r.w + 4.0, y, .Center, "/", bloodisk.pen.regular(13.0), th.text_faint.ink(1.0))
+            bloodisk.pen.line(mut v, r.x + r.w + 14.0, y, .Left, title, bloodisk.pen.bold(13.0), th.text.ink(1.0))
+            hot(mut hots, "page-home", 0, r, home, .GoHome)
+            bloodisk.pen.buttons(mut v, move hots)
+        }
+        v.stack("page-tools", ui.Box { w: fixed(48.0), h: fixed(TOP) }) { mut v =>
+            let hots: Vec<bloodisk.pen.Hot<Msg>> = []
+            icon_button(mut v, th, mut hots, "page-settings", .Gear, 24.0, y, 24.0, s.lang.tr("Settings"), .ToggleSettings)
+            bloodisk.pen.buttons(mut v, move hots)
+        }
+    }
 }
 
 fn card(mut v: ui.View<Msg>, th: bloodisk.theme.Theme, r: ui.Rect) {

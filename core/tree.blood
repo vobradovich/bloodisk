@@ -40,6 +40,10 @@ pub struct Node {
     pub detached: bool = false
     /// A `SmallFiles` node that can still be replaced by its actual files.
     pub expandable: bool = false
+    /// A Git checkout: there is a `.git` in the folder.
+    pub repo: bool = false
+    /// Newest change of a file, or of the files directly in a folder, in seconds since the epoch.
+    pub changed: u32 = 0
 }
 
 /// Blocks that several files can share: a hard-linked file, or the data of APFS clones.
@@ -50,6 +54,8 @@ pub struct Tree {
     pub nodes: Vec<Node>
     /// The folder where each set of shared blocks was counted; elsewhere they count as 0.
     pub owners: Map<SharedId, u32> = Map.new()
+    /// What can be cleaned, as last looked for.
+    pub hits: Vec<bloodisk.clean.Hit> = []
     /// Goes up with every change, so a view knows when to lay itself out again.
     pub version: u64 = 1
     /// Full path of the root node, which is always node 0.
@@ -242,6 +248,8 @@ pub fn Tree.graft(mut t: Tree, to: u32, other: Tree) {
             let id = t.add_child(dst, other.nodes[cur].name, other.nodes[cur].kind, other.nodes[cur].size, other.nodes[cur].files)
             ids[cur] = id
             t.nodes[id].denied = other.nodes[cur].denied
+            t.nodes[id].repo = other.nodes[cur].repo
+            t.nodes[id].changed = other.nodes[cur].changed
             t.nodes[id].expandable = other.nodes[cur].expandable
             stack.push((cur, id))
             cur = other.nodes[cur].next_sibling
@@ -250,4 +258,6 @@ pub fn Tree.graft(mut t: Tree, to: u32, other: Tree) {
     other.owners.for_each { k, folder => if folder != NONE { t.owners.insert(k, ids[folder]) } }
     t.add_size(to, other.nodes[0].size, other.nodes[0].files)
     t.nodes[to].denied = other.nodes[0].denied
+    t.nodes[to].repo = other.nodes[0].repo
+    t.nodes[to].changed = other.nodes[0].changed
 }

@@ -27,7 +27,7 @@ pub struct Limits {
 
 struct Job { node: u32, path: str }
 
-pub struct Item { pub name: str, pub size: u64 }
+pub struct Item { pub name: str, pub size: u64, pub changed: u32 = 0 }
 
 pub struct Listing {
     pub dirs: Vec<str> = []
@@ -39,6 +39,10 @@ pub struct Listing {
     pub denied: bool = false
     /// Entries that could not be read.
     pub unread: u64 = 0
+    /// There is a `.git`: a folder, or a file in a linked worktree.
+    pub repo: bool = false
+    /// Newest change of a file, in seconds since the epoch.
+    pub changed: u32 = 0
 }
 
 /// What the workers of one scan share.
@@ -117,6 +121,7 @@ fn list_dir(c: Ctx, folder: u32, path: str, all: bool, mut scratch: Vec<u8>) -> 
     let max: u64 = if all { 5000 } else { c.limits.max_files }
     let keep_min: u64 = if all { 1 } else { c.limits.keep_min }
     let listed = try bloodisk.platform.list_bulk(path, mut scratch) { move e =>
+        if e.name == ".git" { out.repo = true }
         match e.kind {
             .Link | .Other => {}
             .MountPoint => out.mounts.push(e.name.clone())
@@ -127,8 +132,10 @@ fn list_dir(c: Ctx, folder: u32, path: str, all: bool, mut scratch: Vec<u8>) -> 
             }
             .File => {
                 let size = counted_size(c, folder, e)
+                let changed = std.num.clamp(e.mtime, 0, 4_294_967_295).to_u32()
+                out.changed = std.num.max(out.changed, changed)
                 if size >= keep_min {
-                    out.files.push(Item { name: e.name.clone(), size })
+                    out.files.push(Item { name: e.name.clone(), size, changed })
                     // now and then, so that neither memory nor sorting grows with the folder
                     if out.files.len() >= max * 4 { fold(mut out, max) }
                 } else {
@@ -156,7 +163,8 @@ fn insert_listing(mut t: bloodisk.tree.Tree, node: u32, path: str, l: Listing) -
     }
     for name in l.mounts { let _ = t.add_child(node, name, .Mount, 0, 0) }
     for f in l.files {
-        let _ = t.add_child(node, f.name, .File, f.size, 1)
+        let id = t.add_child(node, f.name, .File, f.size, 1)
+        t.nodes[id].changed = f.changed
         size += f.size
     }
     if l.small_count > 0 {
@@ -165,6 +173,8 @@ fn insert_listing(mut t: bloodisk.tree.Tree, node: u32, path: str, l: Listing) -
     }
     t.add_size(node, size, l.files.len() + l.small_count)
     t.nodes[node].denied = l.denied
+    t.nodes[node].repo = l.repo
+    t.nodes[node].changed = l.changed
     jobs
 }
 
@@ -245,7 +255,10 @@ pub fn expand_small(tree: Mutex<bloodisk.tree.Tree>, small: u32, p: Progress) ne
     tree.with { mut t =>
         // all of them: some may have been renamed or have gone since the scan
         for id in t.children(dir) { if t.nodes[id].kind == .File || t.nodes[id].kind == .SmallFiles { t.remove(id) } }
-        for f in l.files { let _ = t.add_child_sized(dir, f.name, .File, f.size, 1) }
+        for f in l.files {
+            let id = t.add_child_sized(dir, f.name, .File, f.size, 1)
+            t.nodes[id].changed = f.changed
+        }
         if l.small_count > 0 { let _ = t.add_child_sized(dir, bloodisk.tree.SMALL_FILES_NAME, .SmallFiles, l.small_size, l.small_count) }
         t.owners = std.mem.take(mut after)
     }
