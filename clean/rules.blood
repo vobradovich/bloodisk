@@ -31,7 +31,7 @@ pub struct Rule {
     clones: bool = false
 }
 
-fn Rule.applies(r: Rule) -> bool { if r.os is .Some(os) { os == std.os.target() } else { true } }
+fn Rule.applies(r: Rule, os: std.os.Os) -> bool { if r.os is .Some(only) { only == os } else { true } }
 
 /// Does it look for folders of projects, rather than at fixed places?
 pub fn Rule.in_projects(r: Rule) -> bool { !r.folders.is_empty() }
