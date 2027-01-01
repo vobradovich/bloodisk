@@ -162,6 +162,8 @@ test "old thumbnails are let go, those in view stay" {
 }
 
 test "a scan waits for the guide, and goes on without access when asked to" {
+    // only a Mac asks
+    if !std.os.macos() { return }
     // nothing on a file system in memory is protected, and the file that tells isn't there
     provide { std.sys.MemFs, std.sys.SystemEnv, std.sys.SystemProcess, std.sys.SystemStdio, std.sys.Clock.Live, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.desktop.Host.Memory } {
         let tree = Mutex.new(bloodisk.tree.Tree.new("/", ""))

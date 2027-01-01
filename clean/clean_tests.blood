@@ -51,7 +51,7 @@ test "folders of projects count only beside the file that brings them back" {
         let inside: Vec<str> = ["app/node_modules: npm", "java/target: Maven", "py/src/__pycache__: Python", "py/venv: Python", "rust/target: Cargo", "tagged/target: Cargo"]
         assert found("$home/code", home) == inside
         assert found("$home/Library/ext", home).is_empty()
-        assert found("$home/code", "/Users/nobody").is_empty()
+        assert found("$home/code", "$home-nobody").is_empty()
     }
 }
 
