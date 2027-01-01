@@ -24,6 +24,21 @@ test "scans folders, folds small files and ignores links" {
     }
 }
 
+test "a wide tree is counted whole, whichever worker gets a folder" {
+    provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
+        let dir = std.r#test.TempDir.with_prefix("sqd-wide")?
+        defer std.r#test.TempDir.close_quiet(move dir)
+        let root = bloodisk.platform.inside(dir.path())
+        let script = "cd '$root'"
+        for a in 0..8 { for b in 0..6 { script.push(" && mkdir -p $a/$b/in && printf x > $a/$b/in/file") } }
+        sh(script)?
+        let p = Progress.new()
+        let t = scanned(root, p, Limits {})
+        // the root, 8 in it, 48 in those and an `in` in each
+        assert t.nodes[0].files == 48 && p.dirs.load(.Relaxed) == 105 && p.errors.load(.Relaxed) == 0
+    }
+}
+
 test "blocks shared by hard links and clones count once" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-shared")?

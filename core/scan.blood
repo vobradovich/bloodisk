@@ -1,8 +1,9 @@
 /// Parallel scanner of local folders.
 ///
-/// Workers take folders from a shared queue, list each one with a few system calls, and add the
-/// result to the shared tree under a short lock. The queue is first in, first out, so the chart
-/// grows from the centre while the scan runs.
+/// Workers list each folder with a few system calls and add the result to the shared tree under a
+/// short lock. Each one keeps the folders it found on a stack of its own and stays in its branch;
+/// it only gives some away when another has nothing to do. Going level by level instead took about
+/// a third longer on a Mac, most of all where macOS refuses many folders, one at a time.
 namespace bloodisk.scan
 
 /// Live progress, shared by the workers and whoever is watching.
@@ -25,6 +26,7 @@ pub struct Limits {
     pub max_files: u64 = 48
 }
 
+/// A folder to list, and its node.
 struct Job { node: u32, path: str }
 
 pub struct Item { pub name: str, pub size: u64, pub changed: u32 = 0 }
@@ -178,10 +180,19 @@ fn insert_listing(mut t: bloodisk.tree.Tree, node: u32, path: str, l: Listing) -
     jobs
 }
 
-fn worker(tree: Mutex<bloodisk.tree.Tree>, jobs: std.sync.Channel<Job>, pending: Atomic<u64>, c: Ctx, p: Progress) needs { bloodisk.platform.DiskSys } {
+/// `jobs` are the folders given away, `pending` counts those not done yet, wherever they are, and
+/// `idle` the workers waiting for one.
+fn worker(tree: Mutex<bloodisk.tree.Tree>, jobs: std.sync.Channel<Job>, pending: Atomic<u64>, idle: Atomic<u64>, c: Ctx, p: Progress) needs { bloodisk.platform.DiskSys } {
     let scratch: Vec<u8> = []
+    let mine: Vec<Job> = []
     loop {
-        let job = jobs.recv() catch { std.sync.ChannelClosed { .. } => return }
+        if mine.is_empty() {
+            idle.fetch_add(1, .AcqRel)
+            let given = jobs.recv() catch { std.sync.ChannelClosed { .. } => return }
+            idle.fetch_sub(1, .AcqRel)
+            mine.push(move given)
+        }
+        let .Some(job) = (try mine.pop()).ok() else { continue }
         if !p.cancelled() {
             let l = list_dir(c, job.node, job.path, false, mut scratch)
             let bytes = l.small_size
@@ -192,10 +203,21 @@ fn worker(tree: Mutex<bloodisk.tree.Tree>, jobs: std.sync.Channel<Job>, pending:
             p.errors.fetch_add(l.unread + if l.denied { 1u64 } else { 0u64 }, .Relaxed)
             let more = tree.with { mut t => insert_listing(mut t, job.node, job.path, l) }
             pending.fetch_add(more.len(), .AcqRel)
-            for j in move more { let _ = jobs.try_send(move j) }
+            for j in move more { mine.push(move j) }
         }
         // the last folder done with nothing left behind it ends the scan
         if pending.fetch_sub(1, .AcqRel) == 1 { std.sync.Channel.close(jobs) }
+        if mine.len() > 1 && idle.load(.Acquire) > 0 {
+            // the older half: those are nearer to the root, with more below them
+            let half = mine.len() / 2
+            let keep: Vec<Job> = []
+            let i: u64 = 0
+            for j in move mine {
+                if i < half { let _ = jobs.try_send(move j) } else { keep.push(move j) }
+                i += 1
+            }
+            mine = move keep
+        }
     }
 }
 
@@ -207,8 +229,9 @@ pub fn run(tree: Mutex<bloodisk.tree.Tree>, root: str, p: Progress, limits: Limi
     let c = Ctx.new(root, limits, move owners)
     let jobs = std.sync.Channel.new<Job>(0)
     let pending = Atomic.new<u64>(1)
+    let idle = Atomic.new<u64>(0)
     let _ = jobs.try_send(Job { node: 0, path: root.clone() })
-    let _ = std.tasks.for_n_bounded(threads, threads) { _ => { worker(tree, jobs, pending, c, p); true } }
+    let _ = std.tasks.for_n_bounded(threads, threads) { _ => { worker(tree, jobs, pending, idle, c, p); true } }
     std.sync.Channel.release(move jobs)
     let after = Ctx.into_owners(move c)
     tree.with { mut t => t.owners = std.mem.take(mut after) }
