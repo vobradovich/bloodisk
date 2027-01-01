@@ -45,12 +45,12 @@ fn starts_with(long: [str], short: [str]) -> bool {
 }
 
 /// Everything at the rules' fixed places.
-fn at_places(t: bloodisk.tree.Tree, home: str, rules: [Rule]) -> Vec<Hit> {
+fn at_places(t: bloodisk.tree.Tree, home: str, rules: [Rule], os: std.os.Os) -> Vec<Hit> {
     let out: Vec<Hit> = []
     let seen: Set<u32> = Set.new()
     let root = names(t.root_path)
     for r in 0..rules.len() {
-        if !rules[r].applies() { continue }
+        if !rules[r].applies(os) { continue }
         for key in rules[r].places {
             let want = names(if key.starts_with("~") { "$home${key[1..]}" } else { key.clone() })
             if want.len() <= root.len() || !starts_with(want, root) { continue }
@@ -75,7 +75,7 @@ fn at_places(t: bloodisk.tree.Tree, home: str, rules: [Rule]) -> Vec<Hit> {
 }
 
 /// Where projects can be: the home folder, or a scanned folder in it or on another disk.
-fn start_of_projects(t: bloodisk.tree.Tree, home: str) -> Option<Place> {
+fn start_of_projects(t: bloodisk.tree.Tree, home: str, os: std.os.Os) -> Option<Place> {
     let (root, own) = (names(t.root_path), names(home))
     if own.is_empty() { return .None }
     if starts_with(own, root) {
@@ -88,9 +88,9 @@ fn start_of_projects(t: bloodisk.tree.Tree, home: str) -> Option<Place> {
         }
         return .Some(Place { node: at, top: true })
     }
-    let base: u64 = if starts_with(root, own) { own.len() } else { other_disk(std.os.target(), root, own) }
+    let base: u64 = if starts_with(root, own) { own.len() } else { other_disk(os, root, own) }
     if base == 0 || base > root.len() { return .None }
-    for k in base..root.len() { if closed(root[k], k == base) { return .None } }
+    for k in base..root.len() { if closed(os, root[k], k == base) { return .None } }
     .Some(Place { node: 0, top: root.len() == base })
 }
 
@@ -112,8 +112,8 @@ fn other_disk(os: std.os.Os, root: [str], own: [str]) -> u64 {
 }
 
 /// Folders that only hold programs and their data, at the top of a home folder or another disk.
-fn no_projects(name: str) -> bool {
-    match std.os.target() {
+fn no_projects(os: std.os.Os, name: str) -> bool {
+    match os {
         .MacOs => name == "Library" || name == "Applications"
         .Windows => name == "AppData" || name == "Windows" || name == "ProgramData" || name.starts_with("Program Files") || name.starts_with("$$")
         _ => name == "snap"
@@ -121,8 +121,8 @@ fn no_projects(name: str) -> bool {
 }
 
 /// Folders that hold programs and their data, not projects. What is in them can't be built again.
-fn closed(name: str, top: bool) -> bool {
-    (top && (name.starts_with(".") || no_projects(name))) || name == ".git" || name == "node_modules" || name.ends_with(".app")
+fn closed(os: std.os.Os, name: str, top: bool) -> bool {
+    (top && (name.starts_with(".") || no_projects(os, name))) || name == ".git" || name == "node_modules" || name.ends_with(".app")
 }
 
 fn fits(path: str, r: Rule) -> bool needs { std.sys.Fs } {
@@ -134,10 +134,10 @@ fn fits(path: str, r: Rule) -> bool needs { std.sys.Fs } {
 }
 
 /// Folders of projects that a rule names, where the files beside or in them agree.
-fn in_projects(tree: Mutex<bloodisk.tree.Tree>, home: str, rules: [Rule], mut hits: Vec<Hit>, stop: () -> bool) needs { std.sys.Fs } {
+fn in_projects(tree: Mutex<bloodisk.tree.Tree>, home: str, rules: [Rule], os: std.os.Os, mut hits: Vec<Hit>, stop: () -> bool) needs { std.sys.Fs } {
     let by_name: Map<str, Vec<u64>> = Map.new()
     for r in 0..rules.len() {
-        if !rules[r].applies() { continue }
+        if !rules[r].applies(os) { continue }
         for f in rules[r].folders {
             let all = by_name.get_cloned(f) ?? []
             all.push(r)
@@ -145,7 +145,7 @@ fn in_projects(tree: Mutex<bloodisk.tree.Tree>, home: str, rules: [Rule], mut hi
         }
     }
     let todo: Vec<Place> = []
-    if tree.with({ mut t => start_of_projects(t, home) }) is .Some(p) { todo.push(p) }
+    if tree.with({ mut t => start_of_projects(t, home, os) }) is .Some(p) { todo.push(p) }
     while !todo.is_empty() && !stop() {
         let asked = tree.with { mut t =>
             let out: Vec<Candidate> = []
@@ -159,7 +159,7 @@ fn in_projects(tree: Mutex<bloodisk.tree.Tree>, home: str, rules: [Rule], mut hi
                         // a checkout may be called `target` or `build` itself
                         if !t.nodes[c].repo && by_name.contains(t.nodes[c].name) {
                             out.push(Candidate { node: c, path: t.path(c), rules: by_name.get_cloned(t.nodes[c].name) ?? [] })
-                        } else if !closed(t.nodes[c].name, p.top) {
+                        } else if !closed(os, t.nodes[c].name, p.top) {
                             todo.push(Place { node: c, top: false })
                         }
                     }
@@ -173,7 +173,7 @@ fn in_projects(tree: Mutex<bloodisk.tree.Tree>, home: str, rules: [Rule], mut hi
             for r in a.rules { if fits(a.path, rules[r]) { rule = .Some(r); break } }
             if rule is .Some(r) {
                 hits.push(Hit { node: a.node, rule: r })
-            } else if !closed(std.path.file_name(a.path) ?? "", false) {
+            } else if !closed(os, std.path.file_name(a.path) ?? "", false) {
                 todo.push(Place { node: a.node, top: false })
             }
         }
@@ -241,11 +241,11 @@ fn measure(tree: Mutex<bloodisk.tree.Tree>, rules: [Rule], found: [Hit], stop: (
     kept
 }
 
-/// Finds what can go and leaves it in the tree's `hits`. Gives up as soon as `stop` says so.
-pub fn find(tree: Mutex<bloodisk.tree.Tree>, home: str, stop: () -> bool) needs { std.sys.Fs } {
+/// Finds what can go by the rules for `os`, and leaves it in the tree's `hits`. Gives up as soon as `stop` says so.
+pub fn find(tree: Mutex<bloodisk.tree.Tree>, home: str, os: std.os.Os, stop: () -> bool) needs { std.sys.Fs } {
     let rules = rules()
-    let hits = tree.with { mut t => at_places(t, home, rules) }
-    in_projects(tree, home, rules, mut hits, stop)
+    let hits = tree.with { mut t => at_places(t, home, rules, os) }
+    in_projects(tree, home, rules, os, mut hits, stop)
     let done = measure(tree, rules, hits, stop)
     if stop() { return }
     tree.with { mut t => t.hits = done.clone() }

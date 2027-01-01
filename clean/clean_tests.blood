@@ -3,17 +3,17 @@ namespace bloodisk.clean
 fn sh(script: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } { bloodisk.platform.sh(script)? }
 
 /// Scans `root` and lists what is found as "path below the root: rule", in order.
-fn found(root: str, home: str) -> Vec<str> needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
+fn found(root: str, home: str, os: std.os.Os) -> Vec<str> needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
     let out: Vec<str> = []
-    for f in looked(root, home) { out.push("${f.0}: ${f.1}") }
+    for f in looked(root, home, os) { out.push("${f.0}: ${f.1}") }
     out.sort()
     out
 }
 
-fn looked(root: str, home: str) -> Vec<(str, str, Hit)> needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
+fn looked(root: str, home: str, os: std.os.Os) -> Vec<(str, str, Hit)> needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
     let tree = Mutex.new(bloodisk.tree.Tree.new(root, root))
     bloodisk.scan.run(tree, root, bloodisk.scan.Progress.new(), bloodisk.scan.Limits {}, 4)
-    find(tree, home) { => false }
+    find(tree, home, os) { => false }
     let t = Mutex.into_inner(move tree)
     let known = rules()
     let out: Vec<(str, str, Hit)> = []
@@ -45,13 +45,13 @@ test "folders of projects count only beside the file that brings them back" {
             file Library/ext/node_modules/a.js; note Library/ext/package.json
             file code/Some.app/node_modules/a.js; note code/Some.app/package.json")?
         let want: Vec<str> = ["code/app/node_modules: npm", "code/java/target: Maven", "code/py/src/__pycache__: Python", "code/py/venv: Python", "code/rust/target: Cargo", "code/tagged/target: Cargo"]
-        assert found(home, home) == want
+        assert found(home, home, .MacOs) == want
 
         // a scan that starts inside the home folder, and one of somebody else's folder
         let inside: Vec<str> = ["app/node_modules: npm", "java/target: Maven", "py/src/__pycache__: Python", "py/venv: Python", "rust/target: Cargo", "tagged/target: Cargo"]
-        assert found("$home/code", home) == inside
-        assert found("$home/Library/ext", home).is_empty()
-        assert found("$home/code", "$home-nobody").is_empty()
+        assert found("$home/code", home, .MacOs) == inside
+        assert found("$home/Library/ext", home, .MacOs).is_empty()
+        assert found("$home/code", "$home-nobody", .MacOs).is_empty()
     }
 }
 
@@ -72,9 +72,9 @@ test "caches, logs and models are found by where they are, the outermost first" 
             "Library/Application Support/Chat/Cache: Chromium / Electron", "Library/Caches/com.app: macOS", "Library/Caches/one.db: macOS"
             "Library/Containers/com.box/Data/Library/Caches/c: macOS", "Library/Logs/App: macOS", "Library/Logs/DiagnosticReports: macOS"
         ]
-        assert found(home, home) == want
+        assert found(home, home, .MacOs) == want
         // names of folders are the same in any case, as on the disk itself
-        assert found("$home/Library", home).len() == 6
+        assert found("$home/Library", home, .MacOs).len() == 6
     }
 }
 
@@ -86,7 +86,7 @@ test "a cache keeps the warning of what is in it" {
         sh("cd '$home' && $BUILD
             file .cache/lm-studio/models/m; file .cache/uv/w
             file miniconda3/pkgs/x/node_modules/a.js; note miniconda3/pkgs/x/package.json")?
-        let all = looked(home, home)
+        let all = looked(home, home, .MacOs)
         assert all.len() == 3
         // a folder of a project in a download is part of it
         for (path, _, h) in all { assert h.review == (path == ".cache/lm-studio") }
@@ -102,7 +102,7 @@ test "a folder of many loose files counts as a whole" {
         sh("cd '$home' && mkdir -p .yarn/berry/cache .Trash && for i in $$(seq 100); do
             head -c 50000 /dev/zero > .yarn/berry/cache/$$i.zip; head -c 50000 /dev/zero > .Trash/$$i; done")?
         let want: Vec<str> = [".Trash: macOS", ".yarn/berry/cache: Yarn"]
-        assert found(home, home) == want
+        assert found(home, home, .MacOs) == want
     }
 }
 
@@ -120,7 +120,7 @@ test "the age is that of the project, and checkouts are told" {
             file code/target/Cargo/x; note code/Cargo.toml; note code/target/.git
             find . -type f -exec touch -t 202001010000 {} +
             touch -t 202401010000 code/new/src/main.rs; touch code/new/node_modules/a.js")?
-        let all = looked(home, home)
+        let all = looked(home, home, .MacOs)
         assert all.len() == 4
         for (path, _, h) in all {
             match path {
@@ -157,11 +157,9 @@ test "the places of one system are somebody's own folders on another" {
         sh("cd '$home' && $BUILD
             file AppData/Local/Temp/a; file .local/share/Trash/files/b; file Library/Caches/c/d
             file Windows/app/target/x; note Windows/app/Cargo.toml")?
-        let want: Vec<str> = match std.os.target() {
-            .MacOs => ["Library/Caches/c: macOS", "Windows/app/target: Cargo"]
-            .Windows => ["AppData/Local/Temp: Windows"]
-            _ => [".local/share/Trash: Linux", "Windows/app/target: Cargo"]
-        }
-        assert found(home, home) == want
+        let mac: Vec<str> = ["Library/Caches/c: macOS", "Windows/app/target: Cargo"]
+        let windows: Vec<str> = ["AppData/Local/Temp: Windows"]
+        let linux: Vec<str> = [".local/share/Trash: Linux", "Windows/app/target: Cargo"]
+        assert found(home, home, .MacOs) == mac && found(home, home, .Windows) == windows && found(home, home, .Linux) == linux
     }
 }

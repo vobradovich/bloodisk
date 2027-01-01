@@ -72,7 +72,7 @@ pub fn serve(tree: Mutex<bloodisk.tree.Tree>, link: Link, commands: std.sync.Cha
         link.current.store(id, .Release)
         link.finished.store(id, .Release)
         // after a stopped scan as well; only the next command is not kept waiting
-        bloodisk.clean.find(tree, home) { => link.wanted.load(.Acquire) > id }
+        bloodisk.clean.find(tree, home, std.os.target()) { => link.wanted.load(.Acquire) > id }
         link.searched.store(id, .Release)
     }
 }
