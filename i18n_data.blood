@@ -40,6 +40,8 @@ Add place	添加
 Add rule	添加规则
 Add the places to compare.	添加要比较的位置。
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	在访达中右键点按文件夹时，在“快速操作”中添加“用 Bloodisk 扫描”
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	在文件管理器或其“打开方式”菜单中添加“用 Bloodisk 扫描”
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	右键点击文件夹时添加“用 Bloodisk 扫描”（Windows 11 中位于“显示更多选项”下）
 All	全部
 Already in the Trash, waiting to be emptied	已在废纸篓中，等待清空
 Always keep	始终保留
@@ -53,6 +55,7 @@ Automatic follows your system language	“自动”将跟随系统语言
 Back	返回
 Biggest first	最大优先
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk 不会删除任何内容：请在访达中显示项目后自行删除。
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk 不会删除任何内容：请在文件管理器中显示项目后自行删除。
 Build output and dependencies	构建产物和依赖
 By name	按名称
 CAN BE FREED	可释放
@@ -106,6 +109,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	保留
 Keep	保留
 Language	语言
+Left behind by installers and apps	安装程序和应用留下的文件
 Library	资料库
 Listing files · {files} files · {size}	正在列出文件 · {files} 个文件 · {size}
 Logs	日志
@@ -151,6 +155,7 @@ Search names and folders	搜索名称和文件夹
 See what's using your disk space, and clean it up safely.	查看磁盘空间被什么占用，并安全地清理。
 Settings	设置
 Shader effects	着色器效果
+Show in file manager	在文件管理器中显示
 Show in the chart	在图表中显示
 Sound effects	音效
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	磁盘上已使用、但不在扫描可读取文件中的空间。无法从这里打开或删除。
@@ -160,6 +165,7 @@ Sunburst	旭日图
 THEME	主题
 TOOLS	工具
 Taken	拍摄时间
+Temporary files	临时文件
 The places changed: compare again to update the results.	位置已更改：请重新比较以更新结果。
 This reminder shows before every scan until Full Disk Access is on.	在开启完全磁盘访问权限之前，每次扫描前都会显示此提醒。
 Trash	废纸篓
@@ -213,6 +219,8 @@ Add place	जोड़ें
 Add rule	नियम जोड़ें
 Add the places to compare.	तुलना करने के लिए जगहें जोड़ें।
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder में फ़ोल्डर पर राइट-क्लिक करने पर त्वरित क्रियाओं में “Bloodisk से स्कैन करें” जोड़ता है
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	आपके फ़ाइल मैनेजर या उसके “इसके साथ खोलें” मेनू में “Bloodisk से स्कैन करें” जोड़ता है
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	फ़ोल्डर पर राइट-क्लिक करने पर “Bloodisk से स्कैन करें” जोड़ता है (Windows 11 में “अधिक विकल्प दिखाएँ” के अंदर)
 All	सभी
 Already in the Trash, waiting to be emptied	पहले से ट्रैश में है, खाली होने की प्रतीक्षा में
 Always keep	हमेशा रखें
@@ -226,6 +234,7 @@ Automatic follows your system language	स्वचालित आपकी स
 Back	वापस
 Biggest first	सबसे बड़े पहले
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk कुछ भी नहीं हटाता: आइटम को Finder में दिखाएँ और उसे ख़ुद हटाएँ।
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk कुछ भी नहीं हटाता: आइटम को फ़ाइल मैनेजर में दिखाएँ और उसे ख़ुद हटाएँ।
 Build output and dependencies	बिल्ड आउटपुट और डिपेंडेंसी
 By name	नाम से
 CAN BE FREED	खाली हो सकती है
@@ -279,6 +288,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	रखें
 Keep	रखें
 Language	भाषा
+Left behind by installers and apps	इंस्टॉलर और ऐप्स द्वारा छोड़ी गई
 Library	लाइब्रेरी
 Listing files · {files} files · {size}	फ़ाइलें सूचीबद्ध हो रही हैं · {files} फ़ाइलें · {size}
 Logs	लॉग
@@ -324,6 +334,7 @@ Search names and folders	नाम और फ़ोल्डर खोजें
 See what's using your disk space, and clean it up safely.	देखें कि आपकी डिस्क की जगह किसमें लगी है, और उसे सुरक्षित रूप से साफ़ करें।
 Settings	सेटिंग्स
 Shader effects	शेडर प्रभाव
+Show in file manager	फ़ाइल मैनेजर में दिखाएँ
 Show in the chart	चार्ट में दिखाएँ
 Sound effects	ध्वनि प्रभाव
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	डिस्क पर इस्तेमाल हो रही वह जगह जो स्कैन द्वारा पढ़ी गई फ़ाइलों में नहीं है। इसे यहाँ से खोला या हटाया नहीं जा सकता।
@@ -333,6 +344,7 @@ Sunburst	सनबर्स्ट
 THEME	थीम
 TOOLS	टूल
 Taken	लिया गया
+Temporary files	अस्थायी फ़ाइलें
 The places changed: compare again to update the results.	जगहें बदल गई हैं: परिणाम अपडेट करने के लिए फिर से तुलना करें।
 This reminder shows before every scan until Full Disk Access is on.	फ़ुल डिस्क ऐक्सेस चालू होने तक यह रिमाइंडर हर स्कैन से पहले दिखेगा।
 Trash	ट्रैश
@@ -386,6 +398,8 @@ Add place	Añadir
 Add rule	Añadir regla
 Add the places to compare.	Añade los lugares que quieras comparar.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Añade “Analizar con Bloodisk” a Acciones rápidas al hacer clic derecho en una carpeta en el Finder
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Añade “Analizar con Bloodisk” a tu gestor de archivos, o a su menú “Abrir con”
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Añade “Analizar con Bloodisk” al hacer clic derecho en una carpeta (en “Mostrar más opciones” en Windows 11)
 All	Todo
 Already in the Trash, waiting to be emptied	Ya en la Papelera, esperando a vaciarse
 Always keep	Mantener siempre
@@ -399,6 +413,7 @@ Automatic follows your system language	Automático sigue el idioma del sistema
 Back	Atrás
 Biggest first	Más grandes primero
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk no elimina nada: muestra un elemento en el Finder para quitarlo tú mismo.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk no elimina nada: muestra un elemento en el gestor de archivos para quitarlo tú mismo.
 Build output and dependencies	Compilaciones y dependencias
 By name	Por nombre
 CAN BE FREED	RECUPERABLE
@@ -452,6 +467,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	MANTENER
 Keep	Mantener
 Language	Idioma
+Left behind by installers and apps	Dejados por instaladores y apps
 Library	Biblioteca
 Listing files · {files} files · {size}	Listando archivos · {files} archivos · {size}
 Logs	Registros
@@ -497,6 +513,7 @@ Search names and folders	Buscar nombres y carpetas
 See what's using your disk space, and clean it up safely.	Descubre qué ocupa espacio en tu disco y límpialo de forma segura.
 Settings	Ajustes
 Shader effects	Efectos de shader
+Show in file manager	Mostrar en el gestor de archivos
 Show in the chart	Mostrar en el gráfico
 Sound effects	Efectos de sonido
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Espacio en uso en el disco que no está en archivos que el análisis haya podido leer. No se puede abrir ni eliminar desde aquí.
@@ -506,6 +523,7 @@ Sunburst	Sunburst
 THEME	TEMA
 TOOLS	HERRAMIENTAS
 Taken	Tomada
+Temporary files	Archivos temporales
 The places changed: compare again to update the results.	Los lugares han cambiado: compara de nuevo para actualizar los resultados.
 This reminder shows before every scan until Full Disk Access is on.	Este recordatorio aparece antes de cada análisis hasta que actives el acceso total al disco.
 Trash	Papelera
@@ -559,6 +577,8 @@ Add place	Ajouter
 Add rule	Ajouter une règle
 Add the places to compare.	Ajoutez les emplacements à comparer.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Ajoute « Analyser avec Bloodisk » aux Actions rapides quand vous faites un clic droit sur un dossier dans le Finder
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Ajoute « Analyser avec Bloodisk » à votre gestionnaire de fichiers, ou à son menu « Ouvrir avec »
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Ajoute « Analyser avec Bloodisk » au clic droit sur un dossier (dans « Afficher d'autres options » sous Windows 11)
 All	Tout
 Already in the Trash, waiting to be emptied	Déjà dans la Corbeille, en attente d'être vidé
 Always keep	Toujours garder
@@ -572,6 +592,7 @@ Automatic follows your system language	Automatique suit la langue du système
 Back	Retour
 Biggest first	Les plus gros d'abord
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk ne supprime rien : affichez un élément dans le Finder pour le supprimer vous-même.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk ne supprime rien : affichez un élément dans le gestionnaire de fichiers pour le supprimer vous-même.
 Build output and dependencies	Compilations et dépendances
 By name	Par nom
 CAN BE FREED	RÉCUPÉRABLE
@@ -625,6 +646,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	GARDER
 Keep	Garder
 Language	Langue
+Left behind by installers and apps	Laissés par des installeurs et des apps
 Library	Bibliothèque
 Listing files · {files} files · {size}	Liste des fichiers · {files} fichiers · {size}
 Logs	Journaux
@@ -670,6 +692,7 @@ Search names and folders	Rechercher noms et dossiers
 See what's using your disk space, and clean it up safely.	Découvrez ce qui occupe votre disque et faites le ménage en toute sécurité.
 Settings	Réglages
 Shader effects	Effets de shader
+Show in file manager	Afficher dans le gestionnaire de fichiers
 Show in the chart	Afficher dans le graphique
 Sound effects	Effets sonores
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Espace utilisé sur le disque qui ne se trouve pas dans des fichiers que l’analyse a pu lire. Il ne peut être ni ouvert ni supprimé d’ici.
@@ -679,6 +702,7 @@ Sunburst	Sunburst
 THEME	THÈME
 TOOLS	OUTILS
 Taken	Prise le
+Temporary files	Fichiers temporaires
 The places changed: compare again to update the results.	Les emplacements ont changé : comparez à nouveau pour mettre à jour les résultats.
 This reminder shows before every scan until Full Disk Access is on.	Ce rappel s'affiche avant chaque analyse tant que l'accès complet au disque n'est pas activé.
 Trash	Corbeille
@@ -732,6 +756,8 @@ Add place	إضافة موقع
 Add rule	إضافة قاعدة
 Add the places to compare.	أضف المواقع المراد مقارنتها.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	يضيف ”الفحص باستخدام Bloodisk“ إلى الإجراءات السريعة عند النقر بزر الماوس الأيمن على مجلد في Finder
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	يضيف ”الفحص باستخدام Bloodisk“ إلى مدير الملفات، أو إلى قائمة ”فتح باستخدام“
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	يضيف ”الفحص باستخدام Bloodisk“ عند النقر بزر الماوس الأيمن على مجلد (ضمن ”إظهار المزيد من الخيارات“ في Windows 11)
 All	الكل
 Already in the Trash, waiting to be emptied	موجودة في سلة المهملات وتنتظر الإفراغ
 Always keep	احتفظ دائمًا
@@ -745,6 +771,7 @@ Automatic follows your system language	«تلقائي» يتبع لغة النظ
 Back	رجوع
 Biggest first	الأكبر أولًا
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	لا يحذف Bloodisk أي شيء: اعرض العنصر في Finder لإزالته بنفسك.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	لا يحذف Bloodisk أي شيء: اعرض العنصر في مدير الملفات لإزالته بنفسك.
 Build output and dependencies	مخرجات البناء والاعتماديات
 By name	حسب الاسم
 CAN BE FREED	مساحة قابلة للتحرير
@@ -798,6 +825,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	إبقاء
 Keep	إبقاء
 Language	اللغة
+Left behind by installers and apps	خلّفتها برامج التثبيت والتطبيقات
 Library	مكتبة
 Listing files · {files} files · {size}	جارٍ سرد الملفات · {files} ملف · {size}
 Logs	السجلات
@@ -843,6 +871,7 @@ Search names and folders	البحث في الأسماء والمجلدات
 See what's using your disk space, and clean it up safely.	اعرف ما الذي يشغل مساحة القرص، ونظّفه بأمان.
 Settings	الإعدادات
 Shader effects	تأثيرات التظليل
+Show in file manager	إظهار في مدير الملفات
 Show in the chart	اعرض في المخطط
 Sound effects	المؤثرات الصوتية
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	مساحة مستخدمة على القرص ليست ضمن ملفات استطاع الفحص قراءتها. لا يمكن فتحها أو حذفها من هنا.
@@ -852,6 +881,7 @@ Sunburst	مخطط شمسي
 THEME	السمة
 TOOLS	الأدوات
 Taken	تاريخ الالتقاط
+Temporary files	ملفات مؤقتة
 The places changed: compare again to update the results.	تغيّرت المواقع: قارن مجددًا لتحديث النتائج.
 This reminder shows before every scan until Full Disk Access is on.	يظهر هذا التذكير قبل كل فحص إلى أن يتم تشغيل الوصول الكامل إلى القرص.
 Trash	سلة المهملات
@@ -905,6 +935,8 @@ Add place	যোগ করুন
 Add rule	নিয়ম যোগ করুন
 Add the places to compare.	তুলনা করার জায়গাগুলো যোগ করুন।
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder-এ ফোল্ডারে রাইট-ক্লিক করলে Quick Actions-এ “Bloodisk দিয়ে স্ক্যান করুন” যোগ করে
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	আপনার ফাইল ম্যানেজারে বা তার “এর মাধ্যমে খুলুন” মেনুতে “Bloodisk দিয়ে স্ক্যান করুন” যোগ করে
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	ফোল্ডারে রাইট-ক্লিক করলে “Bloodisk দিয়ে স্ক্যান করুন” যোগ করে (Windows 11-এ “আরও বিকল্প দেখান”-এর নিচে)
 All	সব
 Already in the Trash, waiting to be emptied	ইতিমধ্যে ট্র্যাশে আছে, খালি হওয়ার অপেক্ষায়
 Always keep	সবসময় রাখুন
@@ -918,6 +950,7 @@ Automatic follows your system language	স্বয়ংক্রিয় আ�
 Back	পিছনে
 Biggest first	বড়গুলো আগে
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk কিছুই মোছে না: কোনো আইটেম নিজে সরাতে সেটি Finder-এ দেখান।
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk কিছুই মোছে না: কোনো আইটেম নিজে সরাতে সেটি ফাইল ম্যানেজারে দেখান।
 Build output and dependencies	বিল্ড আউটপুট ও নির্ভরতা
 By name	নাম অনুযায়ী
 CAN BE FREED	খালি করা যাবে
@@ -971,6 +1004,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	রাখুন
 Keep	রাখুন
 Language	ভাষা
+Left behind by installers and apps	ইনস্টলার ও অ্যাপের ফেলে যাওয়া
 Library	লাইব্রেরি
 Listing files · {files} files · {size}	ফাইলের তালিকা তৈরি হচ্ছে · {files}টি ফাইল · {size}
 Logs	লগ
@@ -1016,6 +1050,7 @@ Search names and folders	নাম ও ফোল্ডার খুঁজুন
 See what's using your disk space, and clean it up safely.	দেখুন আপনার ডিস্কের জায়গা কীসে ব্যবহৃত হচ্ছে, এবং নিরাপদে তা পরিষ্কার করুন।
 Settings	সেটিংস
 Shader effects	শেডার প্রভাব
+Show in file manager	ফাইল ম্যানেজারে দেখান
 Show in the chart	চার্টে দেখান
 Sound effects	শব্দ প্রভাব
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	ডিস্কে ব্যবহৃত এমন জায়গা যা স্ক্যানে পড়া ফাইলগুলোর মধ্যে নেই। এখান থেকে এটি খোলা বা মুছে ফেলা যায় না।
@@ -1025,6 +1060,7 @@ Sunburst	সানবার্স্ট
 THEME	থিম
 TOOLS	টুল
 Taken	তোলা হয়েছে
+Temporary files	অস্থায়ী ফাইল
 The places changed: compare again to update the results.	জায়গাগুলো বদলেছে: ফলাফল আপডেট করতে আবার তুলনা করুন।
 This reminder shows before every scan until Full Disk Access is on.	ফুল ডিস্ক অ্যাক্সেস চালু না হওয়া পর্যন্ত প্রতিটি স্ক্যানের আগে এই অনুস্মারক দেখাবে।
 Trash	ট্র্যাশ
@@ -1078,6 +1114,8 @@ Add place	Adicionar
 Add rule	Adicionar regra
 Add the places to compare.	Adicione os locais a comparar.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Adiciona “Analisar com o Bloodisk” às Ações Rápidas ao clicar com o botão direito numa pasta no Finder
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Adiciona “Analisar com o Bloodisk” ao seu gerenciador de arquivos, ou ao menu “Abrir com”
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Adiciona “Analisar com o Bloodisk” ao clicar com o botão direito numa pasta (em “Mostrar mais opções” no Windows 11)
 All	Todos
 Already in the Trash, waiting to be emptied	Já na Lixeira, à espera de ser esvaziado
 Always keep	Sempre manter
@@ -1091,6 +1129,7 @@ Automatic follows your system language	Automático segue o idioma do sistema
 Back	Voltar
 Biggest first	Maiores primeiro
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	O Bloodisk não apaga nada: mostre um item no Finder para removê-lo você mesmo.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	O Bloodisk não apaga nada: mostre um item no gerenciador de arquivos para removê-lo você mesmo.
 Build output and dependencies	Compilações e dependências
 By name	Por nome
 CAN BE FREED	RECUPERÁVEL
@@ -1144,6 +1183,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	MANTER
 Keep	Manter
 Language	Idioma
+Left behind by installers and apps	Deixados por instaladores e apps
 Library	Biblioteca
 Listing files · {files} files · {size}	Listando arquivos · {files} arquivos · {size}
 Logs	Logs
@@ -1189,6 +1229,7 @@ Search names and folders	Pesquisar nomes e pastas
 See what's using your disk space, and clean it up safely.	Veja o que está ocupando seu disco e faça a limpeza com segurança.
 Settings	Configurações
 Shader effects	Efeitos de shader
+Show in file manager	Mostrar no gerenciador de arquivos
 Show in the chart	Mostrar no gráfico
 Sound effects	Efeitos sonoros
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Espaço em uso no disco que não está em arquivos que a análise conseguiu ler. Não pode ser aberto nem excluído daqui.
@@ -1198,6 +1239,7 @@ Sunburst	Sunburst
 THEME	TEMA
 TOOLS	FERRAMENTAS
 Taken	Capturada
+Temporary files	Arquivos temporários
 The places changed: compare again to update the results.	Os locais mudaram: compare novamente para atualizar os resultados.
 This reminder shows before every scan until Full Disk Access is on.	Este lembrete aparece antes de cada análise até que o Acesso Total ao Disco esteja ativado.
 Trash	Lixeira
@@ -1251,6 +1293,8 @@ Add place	Добавить место
 Add rule	Добавить правило
 Add the places to compare.	Добавьте места для сравнения.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Добавляет «Сканировать в Bloodisk» в «Быстрые действия» при щелчке правой кнопкой по папке в Finder
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Добавляет «Сканировать в Bloodisk» в файловый менеджер или в его меню «Открыть с помощью»
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Добавляет «Сканировать в Bloodisk» в меню правой кнопки для папок (в «Показать дополнительные параметры» в Windows 11)
 All	Все
 Already in the Trash, waiting to be emptied	Уже в Корзине, ждёт очистки
 Always keep	Всегда оставлять
@@ -1264,6 +1308,7 @@ Automatic follows your system language	«Автоматически» — язы
 Back	Назад
 Biggest first	Сначала большие
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk ничего не удаляет: покажите объект в Finder и удалите его сами.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk ничего не удаляет: покажите объект в файловом менеджере и удалите его сами.
 Build output and dependencies	Результаты сборки и зависимости
 By name	По имени
 CAN BE FREED	МОЖНО ОСВОБОДИТЬ
@@ -1317,6 +1362,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	ОСТАВИТЬ
 Keep	Оставить
 Language	Язык
+Left behind by installers and apps	Оставлены установщиками и приложениями
 Library	Медиатека
 Listing files · {files} files · {size}	Поиск файлов · файлов: {files} · {size}
 Logs	Журналы
@@ -1362,6 +1408,7 @@ Search names and folders	Поиск по именам и папкам
 See what's using your disk space, and clean it up safely.	Узнайте, что занимает место на диске, и безопасно освободите его.
 Settings	Настройки
 Shader effects	Шейдерные эффекты
+Show in file manager	Показать в файловом менеджере
 Show in the chart	Показать на диаграмме
 Sound effects	Звуковые эффекты
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Место на диске занято, но не файлами, которые удалось прочитать при сканировании. Открыть или удалить его отсюда нельзя.
@@ -1371,6 +1418,7 @@ Sunburst	Кольцевая
 THEME	ТЕМА
 TOOLS	ИНСТРУМЕНТЫ
 Taken	Дата съёмки
+Temporary files	Временные файлы
 The places changed: compare again to update the results.	Места изменились: сравните заново, чтобы обновить результаты.
 This reminder shows before every scan until Full Disk Access is on.	Это напоминание появляется перед каждым сканированием, пока полный доступ к диску не включён.
 Trash	Корзина
@@ -1424,6 +1472,8 @@ Add place	جگہ شامل کریں
 Add rule	اصول شامل کریں
 Add the places to compare.	موازنے کے لیے جگہیں شامل کریں۔
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder میں فولڈر پر رائٹ کلک کرنے پر Quick Actions میں ”Bloodisk سے اسکین کریں“ شامل کرتا ہے
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	آپ کے فائل مینیجر یا اس کے ”اس کے ساتھ کھولیں“ مینو میں ”Bloodisk سے اسکین کریں“ شامل کرتا ہے
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	فولڈر پر رائٹ کلک کرنے پر ”Bloodisk سے اسکین کریں“ شامل کرتا ہے (Windows 11 میں ”مزید اختیارات دکھائیں“ کے تحت)
 All	تمام
 Already in the Trash, waiting to be emptied	پہلے سے ردی کی ٹوکری میں، خالی ہونے کا منتظر
 Always keep	ہمیشہ رکھیں
@@ -1437,6 +1487,7 @@ Automatic follows your system language	خودکار آپ کی سسٹم زبان 
 Back	واپس
 Biggest first	بڑی پہلے
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk کچھ بھی حذف نہیں کرتا: آئٹم کو Finder میں دکھائیں اور خود ہٹائیں۔
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk کچھ بھی حذف نہیں کرتا: آئٹم کو فائل مینیجر میں دکھائیں اور خود ہٹائیں۔
 Build output and dependencies	بلڈ کا نتیجہ اور انحصارات
 By name	نام کے لحاظ سے
 CAN BE FREED	خالی ہو سکنے والی جگہ
@@ -1490,6 +1541,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	رکھیں
 Keep	رکھیں
 Language	زبان
+Left behind by installers and apps	انسٹالرز اور ایپس کی چھوڑی ہوئی
 Library	لائبریری
 Listing files · {files} files · {size}	فائلوں کی فہرست بن رہی ہے · {files} فائلیں · {size}
 Logs	لاگز
@@ -1535,6 +1587,7 @@ Search names and folders	نام اور فولڈرز تلاش کریں
 See what's using your disk space, and clean it up safely.	دیکھیں کہ آپ کی ڈسک کی جگہ کس چیز نے گھیر رکھی ہے، اور اسے محفوظ طریقے سے صاف کریں۔
 Settings	ترتیبات
 Shader effects	شیڈر اثرات
+Show in file manager	فائل مینیجر میں دکھائیں
 Show in the chart	چارٹ میں دکھائیں
 Sound effects	صوتی اثرات
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	ڈسک پر استعمال شدہ وہ جگہ جو اسکین کی پڑھی گئی فائلوں میں نہیں ہے۔ اسے یہاں سے کھولا یا حذف نہیں کیا جا سکتا۔
@@ -1544,6 +1597,7 @@ Sunburst	سن برسٹ
 THEME	تھیم
 TOOLS	ٹولز
 Taken	لی گئی
+Temporary files	عارضی فائلیں
 The places changed: compare again to update the results.	جگہیں بدل گئی ہیں: نتائج اپ ڈیٹ کرنے کے لیے دوبارہ موازنہ کریں۔
 This reminder shows before every scan until Full Disk Access is on.	فل ڈسک ایکسیس آن ہونے تک یہ یاد دہانی ہر اسکین سے پہلے دکھائی دے گی۔
 Trash	ردی کی ٹوکری
@@ -1597,6 +1651,8 @@ Add place	Tambah
 Add rule	Tambah aturan
 Add the places to compare.	Tambahkan lokasi yang akan dibandingkan.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Menambahkan “Pindai dengan Bloodisk” ke Tindakan Cepat saat Anda mengeklik kanan folder di Finder
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Menambahkan “Pindai dengan Bloodisk” ke pengelola file, atau ke menu “Buka dengan”
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Menambahkan “Pindai dengan Bloodisk” saat Anda mengeklik kanan folder (di “Tampilkan opsi lainnya” pada Windows 11)
 All	Semua
 Already in the Trash, waiting to be emptied	Sudah di Tempat Sampah, menunggu dikosongkan
 Always keep	Selalu simpan
@@ -1610,6 +1666,7 @@ Automatic follows your system language	Otomatis mengikuti bahasa sistem Anda
 Back	Kembali
 Biggest first	Terbesar dulu
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk tidak menghapus apa pun: tampilkan item di Finder untuk menghapusnya sendiri.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk tidak menghapus apa pun: tampilkan item di pengelola file untuk menghapusnya sendiri.
 Build output and dependencies	Hasil build dan dependensi
 By name	Menurut nama
 CAN BE FREED	BISA DIKOSONGKAN
@@ -1663,6 +1720,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	SIMPAN
 Keep	Simpan
 Language	Bahasa
+Left behind by installers and apps	Ditinggalkan oleh penginstal dan aplikasi
 Library	Pustaka
 Listing files · {files} files · {size}	Mendaftar file · {files} file · {size}
 Logs	Log
@@ -1708,6 +1766,7 @@ Search names and folders	Cari nama dan folder
 See what's using your disk space, and clean it up safely.	Lihat apa yang memakai ruang disk Anda, dan bersihkan dengan aman.
 Settings	Pengaturan
 Shader effects	Efek shader
+Show in file manager	Tampilkan di pengelola file
 Show in the chart	Tampilkan di grafik
 Sound effects	Efek suara
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Ruang terpakai di disk yang tidak berada dalam berkas yang dapat dibaca pemindaian. Tidak dapat dibuka atau dihapus dari sini.
@@ -1717,6 +1776,7 @@ Sunburst	Sunburst
 THEME	TEMA
 TOOLS	ALAT
 Taken	Diambil
+Temporary files	File sementara
 The places changed: compare again to update the results.	Lokasi berubah: bandingkan lagi untuk memperbarui hasil.
 This reminder shows before every scan until Full Disk Access is on.	Pengingat ini muncul sebelum setiap pemindaian sampai Akses Disk Penuh diaktifkan.
 Trash	Tempat Sampah
@@ -1770,6 +1830,8 @@ Add place	Hinzufügen
 Add rule	Regel hinzufügen
 Add the places to compare.	Fügen Sie die zu vergleichenden Orte hinzu.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Fügt „Mit Bloodisk analysieren“ zu den Schnellaktionen hinzu, wenn du im Finder auf einen Ordner rechtsklickst
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Fügt „Mit Bloodisk analysieren“ zu deinem Dateimanager oder seinem Menü „Öffnen mit“ hinzu
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Fügt „Mit Bloodisk analysieren“ zum Rechtsklick auf Ordner hinzu (unter „Weitere Optionen anzeigen“ in Windows 11)
 All	Alle
 Already in the Trash, waiting to be emptied	Schon im Papierkorb, wartet aufs Leeren
 Always keep	Immer behalten
@@ -1783,6 +1845,7 @@ Automatic follows your system language	Automatisch folgt der Systemsprache
 Back	Zurück
 Biggest first	Größte zuerst
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk löscht nichts: Zeige ein Objekt im Finder, um es selbst zu entfernen.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk löscht nichts: Zeige ein Objekt im Dateimanager, um es selbst zu entfernen.
 Build output and dependencies	Build-Ausgaben und Abhängigkeiten
 By name	Nach Name
 CAN BE FREED	FREIGEBBAR
@@ -1836,6 +1899,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	BEHALTEN
 Keep	Behalten
 Language	Sprache
+Left behind by installers and apps	Von Installationsprogrammen und Apps zurückgelassen
 Library	Mediathek
 Listing files · {files} files · {size}	Dateien werden gelistet · {files} Dateien · {size}
 Logs	Protokolle
@@ -1881,6 +1945,7 @@ Search names and folders	Namen und Ordner durchsuchen
 See what's using your disk space, and clean it up safely.	Sehen Sie, was Ihren Speicherplatz belegt, und räumen Sie sicher auf.
 Settings	Einstellungen
 Shader effects	Shader-Effekte
+Show in file manager	Im Dateimanager zeigen
 Show in the chart	Im Diagramm zeigen
 Sound effects	Soundeffekte
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Belegter Speicher auf dem Datenträger, der nicht in Dateien liegt, die der Scan lesen konnte. Er lässt sich von hier aus weder öffnen noch löschen.
@@ -1890,6 +1955,7 @@ Sunburst	Sunburst
 THEME	DESIGN
 TOOLS	WERKZEUGE
 Taken	Aufgenommen
+Temporary files	Temporäre Dateien
 The places changed: compare again to update the results.	Die Orte haben sich geändert: Vergleichen Sie erneut, um die Ergebnisse zu aktualisieren.
 This reminder shows before every scan until Full Disk Access is on.	Dieser Hinweis erscheint vor jedem Scan, bis der Festplattenvollzugriff aktiv ist.
 Trash	Papierkorb
@@ -1943,6 +2009,8 @@ Add place	場所を追加
 Add rule	ルールを追加
 Add the places to compare.	比較する場所を追加してください。
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder でフォルダを右クリックしたときのクイックアクションに「Bloodisk でスキャン」を追加します
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	ファイルマネージャー、またはその「このアプリケーションで開く」メニューに「Bloodisk でスキャン」を追加します
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	フォルダの右クリックメニューに「Bloodisk でスキャン」を追加します（Windows 11 では「その他のオプションを確認」内）
 All	すべて
 Already in the Trash, waiting to be emptied	すでにゴミ箱にあり、空にするのを待っています
 Always keep	常に保持
@@ -1956,6 +2024,7 @@ Automatic follows your system language	「自動」はシステムの言語に�
 Back	戻る
 Biggest first	大きい順
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk は何も削除しません。項目を Finder に表示して、ご自身で削除してください。
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk は何も削除しません。項目をファイルマネージャに表示して、ご自身で削除してください。
 Build output and dependencies	ビルド成果物と依存関係
 By name	名前順
 CAN BE FREED	解放可能
@@ -2009,6 +2078,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	保持
 Keep	保持
 Language	言語
+Left behind by installers and apps	インストーラやアプリが残したもの
 Library	ライブラリ
 Listing files · {files} files · {size}	ファイルを列挙中 · {files} ファイル · {size}
 Logs	ログ
@@ -2054,6 +2124,7 @@ Search names and folders	名前とフォルダを検索
 See what's using your disk space, and clean it up safely.	ディスク容量を何が使っているかを確認し、安全に整理します。
 Settings	設定
 Shader effects	シェーダ効果
+Show in file manager	ファイルマネージャで表示
 Show in the chart	チャートで表示
 Sound effects	効果音
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	ディスク上で使用中の領域のうち、スキャンで読み取れたファイルに含まれないものです。ここから開いたり削除したりすることはできません。
@@ -2063,6 +2134,7 @@ Sunburst	サンバースト
 THEME	テーマ
 TOOLS	ツール
 Taken	撮影日
+Temporary files	一時ファイル
 The places changed: compare again to update the results.	場所が変更されました。もう一度比較して結果を更新してください。
 This reminder shows before every scan until Full Disk Access is on.	フルディスクアクセスがオンになるまで、スキャンのたびにこの案内が表示されます。
 Trash	ゴミ箱
@@ -2116,6 +2188,8 @@ Add place	जोडा
 Add rule	नियम जोडा
 Add the places to compare.	तुलना करण्यासाठी ठिकाणे जोडा.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder मध्ये फोल्डरवर राइट-क्लिक केल्यावर Quick Actions मध्ये “Bloodisk ने स्कॅन करा” जोडते
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	तुमच्या फाइल मॅनेजरमध्ये किंवा त्याच्या “यासह उघडा” मेनूमध्ये “Bloodisk ने स्कॅन करा” जोडते
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	फोल्डरवर राइट-क्लिक केल्यावर “Bloodisk ने स्कॅन करा” जोडते (Windows 11 मध्ये “अधिक पर्याय दाखवा” खाली)
 All	सर्व
 Already in the Trash, waiting to be emptied	आधीच कचरापेटीत आहे, रिकामी होण्याची वाट पाहत
 Always keep	नेहमी ठेवा
@@ -2129,6 +2203,7 @@ Automatic follows your system language	स्वयंचलित तुमच�
 Back	मागे
 Biggest first	मोठे आधी
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk काहीही हटवत नाही: आयटम Finder मध्ये दाखवा आणि स्वतः काढा.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk काहीही हटवत नाही: आयटम फाइल व्यवस्थापकात दाखवा आणि स्वतः काढा.
 Build output and dependencies	बिल्ड आउटपुट आणि अवलंबित्वे
 By name	नावानुसार
 CAN BE FREED	मोकळी करता येईल
@@ -2182,6 +2257,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	ठेवा
 Keep	ठेवा
 Language	भाषा
+Left behind by installers and apps	इंस्टॉलर आणि ॲप्सनी मागे ठेवलेले
 Library	लायब्ररी
 Listing files · {files} files · {size}	फाइल्सची यादी होत आहे · {files} फाइल्स · {size}
 Logs	लॉग
@@ -2227,6 +2303,7 @@ Search names and folders	नावे आणि फोल्डर शोधा
 See what's using your disk space, and clean it up safely.	तुमच्या डिस्कची जागा कशाने व्यापली आहे ते पाहा, आणि ती सुरक्षितपणे साफ करा.
 Settings	सेटिंग्ज
 Shader effects	शेडर प्रभाव
+Show in file manager	फाइल व्यवस्थापकात दाखवा
 Show in the chart	चार्टमध्ये दाखवा
 Sound effects	ध्वनी प्रभाव
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	डिस्कवर वापरात असलेली अशी जागा जी स्कॅनला वाचता आलेल्या फाइल्समध्ये नाही. ती येथून उघडता किंवा हटवता येत नाही.
@@ -2236,6 +2313,7 @@ Sunburst	सनबर्स्ट
 THEME	थीम
 TOOLS	साधने
 Taken	काढला
+Temporary files	तात्पुरत्या फाइल्स
 The places changed: compare again to update the results.	ठिकाणे बदलली आहेत: निकाल अपडेट करण्यासाठी पुन्हा तुलना करा.
 This reminder shows before every scan until Full Disk Access is on.	फुल डिस्क ॲक्सेस सुरू होईपर्यंत ही आठवण प्रत्येक स्कॅनपूर्वी दिसेल.
 Trash	कचरापेटी
@@ -2289,6 +2367,8 @@ Add place	జోడించు
 Add rule	నియమం జోడించు
 Add the places to compare.	పోల్చడానికి స్థానాలను జోడించండి.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finderలో ఫోల్డర్‌పై రైట్-క్లిక్ చేసినప్పుడు Quick Actionsలో “Bloodiskతో స్కాన్ చేయండి” జోడిస్తుంది
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	మీ ఫైల్ మేనేజర్‌లో లేదా దాని “దీనితో తెరువు” మెనూలో “Bloodiskతో స్కాన్ చేయండి” జోడిస్తుంది
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	ఫోల్డర్‌పై రైట్-క్లిక్ చేసినప్పుడు “Bloodiskతో స్కాన్ చేయండి” జోడిస్తుంది (Windows 11లో “మరిన్ని ఎంపికలను చూపించు” కింద)
 All	అన్నీ
 Already in the Trash, waiting to be emptied	ఇప్పటికే ట్రాష్‌లో ఉంది, ఖాళీ చేయడానికి వేచి ఉంది
 Always keep	ఎల్లప్పుడూ ఉంచు
@@ -2302,6 +2382,7 @@ Automatic follows your system language	స్వయంచాలకం మీ స
 Back	వెనుకకు
 Biggest first	పెద్దవి ముందు
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk దేనినీ తొలగించదు: అంశాన్ని Finder లో చూపించి మీరే తొలగించండి.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk దేనినీ తొలగించదు: అంశాన్ని ఫైల్ మేనేజర్‌లో చూపించి మీరే తొలగించండి.
 Build output and dependencies	బిల్డ్ అవుట్‌పుట్ మరియు డిపెండెన్సీలు
 By name	పేరు ప్రకారం
 CAN BE FREED	ఖాళీ చేయవచ్చు
@@ -2355,6 +2436,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	ఉంచు
 Keep	ఉంచు
 Language	భాష
+Left behind by installers and apps	ఇన్‌స్టాలర్‌లు, యాప్‌లు వదిలినవి
 Library	లైబ్రరీ
 Listing files · {files} files · {size}	ఫైల్‌లను జాబితా చేస్తోంది · {files} ఫైల్‌లు · {size}
 Logs	లాగ్‌లు
@@ -2400,6 +2482,7 @@ Search names and folders	పేర్లు, ఫోల్డర్‌లను �
 See what's using your disk space, and clean it up safely.	మీ డిస్క్ స్థలాన్ని ఏవి ఉపయోగిస్తున్నాయో చూడండి, సురక్షితంగా శుభ్రం చేయండి.
 Settings	సెట్టింగ్‌లు
 Shader effects	షేడర్ ప్రభావాలు
+Show in file manager	ఫైల్ మేనేజర్‌లో చూపించు
 Show in the chart	చార్ట్‌లో చూపించు
 Sound effects	ధ్వని ప్రభావాలు
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	డిస్క్‌లో వాడుకలో ఉన్నా, స్కాన్ చదవగలిగిన ఫైళ్లలో లేని స్థలం. దీన్ని ఇక్కడి నుండి తెరవడం లేదా తొలగించడం సాధ్యం కాదు.
@@ -2409,6 +2492,7 @@ Sunburst	సన్‌బర్స్ట్
 THEME	థీమ్
 TOOLS	టూల్స్
 Taken	తీసినది
+Temporary files	తాత్కాలిక ఫైల్‌లు
 The places changed: compare again to update the results.	స్థానాలు మారాయి: ఫలితాలను అప్‌డేట్ చేయడానికి మళ్లీ పోల్చండి.
 This reminder shows before every scan until Full Disk Access is on.	పూర్తి డిస్క్ యాక్సెస్ ఆన్ అయ్యే వరకు ప్రతి స్కాన్‌కు ముందు ఈ రిమైండర్ కనిపిస్తుంది.
 Trash	ట్రాష్
@@ -2462,6 +2546,8 @@ Add place	Ekle
 Add rule	Kural ekle
 Add the places to compare.	Karşılaştırılacak konumları ekleyin.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder'da bir klasöre sağ tıkladığınızda Hızlı Eylemler'e “Bloodisk ile tara” ekler
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Dosya yöneticinize veya “Birlikte aç” menüsüne “Bloodisk ile tara” ekler
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Bir klasöre sağ tıkladığınızda “Bloodisk ile tara” ekler (Windows 11'de “Daha fazla seçenek göster” altında)
 All	Tümü
 Already in the Trash, waiting to be emptied	Zaten Çöp Kutusu'nda, boşaltılmayı bekliyor
 Always keep	Her zaman tut
@@ -2475,6 +2561,7 @@ Automatic follows your system language	Otomatik, sistem dilinizi izler
 Back	Geri
 Biggest first	Önce en büyükler
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk hiçbir şeyi silmez: bir öğeyi kendiniz kaldırmak için Finder'da gösterin.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk hiçbir şeyi silmez: bir öğeyi kendiniz kaldırmak için dosya yöneticisinde gösterin.
 Build output and dependencies	Derleme çıktıları ve bağımlılıklar
 By name	Ada göre
 CAN BE FREED	BOŞALTILABİLİR
@@ -2528,6 +2615,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	TUT
 Keep	Tut
 Language	Dil
+Left behind by installers and apps	Yükleyiciler ve uygulamalardan kalanlar
 Library	Arşiv
 Listing files · {files} files · {size}	Dosyalar listeleniyor · {files} dosya · {size}
 Logs	Günlükler
@@ -2573,6 +2661,7 @@ Search names and folders	Adlarda ve klasörlerde ara
 See what's using your disk space, and clean it up safely.	Diskinizde yer kaplayanları görün ve güvenle temizleyin.
 Settings	Ayarlar
 Shader effects	Gölgelendirici efektleri
+Show in file manager	Dosya yöneticisinde göster
 Show in the chart	Grafikte göster
 Sound effects	Ses efektleri
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Diskte kullanılan, ancak taramanın okuyabildiği dosyalarda bulunmayan alan. Buradan açılamaz veya silinemez.
@@ -2582,6 +2671,7 @@ Sunburst	Sunburst
 THEME	TEMA
 TOOLS	ARAÇLAR
 Taken	Çekim
+Temporary files	Geçici dosyalar
 The places changed: compare again to update the results.	Konumlar değişti: sonuçları güncellemek için yeniden karşılaştırın.
 This reminder shows before every scan until Full Disk Access is on.	Bu hatırlatma, Tam Disk Erişimi açılana kadar her taramadan önce görünür.
 Trash	Çöp Kutusu
@@ -2635,6 +2725,8 @@ Add place	சேர்
 Add rule	விதி சேர்
 Add the places to compare.	ஒப்பிட வேண்டிய இடங்களைச் சேர்க்கவும்.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder-இல் கோப்புறையை வலது கிளிக் செய்யும்போது Quick Actions-இல் “Bloodisk மூலம் ஸ்கேன் செய்” சேர்க்கும்
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	உங்கள் கோப்பு மேலாளரில் அல்லது அதன் “இதனுடன் திற” மெனுவில் “Bloodisk மூலம் ஸ்கேன் செய்” சேர்க்கும்
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	கோப்புறையை வலது கிளிக் செய்யும்போது “Bloodisk மூலம் ஸ்கேன் செய்” சேர்க்கும் (Windows 11-இல் “கூடுதல் விருப்பங்களைக் காட்டு” கீழ்)
 All	அனைத்தும்
 Already in the Trash, waiting to be emptied	ஏற்கனவே குப்பைத்தொட்டியில், காலியாக்கக் காத்திருக்கிறது
 Always keep	எப்போதும் வை
@@ -2648,6 +2740,7 @@ Automatic follows your system language	தானியங்கு உங்க�
 Back	பின்செல்
 Biggest first	பெரியவை முதலில்
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk எதையும் நீக்காது: உருப்படியை Finder இல் காட்டி நீங்களே அகற்றுங்கள்.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk எதையும் நீக்காது: உருப்படியை கோப்பு மேலாளரில் காட்டி நீங்களே அகற்றுங்கள்.
 Build output and dependencies	பில்ட் வெளியீடும் சார்புகளும்
 By name	பெயர்படி
 CAN BE FREED	விடுவிக்கலாம்
@@ -2701,6 +2794,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	வை
 Keep	வை
 Language	மொழி
+Left behind by installers and apps	நிறுவிகளும் ஆப்ஸும் விட்டுச்சென்றவை
 Library	நூலகம்
 Listing files · {files} files · {size}	கோப்புகளைப் பட்டியலிடுகிறது · {files} கோப்புகள் · {size}
 Logs	பதிவுகள்
@@ -2746,6 +2840,7 @@ Search names and folders	பெயர்கள், கோப்புறைக�
 See what's using your disk space, and clean it up safely.	உங்கள் வட்டு இடத்தை எது பயன்படுத்துகிறது என்பதைப் பார்த்து, பாதுகாப்பாகச் சுத்தம் செய்யுங்கள்.
 Settings	அமைப்புகள்
 Shader effects	ஷேடர் விளைவுகள்
+Show in file manager	கோப்பு மேலாளரில் காட்டு
 Show in the chart	விளக்கப்படத்தில் காட்டு
 Sound effects	ஒலி விளைவுகள்
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	வட்டில் பயன்பாட்டில் உள்ள, ஆனால் ஸ்கேன் படிக்க முடிந்த கோப்புகளில் இல்லாத இடம். இதை இங்கிருந்து திறக்கவோ நீக்கவோ முடியாது.
@@ -2755,6 +2850,7 @@ Sunburst	சன்பர்ஸ்ட்
 THEME	தீம்
 TOOLS	கருவிகள்
 Taken	எடுக்கப்பட்டது
+Temporary files	தற்காலிகக் கோப்புகள்
 The places changed: compare again to update the results.	இடங்கள் மாறியுள்ளன: முடிவுகளைப் புதுப்பிக்க மீண்டும் ஒப்பிடவும்.
 This reminder shows before every scan until Full Disk Access is on.	முழு வட்டு அணுகல் இயக்கப்படும் வரை ஒவ்வொரு ஸ்கேனுக்கும் முன் இந்த நினைவூட்டல் தோன்றும்.
 Trash	குப்பைத்தொட்டி
@@ -2808,6 +2904,8 @@ Add place	Thêm
 Add rule	Thêm quy tắc
 Add the places to compare.	Thêm các vị trí cần so sánh.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Thêm “Quét bằng Bloodisk” vào Tác vụ nhanh khi bạn bấm chuột phải vào thư mục trong Finder
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Thêm “Quét bằng Bloodisk” vào trình quản lý tệp, hoặc vào menu “Mở bằng”
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Thêm “Quét bằng Bloodisk” khi bấm chuột phải vào thư mục (trong “Hiển thị thêm tùy chọn” trên Windows 11)
 All	Tất cả
 Already in the Trash, waiting to be emptied	Đã ở trong Thùng rác, đang chờ dọn
 Always keep	Luôn giữ
@@ -2821,6 +2919,7 @@ Automatic follows your system language	Tự động sẽ theo ngôn ngữ hệ t
 Back	Quay lại
 Biggest first	Lớn nhất trước
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk không xóa gì cả: hãy hiện mục trong Finder để tự xóa.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk không xóa gì cả: hãy hiện mục trong trình quản lý tệp để tự xóa.
 Build output and dependencies	Kết quả biên dịch và thư viện phụ thuộc
 By name	Theo tên
 CAN BE FREED	CÓ THỂ GIẢI PHÓNG
@@ -2874,6 +2973,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	GIỮ
 Keep	Giữ
 Language	Ngôn ngữ
+Left behind by installers and apps	Do trình cài đặt và ứng dụng để lại
 Library	Thư viện
 Listing files · {files} files · {size}	Đang liệt kê tệp · {files} tệp · {size}
 Logs	Nhật ký
@@ -2919,6 +3019,7 @@ Search names and folders	Tìm tên và thư mục
 See what's using your disk space, and clean it up safely.	Xem thứ gì đang chiếm dung lượng ổ đĩa và dọn dẹp an toàn.
 Settings	Cài đặt
 Shader effects	Hiệu ứng shader
+Show in file manager	Hiện trong trình quản lý tệp
 Show in the chart	Hiện trong biểu đồ
 Sound effects	Hiệu ứng âm thanh
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Dung lượng đang dùng trên ổ đĩa nhưng không nằm trong các tệp mà quá trình quét đọc được. Không thể mở hoặc xóa từ đây.
@@ -2928,6 +3029,7 @@ Sunburst	Sunburst
 THEME	CHỦ ĐỀ
 TOOLS	CÔNG CỤ
 Taken	Ngày chụp
+Temporary files	Tệp tạm
 The places changed: compare again to update the results.	Các vị trí đã thay đổi: hãy so sánh lại để cập nhật kết quả.
 This reminder shows before every scan until Full Disk Access is on.	Lời nhắc này hiện trước mỗi lần quét cho đến khi bật Truy cập toàn bộ ổ đĩa.
 Trash	Thùng rác
@@ -2981,6 +3083,8 @@ Add place	위치 추가
 Add rule	규칙 추가
 Add the places to compare.	비교할 위치를 추가하세요.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Finder에서 폴더를 오른쪽 클릭할 때 빠른 동작에 “Bloodisk로 스캔”을(를) 추가합니다
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	파일 관리자 또는 “다음으로 열기” 메뉴에 “Bloodisk로 스캔”을(를) 추가합니다
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	폴더를 오른쪽 클릭할 때 “Bloodisk로 스캔”을(를) 추가합니다(Windows 11에서는 “추가 옵션 표시” 아래)
 All	전체
 Already in the Trash, waiting to be emptied	이미 휴지통에 있으며 비우기를 기다리는 중
 Always keep	항상 유지
@@ -2994,6 +3098,7 @@ Automatic follows your system language	자동은 시스템 언어를 따릅니�
 Back	뒤로
 Biggest first	큰 항목부터
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk는 아무것도 삭제하지 않습니다. Finder에서 항목을 표시해 직접 삭제하세요.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk는 아무것도 삭제하지 않습니다. 파일 관리자에서 항목을 표시해 직접 삭제하세요.
 Build output and dependencies	빌드 결과물과 종속성
 By name	이름순
 CAN BE FREED	확보 가능
@@ -3047,6 +3152,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	유지
 Keep	유지
 Language	언어
+Left behind by installers and apps	설치 프로그램과 앱이 남긴 파일
 Library	라이브러리
 Listing files · {files} files · {size}	파일 목록 작성 중 · 파일 {files}개 · {size}
 Logs	로그
@@ -3092,6 +3198,7 @@ Search names and folders	이름 및 폴더 검색
 See what's using your disk space, and clean it up safely.	디스크 공간을 무엇이 차지하는지 확인하고 안전하게 정리하세요.
 Settings	설정
 Shader effects	셰이더 효과
+Show in file manager	파일 관리자에서 보기
 Show in the chart	차트에서 보기
 Sound effects	효과음
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	디스크에서 사용 중이지만 스캔이 읽을 수 있었던 파일에는 들어 있지 않은 공간입니다. 여기에서 열거나 삭제할 수 없습니다.
@@ -3101,6 +3208,7 @@ Sunburst	선버스트
 THEME	테마
 TOOLS	도구
 Taken	촬영일
+Temporary files	임시 파일
 The places changed: compare again to update the results.	위치가 변경되었습니다. 다시 비교하여 결과를 업데이트하세요.
 This reminder shows before every scan until Full Disk Access is on.	전체 디스크 접근 권한이 켜질 때까지 스캔할 때마다 이 안내가 표시됩니다.
 Trash	휴지통
@@ -3154,6 +3262,8 @@ Add place	Aggiungi
 Add rule	Aggiungi regola
 Add the places to compare.	Aggiungi i posti da confrontare.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Aggiunge “Analizza con Bloodisk” alle Azioni rapide quando fai clic destro su una cartella nel Finder
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Aggiunge “Analizza con Bloodisk” al file manager, o al suo menu “Apri con”
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Aggiunge “Analizza con Bloodisk” al clic destro sulle cartelle (in “Mostra altre opzioni” su Windows 11)
 All	Tutti
 Already in the Trash, waiting to be emptied	Già nel Cestino, in attesa di essere svuotato
 Always keep	Tieni sempre
@@ -3167,6 +3277,7 @@ Automatic follows your system language	Automatica segue la lingua del sistema
 Back	Indietro
 Biggest first	Più grandi prima
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk non elimina nulla: mostra un elemento nel Finder per rimuoverlo tu stesso.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk non elimina nulla: mostra un elemento nel file manager per rimuoverlo tu stesso.
 Build output and dependencies	Compilazioni e dipendenze
 By name	Per nome
 CAN BE FREED	SPAZIO RECUPERABILE
@@ -3220,6 +3331,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	TIENI
 Keep	Tieni
 Language	Lingua
+Left behind by installers and apps	Lasciati da programmi di installazione e app
 Library	Libreria
 Listing files · {files} files · {size}	Lettura file · {files} file · {size}
 Logs	Log
@@ -3265,6 +3377,7 @@ Search names and folders	Cerca nomi e cartelle
 See what's using your disk space, and clean it up safely.	Scopri cosa occupa spazio sul disco e fai pulizia in sicurezza.
 Settings	Impostazioni
 Shader effects	Effetti shader
+Show in file manager	Mostra nel file manager
 Show in the chart	Mostra nel grafico
 Sound effects	Effetti sonori
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Spazio in uso sul disco che non si trova in file che la scansione ha potuto leggere. Da qui non si può aprire né eliminare.
@@ -3274,6 +3387,7 @@ Sunburst	Sunburst
 THEME	TEMA
 TOOLS	STRUMENTI
 Taken	Scattata
+Temporary files	File temporanei
 The places changed: compare again to update the results.	I posti sono cambiati: confronta di nuovo per aggiornare i risultati.
 This reminder shows before every scan until Full Disk Access is on.	Questo promemoria compare prima di ogni analisi finché l'accesso completo al disco non è attivo.
 Trash	Cestino
@@ -3327,6 +3441,8 @@ Add place	افزودن مکان
 Add rule	افزودن قانون
 Add the places to compare.	مکان‌هایی را که می‌خواهید مقایسه کنید اضافه کنید.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	«اسکن با Bloodisk» را هنگام کلیک راست روی پوشه در Finder به Quick Actions اضافه می‌کند
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	«اسکن با Bloodisk» را به مدیر فایل یا منوی «باز کردن با» اضافه می‌کند
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	«اسکن با Bloodisk» را هنگام کلیک راست روی پوشه اضافه می‌کند (در Windows 11 زیر «نمایش گزینه‌های بیشتر»)
 All	همه
 Already in the Trash, waiting to be emptied	از قبل در سطل زباله است و منتظر خالی شدن
 Always keep	همیشه نگه دار
@@ -3340,6 +3456,7 @@ Automatic follows your system language	«خودکار» از زبان سیستم
 Back	بازگشت
 Biggest first	بزرگ‌ترین‌ها اول
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk چیزی را حذف نمی‌کند: مورد را در Finder نشان دهید و خودتان حذف کنید.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk چیزی را حذف نمی‌کند: مورد را در مدیر فایل نشان دهید و خودتان حذف کنید.
 Build output and dependencies	خروجی ساخت و وابستگی‌ها
 By name	بر اساس نام
 CAN BE FREED	قابل آزادسازی
@@ -3393,6 +3510,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	نگه‌دار
 Keep	نگه‌دار
 Language	زبان
+Left behind by installers and apps	به‌جا مانده از نصب‌کننده‌ها و برنامه‌ها
 Library	کتابخانه
 Listing files · {files} files · {size}	در حال فهرست کردن فایل‌ها · {files} فایل · {size}
 Logs	گزارش‌ها
@@ -3438,6 +3556,7 @@ Search names and folders	جستجوی نام‌ها و پوشه‌ها
 See what's using your disk space, and clean it up safely.	ببینید چه چیزی فضای دیسک را اشغال کرده و با خیال راحت آن را پاک کنید.
 Settings	تنظیمات
 Shader effects	جلوه‌های سایه‌زن
+Show in file manager	نمایش در مدیر فایل
 Show in the chart	نمایش در نمودار
 Sound effects	جلوه‌های صوتی
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	فضای استفاده‌شده روی دیسک که در فایل‌های خوانده‌شده توسط اسکن نیست. از اینجا نمی‌توان آن را باز یا حذف کرد.
@@ -3447,6 +3566,7 @@ Sunburst	سان‌برست
 THEME	پوسته
 TOOLS	ابزارها
 Taken	تاریخ عکاسی
+Temporary files	فایل‌های موقت
 The places changed: compare again to update the results.	مکان‌ها تغییر کرده‌اند: برای به‌روزرسانی نتایج دوباره مقایسه کنید.
 This reminder shows before every scan until Full Disk Access is on.	این یادآوری تا روشن شدن دسترسی کامل به دیسک، پیش از هر اسکن نمایش داده می‌شود.
 Trash	سطل زباله
@@ -3500,6 +3620,8 @@ Add place	Dodaj
 Add rule	Dodaj regułę
 Add the places to compare.	Dodaj miejsca do porównania.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Dodaje „Skanuj w Bloodisk” do Szybkich czynności po kliknięciu folderu prawym przyciskiem w Finderze
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Dodaje „Skanuj w Bloodisk” do menedżera plików lub do jego menu „Otwórz za pomocą”
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Dodaje „Skanuj w Bloodisk” po kliknięciu folderu prawym przyciskiem (w „Pokaż więcej opcji” w Windows 11)
 All	Wszystko
 Already in the Trash, waiting to be emptied	Już w Koszu, czeka na opróżnienie
 Always keep	Zawsze zachowuj
@@ -3513,6 +3635,7 @@ Automatic follows your system language	Automatycznie: zgodnie z językiem system
 Back	Wstecz
 Biggest first	Największe najpierw
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk niczego nie usuwa: pokaż element w Finderze, aby usunąć go samodzielnie.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk niczego nie usuwa: pokaż element w menedżerze plików, aby usunąć go samodzielnie.
 Build output and dependencies	Wyniki kompilacji i zależności
 By name	Według nazwy
 CAN BE FREED	DO ZWOLNIENIA
@@ -3566,6 +3689,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	ZOSTAW
 Keep	Zachowaj
 Language	Język
+Left behind by installers and apps	Pozostawione przez instalatory i aplikacje
 Library	Biblioteka
 Listing files · {files} files · {size}	Wyszukiwanie plików · plików: {files} · {size}
 Logs	Logi
@@ -3611,6 +3735,7 @@ Search names and folders	Szukaj nazw i folderów
 See what's using your disk space, and clean it up safely.	Zobacz, co zajmuje miejsce na dysku, i bezpiecznie je zwolnij.
 Settings	Ustawienia
 Shader effects	Efekty shaderów
+Show in file manager	Pokaż w menedżerze plików
 Show in the chart	Pokaż na wykresie
 Sound effects	Efekty dźwiękowe
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Zajęte miejsce na dysku, które nie znajduje się w plikach odczytanych podczas skanowania. Nie można go stąd otworzyć ani usunąć.
@@ -3620,6 +3745,7 @@ Sunburst	Sunburst
 THEME	MOTYW
 TOOLS	NARZĘDZIA
 Taken	Wykonano
+Temporary files	Pliki tymczasowe
 The places changed: compare again to update the results.	Miejsca się zmieniły: porównaj ponownie, aby zaktualizować wyniki.
 This reminder shows before every scan until Full Disk Access is on.	To przypomnienie pojawia się przed każdym skanowaniem, dopóki pełny dostęp do dysku nie zostanie włączony.
 Trash	Kosz
@@ -3673,6 +3799,8 @@ Add place	Додати
 Add rule	Додати правило
 Add the places to compare.	Додайте місця для порівняння.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Додає «Сканувати в Bloodisk» до «Швидких дій» при клацанні правою кнопкою по теці у Finder
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Додає «Сканувати в Bloodisk» у файловий менеджер або в його меню «Відкрити за допомогою»
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Додає «Сканувати в Bloodisk» у меню правої кнопки для тек (у «Показати додаткові параметри» у Windows 11)
 All	Усі
 Already in the Trash, waiting to be emptied	Уже в Кошику, чекає на очищення
 Always keep	Завжди лишати
@@ -3686,6 +3814,7 @@ Automatic follows your system language	«Автоматично» — як у с
 Back	Назад
 Biggest first	Спершу великі
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk нічого не видаляє: покажіть об’єкт у Finder і видаліть його самостійно.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk нічого не видаляє: покажіть об’єкт у файловому менеджері й видаліть його самостійно.
 Build output and dependencies	Результати збирання і залежності
 By name	За назвою
 CAN BE FREED	МОЖНА ЗВІЛЬНИТИ
@@ -3739,6 +3868,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	ЛИШИТИ
 Keep	Лишити
 Language	Мова
+Left behind by installers and apps	Залишені інсталяторами й застосунками
 Library	Медіатека
 Listing files · {files} files · {size}	Пошук файлів · файлів: {files} · {size}
 Logs	Журнали
@@ -3784,6 +3914,7 @@ Search names and folders	Пошук за назвами й папками
 See what's using your disk space, and clean it up safely.	Дізнайтеся, що займає місце на диску, і безпечно звільніть його.
 Settings	Налаштування
 Shader effects	Шейдерні ефекти
+Show in file manager	Показати у файловому менеджері
 Show in the chart	Показати на діаграмі
 Sound effects	Звукові ефекти
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Зайняте місце на диску, якого немає у файлах, прочитаних під час сканування. Його не можна відкрити чи видалити звідси.
@@ -3793,6 +3924,7 @@ Sunburst	Кільцева
 THEME	ТЕМА
 TOOLS	ІНСТРУМЕНТИ
 Taken	Знято
+Temporary files	Тимчасові файли
 The places changed: compare again to update the results.	Місця змінилися: порівняйте знову, щоб оновити результати.
 This reminder shows before every scan until Full Disk Access is on.	Це нагадування з'являється перед кожним скануванням, доки повний доступ до диска не ввімкнено.
 Trash	Кошик
@@ -3846,6 +3978,8 @@ Add place	เพิ่มตำแหน่ง
 Add rule	เพิ่มกฎ
 Add the places to compare.	เพิ่มตำแหน่งที่จะเปรียบเทียบ
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	เพิ่ม “สแกนด้วย Bloodisk” ในการทำงานด่วนเมื่อคลิกขวาที่โฟลเดอร์ใน Finder
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	เพิ่ม “สแกนด้วย Bloodisk” ในตัวจัดการไฟล์ หรือในเมนู “เปิดด้วย”
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	เพิ่ม “สแกนด้วย Bloodisk” เมื่อคลิกขวาที่โฟลเดอร์ (ใน “แสดงตัวเลือกเพิ่มเติม” บน Windows 11)
 All	ทั้งหมด
 Already in the Trash, waiting to be emptied	อยู่ในถังขยะแล้ว รอการล้าง
 Always keep	เก็บไว้เสมอ
@@ -3859,6 +3993,7 @@ Automatic follows your system language	อัตโนมัติจะใช�
 Back	ย้อนกลับ
 Biggest first	ใหญ่สุดก่อน
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk ไม่ลบอะไรเลย: แสดงรายการใน Finder เพื่อลบด้วยตัวเอง
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk ไม่ลบอะไรเลย: แสดงรายการในตัวจัดการไฟล์เพื่อลบด้วยตัวเอง
 Build output and dependencies	ผลการบิลด์และไลบรารีที่ต้องใช้
 By name	ตามชื่อ
 CAN BE FREED	คืนพื้นที่ได้
@@ -3912,6 +4047,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	เก็บ
 Keep	เก็บ
 Language	ภาษา
+Left behind by installers and apps	ทิ้งไว้โดยตัวติดตั้งและแอป
 Library	คลัง
 Listing files · {files} files · {size}	กำลังแสดงรายการไฟล์ · {files} ไฟล์ · {size}
 Logs	บันทึก
@@ -3957,6 +4093,7 @@ Search names and folders	ค้นหาชื่อและโฟลเดอ�
 See what's using your disk space, and clean it up safely.	ดูว่าอะไรใช้พื้นที่ดิสก์ของคุณ แล้วล้างข้อมูลอย่างปลอดภัย
 Settings	การตั้งค่า
 Shader effects	เอฟเฟกต์ Shader
+Show in file manager	แสดงในตัวจัดการไฟล์
 Show in the chart	แสดงในแผนภูมิ
 Sound effects	เอฟเฟกต์เสียง
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	พื้นที่ที่ถูกใช้บนดิสก์ซึ่งไม่ได้อยู่ในไฟล์ที่การสแกนอ่านได้ ไม่สามารถเปิดหรือลบจากที่นี่ได้
@@ -3966,6 +4103,7 @@ Sunburst	ซันเบิร์สต์
 THEME	ธีม
 TOOLS	เครื่องมือ
 Taken	วันที่ถ่าย
+Temporary files	ไฟล์ชั่วคราว
 The places changed: compare again to update the results.	ตำแหน่งมีการเปลี่ยนแปลง: เปรียบเทียบอีกครั้งเพื่ออัปเดตผลลัพธ์
 This reminder shows before every scan until Full Disk Access is on.	การแจ้งเตือนนี้จะแสดงก่อนการสแกนทุกครั้งจนกว่าจะเปิดการเข้าถึงดิสก์เต็มรูปแบบ
 Trash	ถังขยะ
@@ -4019,6 +4157,8 @@ Add place	Toevoegen
 Add rule	Regel toevoegen
 Add the places to compare.	Voeg de plekken toe die je wilt vergelijken.
 Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder	Voegt ‘Scannen met Bloodisk’ toe aan Snelle acties als je in de Finder met rechts op een map klikt
+Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu	Voegt ‘Scannen met Bloodisk’ toe aan je bestandsbeheerder, of aan het menu ‘Openen met’
+Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)	Voegt ‘Scannen met Bloodisk’ toe aan rechtsklikken op een map (onder ‘Meer opties weergeven’ in Windows 11)
 All	Alles
 Already in the Trash, waiting to be emptied	Al in de prullenmand, wacht op legen
 Always keep	Altijd bewaren
@@ -4032,6 +4172,7 @@ Automatic follows your system language	Automatisch volgt de taal van je systeem
 Back	Terug
 Biggest first	Grootste eerst
 Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.	Bloodisk verwijdert niets: toon een onderdeel in de Finder om het zelf te verwijderen.
+Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.	Bloodisk verwijdert niets: toon een onderdeel in bestandsbeheer om het zelf te verwijderen.
 Build output and dependencies	Build-uitvoer en afhankelijkheden
 By name	Op naam
 CAN BE FREED	VRIJ TE MAKEN
@@ -4085,6 +4226,7 @@ In the Full Disk Access list, turn on Bloodisk. If it isn't there, click + and c
 KEEP	BEWAREN
 Keep	Bewaren
 Language	Taal
+Left behind by installers and apps	Achtergelaten door installatieprogramma's en apps
 Library	Bibliotheek
 Listing files · {files} files · {size}	Bestanden ophalen · {files} bestanden · {size}
 Logs	Logboeken
@@ -4130,6 +4272,7 @@ Search names and folders	Zoek op naam en map
 See what's using your disk space, and clean it up safely.	Zie wat je schijfruimte inneemt en ruim veilig op.
 Settings	Instellingen
 Shader effects	Shader-effecten
+Show in file manager	Toon in bestandsbeheer
 Show in the chart	Toon in de grafiek
 Sound effects	Geluidseffecten
 Space in use on the disk that is not in files the scan could read. It cannot be opened or deleted from here.	Gebruikte ruimte op de schijf die niet in bestanden zit die de scan kon lezen. Deze kan hier niet worden geopend of verwijderd.
@@ -4139,6 +4282,7 @@ Sunburst	Sunburst
 THEME	THEMA
 TOOLS	HULPMIDDELEN
 Taken	Opgenomen
+Temporary files	Tijdelijke bestanden
 The places changed: compare again to update the results.	De plekken zijn gewijzigd: vergelijk opnieuw om de resultaten bij te werken.
 This reminder shows before every scan until Full Disk Access is on.	Deze herinnering verschijnt voor elke scan zolang volledige schijftoegang uit staat.
 Trash	Prullenmand

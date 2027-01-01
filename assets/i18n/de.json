@@ -381,5 +381,6 @@
   "Days unchanged": "Tage unverändert",
   "unchanged for {n} days": "seit {n} Tagen unverändert",
   "Nothing matches the filters": "Nichts entspricht den Filtern",
-  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk löscht nichts: Zeige ein Objekt im Finder, um es selbst zu entfernen."
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk löscht nichts: Zeige ein Objekt im Finder, um es selbst zu entfernen.",
+  "Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.": "Bloodisk löscht nichts: Zeige ein Objekt im Dateimanager, um es selbst zu entfernen."
 }

@@ -381,5 +381,6 @@
   "Days unchanged": "Số ngày không đổi",
   "unchanged for {n} days": "không thay đổi trong {n} ngày",
   "Nothing matches the filters": "Không có mục nào khớp bộ lọc",
-  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk không xóa gì cả: hãy hiện mục trong Finder để tự xóa."
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk không xóa gì cả: hãy hiện mục trong Finder để tự xóa.",
+  "Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.": "Bloodisk không xóa gì cả: hãy hiện mục trong trình quản lý tệp để tự xóa."
 }

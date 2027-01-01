@@ -28,7 +28,7 @@ fn played(root: str, msgs: [Msg], settle: bool) -> App needs { Needs, std.tasks.
 
 fn folder_with_files() -> std.r#test.TempDir needs { std.sys.Env, std.sys.Fs } fails { std.sys.IoError } {
     let dir = std.r#test.TempDir.with_prefix("sqd-app")?
-    let root = dir.path().clone()
+    let root = bloodisk.platform.inside(dir.path())
     std.sys.Fs.make_dir_all("$root/in/deep") ?? ()
     std.sys.Fs.write("$root/in/deep/big", Vec.filled<u8>(400_000, 1)) ?? ()
     std.sys.Fs.write("$root/top", Vec.filled<u8>(100_000, 1)) ?? ()
@@ -39,7 +39,7 @@ test "a scan shows up, folders open, and back returns" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.desktop.Host.Memory } {
         let dir = folder_with_files()?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
+        let root = bloodisk.platform.inside(dir.path())
         let s = played(root, [], true)
         assert !s.scanning && s.panel.files == 2 && s.panel.rows.len() == 2
         assert s.panel.rows[0].name == "in" && s.centre_size >= 500_000
@@ -61,9 +61,9 @@ test "only the latest of several scans is shown" {
         let dir = folder_with_files()?
         defer std.r#test.TempDir.close_quiet(move dir)
         // stopped at once and started again: the second scan is complete
-        let s = played(dir.path(), [.Rescan, .GoHome, .Tick], false)
+        let s = played(bloodisk.platform.inside(dir.path()), [.Rescan, .GoHome, .Tick], false)
         assert !s.scanning
-        let again = played(dir.path(), [.Rescan, .Tick], true)
+        let again = played(bloodisk.platform.inside(dir.path()), [.Rescan, .Tick], true)
         assert !again.scanning && again.panel.files == 2
     }
 }
@@ -72,7 +72,7 @@ test "duplicates are found, chosen by the rules and changed by hand" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.desktop.Host.Memory } {
         let dir = std.r#test.TempDir.with_prefix("sqd-find")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
+        let root = bloodisk.platform.inside(dir.path())
         for d in ["a", "b", "c"] {
             std.sys.Fs.make_dir_all("$root/$d") ?? ()
             std.sys.Fs.write("$root/$d/same", Vec.filled<u8>(200_000, 5)) ?? ()
@@ -200,7 +200,7 @@ test "a volume is known by its name, however it is opened" {
     let s = App { settings: bloodisk.settings.Settings {}, theme: bloodisk.theme.by_name("Paper"), lang: bloodisk.i18n.Lang { code: "en", words: Map.new() } }
     s.volumes = [bloodisk.platform.Mount { path: "/", device: "", fs: "apfs", space: bloodisk.platform.Space { total: 10, available: 4 } }]
     let disk = s.goal_for("/")
-    assert disk.title == "Macintosh HD" && disk.free == 4
+    assert disk.title == s.volumes[0].name() && disk.free == 4
     assert s.goal_for("/a/b").title == "b" && s.goal_for("/a/b").free == 0
 }
 
@@ -227,14 +227,14 @@ test "free up space: filters, folded kinds and totals" {
     c.size = 3
     c.age = 0
     c.refresh()
-    assert c.lines.len() == 2 && c.sums[3].count == 1
+    assert c.lines.len() == 2 && c.sums[4].count == 1
 }
 
 test "free up space: a scan started there stays there, and an item opens in the chart" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys, ui.desktop.Host.Memory } {
         let dir = std.r#test.TempDir.with_prefix("sqd-free")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = std.path.resolve(dir.path())?
+        let root = bloodisk.platform.inside(std.path.resolve(dir.path())?)
         std.sys.Fs.make_dir_all("$root/p/target") ?? ()
         std.sys.Fs.write("$root/p/target/bin", Vec.filled<u8>(400_000, 1)) ?? ()
         std.sys.Fs.write("$root/p/Cargo.toml", Vec.filled<u8>(10, 1)) ?? ()
@@ -252,4 +252,9 @@ test "free up space: a scan started there stays there, and an item opens in the 
         let gone = played(root, [.OpenClean, .Escape], true)
         assert gone.screen == .Home
     }
+}
+
+test "a folder chosen in the dialog of another program" {
+    assert chosen("/home/me/a b\n") == ["/home/me/a b"] && chosen("/a\n/b") == ["/a", "/b"]
+    assert chosen("").is_empty() && chosen("?").is_empty()
 }

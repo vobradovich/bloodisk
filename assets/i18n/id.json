@@ -381,5 +381,6 @@
   "Days unchanged": "Hari tanpa perubahan",
   "unchanged for {n} days": "tidak berubah selama {n} hari",
   "Nothing matches the filters": "Tidak ada yang cocok dengan filter",
-  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk tidak menghapus apa pun: tampilkan item di Finder untuk menghapusnya sendiri."
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk tidak menghapus apa pun: tampilkan item di Finder untuk menghapusnya sendiri.",
+  "Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.": "Bloodisk tidak menghapus apa pun: tampilkan item di pengelola file untuk menghapusnya sendiri."
 }

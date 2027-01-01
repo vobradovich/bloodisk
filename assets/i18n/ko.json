@@ -381,5 +381,6 @@
   "Days unchanged": "변경 없는 일수",
   "unchanged for {n} days": "{n}일 동안 변경 없음",
   "Nothing matches the filters": "필터와 일치하는 항목 없음",
-  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk는 아무것도 삭제하지 않습니다. Finder에서 항목을 표시해 직접 삭제하세요."
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk는 아무것도 삭제하지 않습니다. Finder에서 항목을 표시해 직접 삭제하세요.",
+  "Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.": "Bloodisk는 아무것도 삭제하지 않습니다. 파일 관리자에서 항목을 표시해 직접 삭제하세요."
 }

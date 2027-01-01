@@ -1,8 +1,6 @@
 namespace bloodisk.scan
 
-fn sh(script: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } {
-    let _ = std.sys.Process.run(std.sys.Command { args: ["-c", script.clone()], ..std.sys.command("/bin/sh") })?
-}
+fn sh(script: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } { bloodisk.platform.sh(script)? }
 
 fn scanned(root: str, p: Progress, limits: Limits) -> bloodisk.tree.Tree needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
     let tree = Mutex.new(bloodisk.tree.Tree.new(root, root))
@@ -14,8 +12,8 @@ test "scans folders, folds small files and ignores links" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-scan")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
-        sh("cd '$root' && mkdir -p a/b && dd if=/dev/zero of=a/big.bin bs=1000 count=200 2>/dev/null && printf hello > a/b/small.txt && ln -s '$root' a/loop")?
+        let root = bloodisk.platform.inside(dir.path())
+        sh("cd '$root' && mkdir -p a/b && dd if=/dev/zero of=a/big.bin bs=1000 count=200 2>/dev/null && printf hello > a/b/small.txt && ${bloodisk.platform.link_to(root, "a/loop")}")?
         let t = scanned(root, Progress.new(), Limits { keep_min: 100_000, max_files: 10 })
         assert t.nodes[0].files == 2 && t.nodes[0].size >= 200_000
         let .Some(a) = t.find_child(0, "a") else { fail std.NotFound {} }
@@ -30,19 +28,22 @@ test "blocks shared by hard links and clones count once" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-shared")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
-        sh("cd '$root' && dd if=/dev/zero of=one bs=1048576 count=1 2>/dev/null && ln one two && dd if=/dev/urandom of=three bs=1048576 count=1 2>/dev/null && cp -c three four")?
+        let root = bloodisk.platform.inside(dir.path())
+        sh("cd '$root' && dd if=/dev/zero of=one bs=1048576 count=1 2>/dev/null && ln one two && dd if=/dev/urandom of=three bs=1048576 count=1 2>/dev/null && ${bloodisk.platform.CLONE} three four")?
         let t = scanned(root, Progress.new(), Limits {})
         assert t.nodes[0].files == 4
-        assert t.nodes[0].size == 2 * 1_048_576
+        // only APFS says what clones share
+        assert t.nodes[0].size == (if std.os.macos() { 2u64 } else { 3u64 }) * 1_048_576
     }
 }
 
 test "a folder that can't be read is marked" {
+    // no permissions to take away with chmod there
+    if std.os.windows() { return }
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-denied")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
+        let root = bloodisk.platform.inside(dir.path())
         sh("cd '$root' && mkdir locked && chmod 000 locked")?
         let p = Progress.new()
         let t = scanned(root, p, Limits {})
@@ -56,7 +57,7 @@ test "small files expand, and one folder rescans in place" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-rescan")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let root = dir.path().clone()
+        let root = bloodisk.platform.inside(dir.path())
         sh("cd '$root' && mkdir a && printf x > a/x && printf y > a/y && dd if=/dev/zero of=other bs=1000 count=200 2>/dev/null")?
         let tree = Mutex.new(scanned(root, Progress.new(), Limits {}))
         let before = tree.with { mut t => t.nodes[0].size }

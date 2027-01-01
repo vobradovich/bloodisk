@@ -1,0 +1,100 @@
+/// What other programs do for this one: opening files, showing them in their folder, and the
+/// dialog to choose a folder.
+namespace bloodisk.app
+
+fn ran(c: std.sys.Command) -> bool needs { std.sys.Process } {
+    let out: Option<std.sys.Output> = try std.sys.Process.run(c)
+    out.is_some()
+}
+
+/// Runs a shell script without waiting for what it starts. `args` are `$1`, `$2`, …
+fn start_script(script: str, args: [str]) -> bool needs { std.sys.Process } {
+    let all: Vec<str> = ["-c", "( $script ) </dev/null >/dev/null 2>&1 &", "bloodisk"]
+    for a in args { all.push(a.clone()) }
+    ran(std.sys.Command { args: all, ..std.sys.command("/bin/sh") })
+}
+
+/// Opens a file, folder or web page the way a double click would.
+fn open_with_system(what: str) needs { std.sys.Process, std.sys.Stdio } {
+    let ok = if std.os.windows() {
+        // it always says that it failed
+        let web = what.starts_with("https://")
+        match try std.sys.Process.run_status(std.sys.Command { args: [if web { what.clone() } else { bloodisk.platform.native(what) }], ..std.sys.command("explorer.exe") }) { .Ok(_) => true, .Err(_) => false }
+    } else if std.os.linux() {
+        start_script("xdg-open \"$$1\"", [what.clone()])
+    } else {
+        ran(std.sys.Command { args: [what.clone()], ..std.sys.command("/usr/bin/open") })
+    }
+    if !ok { std.sys.Stdio.eprintln("bloodisk: can't open $what") }
+}
+
+fn App.reveal(s: App, path: str) needs { Needs } {
+    if path.is_empty() { return }
+    if std.os.linux() {
+        // the file manager is asked to select it; one that can't shows the folder
+        let uri = "file://"
+        std.enc.push_percent(mut uri, path, .Path)
+        let _ = start_script(
+            "gdbus call --session --timeout 5 --dest org.freedesktop.FileManager1 --object-path /org/freedesktop/FileManager1 --method org.freedesktop.FileManager1.ShowItems \"$$1\" '' || xdg-open \"$$2\"",
+            ["['${uri.replace("'", "%27")}']", std.path.parent(path) ?? "/"],
+        )
+        return
+    }
+    ui.desktop.reveal_file(bloodisk.platform.native(path)) catch { e => std.sys.Stdio.eprintln("bloodisk: can't show $path: ${problem(e)}") }
+}
+
+/// A dialog that runs beside the app; its answer will be in `file`.
+pub struct Picking { file: str, several: bool }
+
+/// Linux has no dialog of its own to call, so one of the usual programs shows it. What it prints
+/// becomes the answer once it is whole.
+const PICK: str = """
+    if command -v zenity; then
+        if [ -n "$$3" ]; then set -- "$$1" "$$2" --multiple --separator="$$3"; else set -- "$$1" "$$2"; fi
+        out=$$1 title=$$2; shift 2
+        zenity --file-selection --directory --title="$$title" "$$@" >"$$out.part"
+    elif command -v kdialog; then
+        out=$$1; kdialog --title "$$2" --getexistingdirectory "$$HOME" >"$$out.part"
+    else
+        out=$$1; printf '?' >"$$out.part"
+    fi
+    mv "$$out.part" "$$out"
+    """
+
+/// Asks for folders. On Linux the answer comes later, to `picked`.
+fn App.pick_folders(mut s: App, title: str, several: bool) -> Vec<str> needs { Needs } {
+    if std.os.linux() {
+        if s.picking.is_some() { return [] }
+        let dir = std.sys.Env.var_non_empty("XDG_RUNTIME_DIR") ?? bloodisk.platform.temp_dir()
+        let file = "$dir/bloodisk-pick-${std.sys.Clock.wall().ns}"
+        if start_script(PICK, [file.clone(), title.clone(), if several { "\n" } else { "" }]) { s.picking = .Some(Picking { file, several }) }
+        return []
+    }
+    let options = ui.desktop.OpenFileOptions { title: .Some(title.clone()), can_choose_files: false, can_choose_directories: true, allows_multiple: several }
+    let picked = ui.desktop.Host.open_files(options) catch { e => {
+        std.sys.Stdio.eprintln("bloodisk: no folder dialog: ${problem(e)}")
+        .None
+    } }
+    [bloodisk.platform.inside(p) for p in picked ?? []]
+}
+
+/// The folders chosen in a dialog beside the app, and whether several were asked for.
+fn App.picked(mut s: App) -> Option<(Vec<str>, bool)> needs { Needs } {
+    let .Some(p) = s.picking.clone() else { return .None }
+    let read: Option<str> = try std.sys.Fs.read_text(p.file)
+    let .Some(text) = read else { return .None }
+    std.sys.Fs.remove(p.file) ?? ()
+    s.picking = .None
+    s.no_picker = text == "?"
+    .Some((chosen(text), p.several))
+}
+
+/// One folder on each line.
+fn chosen(text: str) -> Vec<str> { [line.clone() for line in text.split("\n") if line.starts_with("/")] }
+
+fn problem(e: ui.desktop.Error) -> str {
+    match e {
+        .Unsupported => "not supported here"
+        .InvalidUrl { message } | .InvalidInput { message } | .Failed { message } => message.clone()
+    }
+}

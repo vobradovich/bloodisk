@@ -1,0 +1,133 @@
+/// Linux: `getdents64` and `statx`, and the table of mounts.
+namespace bloodisk.platform
+
+/// O_CLOEXEC and O_NONBLOCK, the same on x86-64 and ARM.
+const OPEN_FLAGS: i32 = 0x80800
+/// AT_SYMLINK_NOFOLLOW, AT_NO_AUTOMOUNT and AT_STATX_DONT_SYNC: what is cached will do.
+const STATX_FLAGS: i32 = 0x4900
+const STATX_BASIC: u32 = 0x7ff
+const STATX_BYTES: u64 = 256
+/// The root of a mount, even of one on the same device.
+const ATTR_MOUNT_ROOT: u64 = 0x2000
+
+/// File systems without files of anybody's. What is on `/dev/loop…` are packages.
+const PSEUDO: str = " tmpfs devtmpfs proc sysfs squashfs autofs cgroup cgroup2 efivarfs ramfs securityfs tracefs debugfs binfmt_misc fuse.portal fuse.gvfsd-fuse fusectl configfs devpts mqueue hugetlbfs pstore bpf nsfs rpc_pipefs overlay "
+
+/// The number `stat` gives for a device, cut to 32 bits.
+fn device_number(major: u32, minor: u32) -> u32 { (minor & 0xff) | ((major & 0xfff) << 8) | ((minor & 0xfff00) << 12) }
+
+/// Asks for a few kilobytes of names at a time, then for each file.
+fn list_linux(path: str, mut scratch: Vec<u8>, visit: (move Entry) -> ()) -> u64 needs { DiskSys } fails { std.os.Errno } {
+    if !(std.os.target() is .Linux) { return 0 }
+    let fd = DiskSys.open_dir(c_path(path), OPEN_FLAGS)?
+    defer { let _ = DiskSys.close(fd) }
+    let found = Vec.filled<u8>(STATX_BYTES, 0)
+    let unread: u64 = 0
+    loop {
+        let n = DiskSys.read_dir(fd, mut scratch)?.to_u64()
+        if n == 0 { return unread }
+        let at: u64 = 0
+        while at < n {
+            let end = at + std.bytes.load_u16_le(scratch, at + 16).to_u64()
+            let name = scratch.view_of()[at + 19..end]
+            at = end
+            let text = c_text(name)
+            if text == "." || text == ".." { continue }
+            match try DiskSys.statx(fd, name, STATX_FLAGS, STATX_BASIC, mut found) {
+                .Ok(_) => visit(statx_entry(move text, found))
+                // gone since the folder was read
+                .Err(e) => if e.code != std.os.ENOENT { unread += 1 }
+            }
+        }
+    }
+}
+
+fn statx_entry(move name: str, b: [u8]) -> Entry {
+    let mounted = std.bytes.load_u64_le(b, 8) & ATTR_MOUNT_ROOT != 0
+    let kind: EntryKind = match std.bytes.load_u16_le(b, 28) & 0xf000 {
+        0x4000 if mounted => .MountPoint
+        0x4000 => .Dir
+        0x8000 => .File
+        0xa000 => .Link
+        _ => .Other
+    }
+    Entry {
+        name
+        kind
+        alloc: std.bytes.load_u64_le(b, 48) * 512
+        dev: device_number(std.bytes.load_u32_le(b, 136), std.bytes.load_u32_le(b, 140))
+        ino: std.bytes.load_u64_le(b, 32)
+        nlink: std.bytes.load_u32_le(b, 16)
+        len: std.bytes.load_u64_le(b, 40)
+        mtime: std.bytes.load_u64_le(b, 112).to_i64()
+        changed: std.bytes.load_u64_le(b, 96).to_i64().wrapping_mul(1_000_000_000).wrapping_add(std.bytes.load_u32_le(b, 104).to_i64())
+        dataless: false
+        clone_id: 0
+    }
+}
+
+fn space_linux(path: str) -> Option<Space> needs { DiskSys } {
+    if !(std.os.target() is .Linux) { return .None }
+    let b = Vec.filled<u8>(256, 0)
+    if (try DiskSys.statfs(c_path(path), mut b)).is_err() { return .None }
+    let fragment = std.bytes.load_u64_le(b, 72)
+    let block = if fragment > 0 { fragment } else { std.bytes.load_u64_le(b, 8) }
+    .Some(Space { total: std.bytes.load_u64_le(b, 16) * block, available: std.bytes.load_u64_le(b, 32) * block })
+}
+
+fn mounts_linux() -> Vec<Mount> needs { DiskSys, std.sys.Fs } {
+    let table = std.sys.Fs.read("/proc/self/mounts") ?? []
+    let out = parse_mounts(std.text.from_utf8_lossy(table.view_of()))
+    for m in mut out { m.space = space_linux(m.path) ?? Space { total: 0, available: 0 } }
+    out
+}
+
+/// The mounts somebody would call a disk, from lines of "device folder type options 0 0". A device
+/// mounted several times counts where it was first, but Btrfs shows other files at each place.
+fn parse_mounts(table: str) -> Vec<Mount> {
+    let out: Vec<Mount> = []
+    for line in table.split("\n") {
+        let f = line.split(" ")
+        if f.len() < 3 { continue }
+        let (device, path, fs) = (unescape(f[0]), unescape(f[1]), f[2].clone())
+        // a container's own disk is an overlay
+        if path != "/" && (PSEUDO.contains(" $fs ") || device.starts_with("/dev/loop")) { continue }
+        let system = false
+        for p in ["/snap/", "/boot", "/var/snap/", "/var/lib/docker", "/var/lib/containers", "/nix/store"] { if path.starts_with(p) { system = true } }
+        // disks plugged in are in /run/media
+        if system || (path.starts_with("/run/") && !path.starts_with("/run/media/")) { continue }
+        let again = false
+        for m in out { if m.path == path || (m.device == device && fs != "btrfs" && device.starts_with("/")) { again = true } }
+        if !again { out.push(Mount { path, device, fs, space: Space { total: 0, available: 0 } }) }
+    }
+    out
+}
+
+/// Spaces and the like are written as `\040`.
+fn unescape(s: str) -> str {
+    if !s.contains("\\") { return s.clone() }
+    let bytes: [u8] = s
+    let out = Vec.with_capacity<u8>(bytes.len())
+    let i: u64 = 0
+    while i < bytes.len() {
+        if bytes[i] == '\\' && i + 3 < bytes.len() {
+            let code = std.num.parse_u64_radix(s[i + 1..i + 4], 8) ?? 256
+            if code < 256 {
+                out.push(code.to_u8())
+                i += 4
+                continue
+            }
+        }
+        out.push(bytes[i])
+        i += 1
+    }
+    std.text.from_utf8_lossy(out.view_of())
+}
+
+/// On GNOME a Wayland window of Blood's has no title bar and can't be moved
+/// (https://github.com/anomalyco/blood/issues/13425). Through X11 it has one.
+pub fn prefer_x11() needs { DiskSys, std.sys.Env } {
+    if !(std.os.target() is .Linux) { return }
+    let desktop = (std.sys.Env.var("XDG_CURRENT_DESKTOP") ?? "").lower()
+    if desktop.contains("gnome") && std.sys.Env.var_non_empty("DISPLAY").is_some() { let _ = DiskSys.unset_env(c_path("WAYLAND_DISPLAY")) }
+}

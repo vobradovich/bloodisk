@@ -1,0 +1,175 @@
+/// Windows: whole folders by handle, drives, and its two ways to write a path.
+namespace bloodisk.platform
+
+const NO_HANDLE: u64 = 0xffff_ffff_ffff_ffff
+/// FileIdBothDirectoryInfo, and for file systems without ids FileFullDirectoryInfo.
+const WITH_IDS: i32 = 10
+const WITHOUT_IDS: i32 = 14
+const ERROR_NO_MORE_FILES: u32 = 18
+
+const ATTR_DIR: u32 = 0x10
+const ATTR_SPARSE: u32 = 0x200
+const ATTR_LINK: u32 = 0x400
+const ATTR_COMPRESSED: u32 = 0x800
+const ATTR_OFFLINE: u32 = 0x1000
+const ATTR_RECALL_ON_OPEN: u32 = 0x40000
+const ATTR_RECALL_ON_READ: u32 = 0x400000
+/// In the tag of a link: it stands for something elsewhere. OneDrive's files have tags as well.
+const TAG_ELSEWHERE: u32 = 0x2000_0000
+
+/// From 1601, where Windows starts to count, to 1970, in steps of 100 nanoseconds.
+const TO_1970: u64 = 116_444_736_000_000_000
+
+fn c_wide(s: str) -> Vec<u16> {
+    let out = std.utf16.utf8_to_utf16(s)
+    out.push(0)
+    out
+}
+
+/// Text up to the first zero.
+fn wide_text(w: [u16]) -> str {
+    let n: u64 = 0
+    while n < w.len() && w[n] != 0 { n += 1 }
+    std.utf16.utf16_to_utf8_lossy(w[..n])
+}
+
+/// `C:/a` as `\\?\C:\a`: the form without a limit of 260 characters, and for odd names.
+fn long_path(path: str) -> str {
+    let p = path.replace("/", "\\")
+    if p.starts_with("\\\\") { "\\\\?\\UNC${p[1..]}" } else { "\\\\?\\$p" }
+}
+
+fn inside_windows(path: str) -> str {
+    let p = path.replace("\\", "/")
+    if p.starts_with("//?/UNC/") { return "/${p[7..]}" }
+    if p.starts_with("//?/") { p = p[4..].clone() }
+    if p.len() == 2 && p.ends_with(":") { p.push("/") }
+    if p.len() > 1 && p.byte(1) == ':' { p = "${p[..1].upper()}${p[1..]}" }
+    p
+}
+
+/// A number for the drive or network share of a path. Scans never leave it: links are not followed.
+fn drive_id(path: str) -> u32 {
+    if path.len() > 1 && path.byte(1) == ':' { return path.byte(0).to_u32() }
+    let share = ""
+    let parts = path.split("/")
+    for i in 2..std.num.min(parts.len(), 4) { share.push("/${parts[i].lower()}") }
+    (std.hash.xxh64(share, 0) & 0x7fff_ffff).to_u32() | 0x8000_0000
+}
+
+/// Hundreds of entries per call, with the space they take on the disk.
+fn list_windows(path: str, mut scratch: Vec<u8>, visit: (move Entry) -> ()) -> u64 needs { DiskSys } fails { std.os.Errno } {
+    if !(std.os.target() is .Windows) { return 0 }
+    // to list it, whoever else has it open, and as a folder
+    let handle = DiskSys.create_file(c_wide(long_path(path)), 1, 7, 0, 3, 0x0200_0000, 0)
+    if handle == NO_HANDLE { fail std.os.Errno { code: DiskSys.last_error().to_i32() } }
+    defer { let _ = DiskSys.close_handle(handle) }
+    let class = WITH_IDS
+    let started = false
+    let dev = drive_id(path)
+    loop {
+        if DiskSys.handle_info(handle, class, mut scratch, BULK_BYTES.to_u32()) == 0 {
+            let code = DiskSys.last_error()
+            if code == ERROR_NO_MORE_FILES { return 0 }
+            if started || class == WITHOUT_IDS { fail std.os.Errno { code: code.to_i32() } }
+            class = WITHOUT_IDS
+            continue
+        }
+        started = true
+        let at: u64 = 0
+        loop {
+            let b = scratch.view_of()[at..]
+            let (found, attrs) = dir_entry(b, class == WITH_IDS, dev)
+            if move found is .Some(e) {
+                // these take less than their length
+                if e.kind == .File && !e.dataless && attrs & (ATTR_SPARSE | ATTR_COMPRESSED) != 0 {
+                    let high: u32 = 0
+                    let low = DiskSys.compressed_size(c_wide(long_path(if path.ends_with("/") { "$path${e.name}" } else { "$path/${e.name}" })), mut high)
+                    if low != 0xffff_ffff { e.alloc = (high.to_u64() << 32) | low.to_u64() }
+                }
+                visit(move e)
+            }
+            let next = std.bytes.load_u32_le(b, 0).to_u64()
+            if next == 0 { break }
+            at += next
+        }
+    }
+}
+
+fn since_1970(ticks: u64) -> u64 { ticks.saturating_sub(TO_1970) }
+
+/// One FILE_ID_BOTH_DIR_INFO, or FILE_FULL_DIR_INFO without `ids`, and its attributes.
+fn dir_entry(b: [u8], ids: bool, dev: u32) -> (Option<Entry>, u32) {
+    let attrs = std.bytes.load_u32_le(b, 56)
+    let name_at: u64 = if ids { 104 } else { 68 }
+    let units: Vec<u16> = []
+    for i in 0..std.bytes.load_u32_le(b, 60).to_u64() / 2 { units.push(std.bytes.load_u16_le(b, name_at + i * 2)) }
+    let name = std.utf16.utf16_to_utf8_lossy(units)
+    if name == "." || name == ".." { return (.None, attrs) }
+    // in the field for extended attributes, when it is a link of some kind
+    let elsewhere = attrs & ATTR_LINK != 0 && std.bytes.load_u32_le(b, 64) & TAG_ELSEWHERE != 0
+    let dir = attrs & ATTR_DIR != 0
+    // opening such a folder downloads it
+    let online = attrs & ATTR_RECALL_ON_OPEN != 0 || (!dir && attrs & (ATTR_OFFLINE | ATTR_RECALL_ON_READ) != 0)
+    let kind: EntryKind = if elsewhere { .Link } else if dir && online { .Other } else if dir { .Dir } else { .File }
+    let ino = if ids { std.bytes.load_u64_le(b, 96) } else { 0 }
+    let written = since_1970(std.bytes.load_u64_le(b, 24))
+    (.Some(Entry {
+        name
+        kind
+        alloc: if online { 0 } else { std.bytes.load_u64_le(b, 48) }
+        dev
+        ino
+        // a listing doesn't tell, and asking means to open every file
+        nlink: if ino != 0 { 2 } else { 1 }
+        len: std.bytes.load_u64_le(b, 40)
+        mtime: (written / 10_000_000).to_i64()
+        changed: (written * 100).to_i64()
+        dataless: online
+        clone_id: 0
+    }), attrs)
+}
+
+fn space_windows(path: str) -> Option<Space> needs { DiskSys } {
+    if !(std.os.target() is .Windows) { return .None }
+    let (available, total, free) = (0u64, 0u64, 0u64)
+    let at = if path.ends_with("/") { path.clone() } else { "$path/" }
+    if DiskSys.free_space(c_wide(native(at)), mut available, mut total, mut free) == 0 { return .None }
+    .Some(Space { total, available })
+}
+
+/// Disks, sticks and network drives; no CDs.
+fn mounts_windows() -> Vec<Mount> needs { DiskSys } {
+    let out: Vec<Mount> = []
+    if !(std.os.target() is .Windows) { return out }
+    // an empty card reader is no reason to ask for a card
+    let _ = DiskSys.error_mode(1)
+    let there = DiskSys.drives()
+    for i in 0..26u32 {
+        if (there >> i) & 1 == 0 { continue }
+        let path = "${std.text.from_utf8_lossy([(65 + i).to_u8()])}:/"
+        let root = c_wide(native(path))
+        let sort = DiskSys.drive_type(root)
+        if sort < 2 || sort == 5 { continue }
+        let label = Vec.filled<u16>(261, 0)
+        let fs = Vec.filled<u16>(261, 0)
+        let _ = DiskSys.volume_info(root, mut label, 261, 0, 0, 0, mut fs, 261)
+        out.push(Mount { device: "", fs: wide_text(fs), space: space_windows(path) ?? Space { total: 0, available: 0 }, label: wide_text(label), path })
+    }
+    out
+}
+
+fn program_windows() -> str needs { DiskSys } {
+    if !(std.os.target() is .Windows) { return "" }
+    let b = Vec.filled<u16>(32_768, 0)
+    let _ = DiskSys.module_path(0, mut b, 32_768)
+    inside_windows(wide_text(b))
+}
+
+/// The language and country of the person: `de-DE`.
+pub fn locale() -> str needs { DiskSys } {
+    if !(std.os.target() is .Windows) { return "" }
+    let b = Vec.filled<u16>(85, 0)
+    let _ = DiskSys.locale_name(mut b, 85)
+    wide_text(b)
+}

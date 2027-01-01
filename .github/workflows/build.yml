@@ -1,0 +1,147 @@
+# Tests the app on the three systems, and makes the downloads for Linux and Windows.
+name: Build
+on:
+  push:
+    branches: [main, 'feature/**']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  BLOOD: 0.0.30
+  WGPU_VERSION: v29.0.1.1
+
+jobs:
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - name: Get Blood
+        run: |
+          curl -fsSL --retry 3 "https://github.com/anomalyco/blood/releases/download/v$BLOOD/blood-$BLOOD-macos-arm64.tar.gz" -o "$RUNNER_TEMP/blood.tgz"
+          echo "302e8fa1c7cdf15822870f8c4577eb7fd1f4796f06beedba6f545f2ac55007ed  $RUNNER_TEMP/blood.tgz" | shasum -a 256 -c -
+          mkdir "$RUNNER_TEMP/blood" && tar xzf "$RUNNER_TEMP/blood.tgz" -C "$RUNNER_TEMP/blood"
+          echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
+          echo "BLOOD_STD_STORE=$RUNNER_TEMP/blood/std-store" >> "$GITHUB_ENV"
+      - run: blood pkg fetch && git diff --exit-code
+      - run: blood check && blood lint && blood test
+
+  linux:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-24.04
+            arch: x86_64
+            blood_sha: 634709a5df3dcea0b6922ad6d48c426cfe92987f1457c4a13e678ab4915cf1ab
+            wgpu: x86_64
+            wgpu_sha: 95a4d90c071005a98d03eab348beaa6b07e16eb00d1dcdb9f8348f75eb97ec5a
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+            blood_sha: db755c912a1de54152ba1cb7bebcc0cf7266356416df4f29e650df3bae96a387
+            wgpu: aarch64
+            wgpu_sha: 015fcdf1dbae82e614a783cc38017e5399ae0927a889fe9b69c9b664bc61b47a
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - name: Get libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends clang-20 lld-20 libdbus-1-dev libfontconfig-dev libfreetype-dev libharfbuzz-dev libvulkan-dev libwayland-dev libxcb-randr0-dev libxcb1-dev libxkbcommon-dev mesa-vulkan-drivers fonts-noto-color-emoji imagemagick
+      - name: Get Blood and wgpu-native
+        env:
+          ARCH: ${{ matrix.arch }}
+          BLOOD_SHA: ${{ matrix.blood_sha }}
+          WGPU_ARCH: ${{ matrix.wgpu }}
+          WGPU_SHA: ${{ matrix.wgpu_sha }}
+        run: |
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 3 "https://github.com/anomalyco/blood/releases/download/v$BLOOD/blood-$BLOOD-linux-$ARCH.tar.gz" -o blood.tgz
+          echo "$BLOOD_SHA  blood.tgz" | sha256sum -c -
+          curl -fsSL --retry 3 "https://github.com/gfx-rs/wgpu-native/releases/download/$WGPU_VERSION/wgpu-linux-$WGPU_ARCH-release.zip" -o wgpu.zip
+          echo "$WGPU_SHA  wgpu.zip" | sha256sum -c -
+          mkdir blood wgpu && tar xzf blood.tgz -C blood && unzip -q wgpu.zip -d wgpu
+          for f in LICENSE.MIT LICENSE.APACHE; do curl -fsSL --retry 3 "https://raw.githubusercontent.com/gfx-rs/wgpu-native/$WGPU_VERSION/$f" -o "wgpu/$f"; done
+          echo "$RUNNER_TEMP/blood" >> "$GITHUB_PATH"
+          echo "BLOOD_STD_STORE=$RUNNER_TEMP/blood/std-store" >> "$GITHUB_ENV"
+          echo "WGPU=$RUNNER_TEMP/wgpu" >> "$GITHUB_ENV"
+      - run: blood pkg fetch && git diff --exit-code
+      - name: Test and build
+        run: CLANG=clang-20 tools/make_linux.sh --test
+      - name: Run what was packed
+        run: |
+          mkdir "$RUNNER_TEMP/try" && tar xzf build/bloodisk-*.tar.gz -C "$RUNNER_TEMP/try"
+          cd "$RUNNER_TEMP"/try/bloodisk-* && ldd ./bloodisk
+          ldd ./bloodisk | grep 'libwgpu_native.so => .*/try/'
+          ./bloodisk scan /usr --depth 2 --top 5
+          du -s --block-size=1 /usr
+      - name: Draw the screens
+        run: |
+          export BLOOD_CC="$WGPU/bin/clang" LD_LIBRARY_PATH="$WGPU/lib"
+          blood build bloodisk.shot.main -o build/shot
+          bash tools/demo.sh "$RUNNER_TEMP/demo"
+          for f in build/screens/*.ppm; do convert "$f" "${f%.ppm}.png" && rm "$f"; done
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: bloodisk-linux-${{ matrix.arch }}
+          path: |
+            build/bloodisk-*.tar.gz
+            build/screens/*.png
+          retention-days: 14
+
+  windows:
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7.0.1
+        with: { persist-credentials: false }
+      - name: Get Blood
+        shell: pwsh
+        run: |
+          $kit = "$env:RUNNER_TEMP/blood"
+          Invoke-WebRequest "https://github.com/anomalyco/blood/releases/download/v$env:BLOOD/blood-$env:BLOOD-windows-x86_64.zip" -OutFile "$kit.zip"
+          if ((Get-FileHash "$kit.zip").Hash -ne 'cd2afe5aeeb4a63d72cf7800b27bb349a99b069ddbae7592852778dbf9fddbec') { throw 'Blood is not the file expected' }
+          $null = New-Item -ItemType Directory $kit
+          tar -xf "$kit.zip" -C $kit
+          "$kit/bin" >> $env:GITHUB_PATH
+          # the folder for temporary files has a short name by default
+          "TEMP=$env:RUNNER_TEMP" >> $env:GITHUB_ENV
+      - shell: pwsh
+        run: |
+          blood pkg fetch
+          git diff --exit-code
+      - name: Test and build
+        shell: pwsh
+        run: ./tools/make_windows.ps1 -Test
+      - name: Run what was packed
+        shell: pwsh
+        run: |
+          Expand-Archive (Get-Item build/bloodisk-*.zip) "$env:RUNNER_TEMP/try"
+          Set-Location (Get-Item "$env:RUNNER_TEMP/try/bloodisk-*")
+          ./bloodisk-cli.exe scan 'C:\Program Files\Git' --depth 2 --top 5
+          $app = Start-Process ./Bloodisk.exe -PassThru
+          Start-Sleep 5
+          if ($app.HasExited) { throw "Bloodisk.exe ended with $($app.ExitCode)" }
+          "Window: '$((Get-Process -Id $app.Id).MainWindowTitle)'"
+          Stop-Process $app
+      - name: Draw the screens
+        shell: bash
+        run: |
+          blood build bloodisk.shot.main -o build/shot.exe
+          bash tools/demo.sh "$(cygpath -m "$RUNNER_TEMP")/demo"
+          for f in build/screens/*.ppm; do magick "$f" "${f%.ppm}.png" && rm "$f"; done
+      - uses: actions/upload-artifact@v7.0.2
+        if: always()
+        with:
+          name: bloodisk-windows-x64
+          path: |
+            build/bloodisk-*.zip
+            build/screens/*.png
+          retention-days: 14

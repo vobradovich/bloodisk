@@ -155,7 +155,7 @@ pub fn render(t: bloodisk.tree.Tree, o: Options, note: str) -> str {
 
 /// `path` made absolute with its links resolved, or `.None` when it is not a folder.
 pub fn folder(path: str) -> Option<str> needs { std.sys.Fs } {
-    let full = std.path.resolve(path) catch { std.sys.IoError { .. } => return .None }
+    let full = bloodisk.platform.inside(std.path.resolve(path) catch { std.sys.IoError { .. } => return .None })
     let st = std.sys.Fs.lstat(full) catch { std.sys.IoError { .. } => return .None }
     if st.kind is .Dir { .Some(full) } else { .None }
 }

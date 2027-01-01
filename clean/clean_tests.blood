@@ -1,8 +1,6 @@
 namespace bloodisk.clean
 
-fn sh(script: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } {
-    let _ = std.sys.Process.run(std.sys.Command { args: ["-c", script.clone()], ..std.sys.command("/bin/sh") })?
-}
+fn sh(script: str) needs { std.sys.Process } fails { std.sys.IoError, std.sys.Nonzero } { bloodisk.platform.sh(script)? }
 
 /// Scans `root` and lists what is found as "path below the root: rule", in order.
 fn found(root: str, home: str) -> Vec<str> needs { std.tasks.Tasks, bloodisk.platform.DiskSys, std.sys.Fs } {
@@ -32,7 +30,7 @@ test "folders of projects count only beside the file that brings them back" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-clean")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let home = std.path.resolve(dir.path())?
+        let home = bloodisk.platform.inside(std.path.resolve(dir.path())?)
         sh("cd '$home' && $BUILD
             file code/app/node_modules/x/a.js; note code/app/package.json
             file code/app/node_modules/x/node_modules/y/b.js; note code/app/node_modules/x/package.json
@@ -61,7 +59,7 @@ test "caches, logs and models are found by where they are, the outermost first" 
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-clean")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let home = std.path.resolve(dir.path())?
+        let home = bloodisk.platform.inside(std.path.resolve(dir.path())?)
         sh("cd '$home' && $BUILD
             file Library/Caches/com.app/data; file Library/Caches/one.db
             file 'Library/Containers/com.box/Data/Library/Caches/c/d'
@@ -84,7 +82,7 @@ test "a cache keeps the warning of what is in it" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-clean")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let home = std.path.resolve(dir.path())?
+        let home = bloodisk.platform.inside(std.path.resolve(dir.path())?)
         sh("cd '$home' && $BUILD
             file .cache/lm-studio/models/m; file .cache/uv/w
             file miniconda3/pkgs/x/node_modules/a.js; note miniconda3/pkgs/x/package.json")?
@@ -99,7 +97,7 @@ test "a folder of many loose files counts as a whole" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-clean")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let home = std.path.resolve(dir.path())?
+        let home = bloodisk.platform.inside(std.path.resolve(dir.path())?)
         // more than the scanner keeps by name
         sh("cd '$home' && mkdir -p .yarn/berry/cache .Trash && for i in $$(seq 100); do
             head -c 50000 /dev/zero > .yarn/berry/cache/$$i.zip; head -c 50000 /dev/zero > .Trash/$$i; done")?
@@ -112,7 +110,7 @@ test "the age is that of the project, and checkouts are told" {
     provide { std.sys.Host, std.tasks.PoolTasks, bloodisk.platform.DiskSys } {
         let dir = std.r#test.TempDir.with_prefix("sqd-clean")?
         defer std.r#test.TempDir.close_quiet(move dir)
-        let home = std.path.resolve(dir.path())?
+        let home = bloodisk.platform.inside(std.path.resolve(dir.path())?)
         // times in UTC: 2020-01-01, and 2024-01-01 for one source file
         sh("cd '$home' && export TZ=UTC && $BUILD
             file code/old/target/bin; note code/old/Cargo.toml; file code/old/src/main.rs
@@ -140,4 +138,13 @@ test "the age is that of the project, and checkouts are told" {
 
 test "every rule says where to look" {
     for r in rules() { assert r.places.is_empty() != r.folders.is_empty() && !r.name.is_empty() }
+}
+
+fn at(root: str, own: str) -> u64 { other_disk(names(root), names(own)) }
+
+test "projects on another disk, by the way each system names it" {
+    assert at("D:/", "C:/Users/me") == 1 && at("C:/Work", "C:/Users/me") == 0
+    assert at("/Volumes/T7", "/Users/me") == 2 && at("/media/me/T7/x", "/home/me") == 3
+    assert at("/run/media/me/T7", "/home/me") == 4 && at("/mnt/data", "/home/me") == 2 && at("/opt/x", "/home/me") == 0
+    assert closed("AppData", true) && !closed("AppData", false) && closed("Some.app", false)
 }

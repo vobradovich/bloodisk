@@ -138,7 +138,7 @@ fn settings_body(s: App, th: bloodisk.theme.Theme, y0: f32, view_h: f32, notice:
     bloodisk.pen.disc(mut v, knob, mid, 4.0, th.accent.ink(1.0))
 
     y = y0 + MENU_Y
-    setting(mut v, th, y, s.lang.tr("Folder menu"), s.lang.tr("Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder"), false)
+    setting(mut v, th, y, s.lang.tr("Folder menu"), folder_menu_note(s), false)
     no_switch(mut v, th, right - 22.0, y + 22.0)
     y = y0 + TOOL_Y
     setting(mut v, th, y, s.lang.tr("Command-line tool"), s.lang.tr("Not available in development builds"), true)
@@ -275,4 +275,10 @@ fn language_picker(s: App, th: bloodisk.theme.Theme, h: f32, mut v: ui.View<Msg>
             bloodisk.pen.buttons(mut v, move hots)
         }
     }
+}
+
+fn folder_menu_note(s: App) -> str {
+    if std.os.macos() { return s.lang.tr("Adds “Scan with Bloodisk” to Quick Actions when you right-click a folder in Finder") }
+    if std.os.windows() { return s.lang.tr("Adds “Scan with Bloodisk” when you right-click a folder (under “Show more options” on Windows 11)") }
+    s.lang.tr("Adds “Scan with Bloodisk” to your file manager, or to its “Open with” menu")
 }

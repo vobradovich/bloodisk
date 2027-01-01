@@ -381,5 +381,6 @@
   "Days unchanged": "बदल न झालेले दिवस",
   "unchanged for {n} days": "{n} दिवसांपासून बदल नाही",
   "Nothing matches the filters": "फिल्टरशी काहीही जुळत नाही",
-  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk काहीही हटवत नाही: आयटम Finder मध्ये दाखवा आणि स्वतः काढा."
+  "Bloodisk doesn't delete anything: show an item in Finder to remove it yourself.": "Bloodisk काहीही हटवत नाही: आयटम Finder मध्ये दाखवा आणि स्वतः काढा.",
+  "Bloodisk doesn't delete anything: show an item in the file manager to remove it yourself.": "Bloodisk काहीही हटवत नाही: आयटम फाइल व्यवस्थापकात दाखवा आणि स्वतः काढा."
 }

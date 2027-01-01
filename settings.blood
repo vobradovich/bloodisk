@@ -13,7 +13,7 @@ pub struct Settings {
 
 fn dir() -> str needs { std.sys.Env } {
     if std.sys.Env.var("BLOODISK_CONFIG_DIR") is .Some(d) { if !d.is_empty() { return d } }
-    std.path.join(std.sys.Env.var("HOME") ?? "/", "Library/Application Support/Bloodisk")
+    bloodisk.platform.config_dir()
 }
 
 pub fn load() -> Settings needs { std.sys.Env, std.sys.Fs } {

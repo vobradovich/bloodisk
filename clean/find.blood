@@ -87,14 +87,36 @@ fn start_of_projects(t: bloodisk.tree.Tree, home: str) -> Option<Place> {
         }
         return .Some(Place { node: at, top: true })
     }
-    let base: u64 = if starts_with(root, own) { own.len() } else if root[0] == "Volumes" && root.len() > 1 { 2 } else { return .None }
+    let base: u64 = if starts_with(root, own) { own.len() } else { other_disk(root, own) }
+    if base == 0 || base > root.len() { return .None }
     for k in base..root.len() { if closed(root[k], k == base) { return .None } }
     .Some(Place { node: 0, top: root.len() == base })
 }
 
+/// How many names lead to the disk a path is on, when it isn't the one of the home folder. 0 when
+/// it is, or when it can't be told.
+fn other_disk(root: [str], own: [str]) -> u64 {
+    // `D:/`
+    if root[0].ends_with(":") { return if same(root[0], own[0]) { 0 } else { 1 } }
+    match root[0] {
+        "Volumes" | "mnt" => 2
+        "media" => 3
+        "run" if root.len() > 1 && root[1] == "media" => 4
+        _ => 0
+    }
+}
+
+/// Folders that only hold programs and their data, at the top of a home folder or another disk.
+const NO_PROJECTS: [str; 9] = ["Library", "Applications", "AppData", "snap", "Windows", "Program Files", "Program Files (x86)", "ProgramData", "$$Recycle.Bin"]
+
+fn no_projects(name: str) -> bool {
+    for n in NO_PROJECTS { if name == n { return true } }
+    false
+}
+
 /// Folders that hold programs and their data, not projects. What is in them can't be built again.
 fn closed(name: str, top: bool) -> bool {
-    (top && (name.starts_with(".") || name == "Library" || name == "Applications")) || name == ".git" || name == "node_modules" || name.ends_with(".app")
+    (top && (name.starts_with(".") || no_projects(name))) || name == ".git" || name == "node_modules" || name.ends_with(".app")
 }
 
 fn fits(path: str, r: Rule) -> bool needs { std.sys.Fs } {

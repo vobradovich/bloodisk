@@ -2,6 +2,7 @@ Package {
     name: "bloodisk"
     version: "0.1.0"
     entry: "bloodisk.main"
+    windows: Windows { icon: "assets/icon/Bloodisk.ico", product: "Bloodisk", description: "Bloodisk" }
     deps: [
         Dep { name: "ui", source: .Blood, allow_ffi: true, allow_callbacks: ["blood_ui_live_relayout_cb"] }
         Dep { name: "ui.app", source: .Blood, allow_ffi: true }
@@ -9,5 +10,5 @@ Package {
         Dep { name: "motion", source: .Blood }
         Dep { name: "image", source: .Blood }
     ]
-    ffi: Ffi { symbols: ["open", "close", "getattrlistbulk", "getattrlist", "statfs", "getfsstat", "_NSGetExecutablePath"] }
+    ffi: Ffi { symbols: ["open", "close", "getattrlistbulk", "getattrlist", "statfs", "getfsstat", "_NSGetExecutablePath", "getdents64", "statx", "unsetenv", "CreateFileW", "GetFileInformationByHandleEx", "CloseHandle", "GetLastError", "GetCompressedFileSizeW", "GetDiskFreeSpaceExW", "GetLogicalDrives", "GetDriveTypeW", "GetVolumeInformationW", "GetModuleFileNameW", "GetUserDefaultLocaleName", "SetErrorMode"] }
 }

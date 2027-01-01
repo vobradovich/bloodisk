@@ -404,6 +404,7 @@ fn App.update_dupes(mut s: App, move msg: DupesMsg, link: bloodisk.dupes.Link) n
             let text = (s.dupes.draft.clone() ?? "").trim()
             // `~` is the home folder, as in a terminal
             if text.starts_with("~/") { text = "${s.home}/${text[2..]}" }
+            text = bloodisk.platform.inside(text)
             if !text.is_empty() { s.dupes.rules.push(bloodisk.dupes.Rule { pattern: text }) }
             s.dupes.draft = .None
             s.dupes.reapply()
